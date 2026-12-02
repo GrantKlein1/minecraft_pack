@@ -15,7 +15,7 @@ public class VoidSwordItem extends Item {
 	public void hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
 		super.hurtEnemy(stack, target, attacker);
 		if (attacker.getRandom().nextFloat() < 0.25F) {
-			target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 0));
+			target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0));
 		}
 	}
 }

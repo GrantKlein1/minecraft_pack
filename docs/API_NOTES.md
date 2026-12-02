@@ -5,7 +5,11 @@ Add a row only after checking Fabric docs, Fabric API source, or `.\gradlew.bat 
 | Topic | Don't use | Use (Mojang / Fabric 26.3) | Confirmed |
 |---|---|---|---|
 | Identifiers | Yarn `Identifier.of`, old Mojmap `ResourceLocation` | `Identifier.fromNamespaceAndPath(namespace, path)` | Fabric docs / unobfuscated 26.x |
-| Creative tabs | `ItemGroupEvents` (Yarn-era Fabric API) | `CreativeModeTabEvents` | https://fabricmc.net/2026/03/14/261.html |
+| Creative tabs | `ItemGroupEvents`, `FabricItemGroup` | `CreativeModeTabEvents`, `FabricCreativeModeTab` (`net.fabricmc.fabric.api.creativetab.v1`) | Fabric docs 26.3 |
+| Armor | `net.minecraft.world.item.ArmorMaterial` | `net.minecraft.world.item.equipment.ArmorMaterial` + `ArmorType` | Fabric custom-armor 26.3 |
+| Datagen output | `FabricDataOutput` | `FabricPackOutput` (`net.fabricmc.fabric.api.datagen.v1`) | Fabric docs 26.3 |
+| Datagen tags | `FabricTagProvider`, `configure` | `FabricTagsProvider`, `addTags`, `builder()` | Fabric docs 26.3 |
+| Datagen models | `datagen.v1.provider.FabricModelProvider` | `client.datagen.v1.provider.FabricModelProvider` | Fabric docs 26.3 |
 | HUD | `HudRenderCallback` (removed) | `HudElementRegistry` | Fabric 26.1 blog |
 | Screens | `Minecraft.getInstance().setScreen(...)` | `Minecraft.getInstance().gui.setScreen(...)` | Fabric 26.2 blog |
 | GUI drawing | `GuiGraphics` (renamed) | `GuiGraphicsExtractor` | NeoForge 26.1 primer / Fabric notes |

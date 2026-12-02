@@ -9,7 +9,12 @@ import net.minecraft.world.item.Item;
 
 public final class ModItemIds {
 	public static final ResourceKey<Item> VOID_SWORD = item("void_sword");
+	public static final ResourceKey<Item> VOID_SHARD = item("void_shard");
 	public static final ResourceKey<Item> VOIDSTEEL_INGOT = item("voidsteel_ingot");
+	public static final ResourceKey<Item> VOIDSTEEL_HELMET = item("voidsteel_helmet");
+	public static final ResourceKey<Item> VOIDSTEEL_CHESTPLATE = item("voidsteel_chestplate");
+	public static final ResourceKey<Item> VOIDSTEEL_LEGGINGS = item("voidsteel_leggings");
+	public static final ResourceKey<Item> VOIDSTEEL_BOOTS = item("voidsteel_boots");
 
 	private ModItemIds() {
 	}

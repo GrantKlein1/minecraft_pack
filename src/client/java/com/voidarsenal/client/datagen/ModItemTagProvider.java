@@ -1,26 +1,30 @@
 package com.voidarsenal.client.datagen;
 
 import com.voidarsenal.VoidArsenalMod;
-import com.voidarsenal.item.ModItems;
+import com.voidarsenal.item.ModItemIds;
 import com.voidarsenal.tag.ModTags;
 
 import java.util.concurrent.CompletableFuture;
 
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.tags.ItemTags;
 
-public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
-	public ModItemTagProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-		super(output, registries);
+public class ModItemTagProvider extends FabricTagsProvider.ItemTagsProvider {
+	public ModItemTagProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
+		super(output, registriesFuture);
 	}
 
 	@Override
-	protected void configure(HolderLookup.Provider registryLookup) {
-		getOrCreateTagBuilder(ItemTags.SWORDS).add(ModItems.VOID_SWORD);
-		getOrCreateTagBuilder(ModTags.REPAIRS_VOIDSTEEL).add(ModItems.VOIDSTEEL_INGOT);
+	protected void addTags(HolderLookup.Provider registryLookup) {
+		builder(ItemTags.SWORDS).add(ModItemIds.VOID_SWORD);
+		builder(ModTags.REPAIRS_VOIDSTEEL).add(ModItemIds.VOIDSTEEL_INGOT);
+		builder(ItemTags.HEAD_ARMOR).add(ModItemIds.VOIDSTEEL_HELMET);
+		builder(ItemTags.CHEST_ARMOR).add(ModItemIds.VOIDSTEEL_CHESTPLATE);
+		builder(ItemTags.LEG_ARMOR).add(ModItemIds.VOIDSTEEL_LEGGINGS);
+		builder(ItemTags.FOOT_ARMOR).add(ModItemIds.VOIDSTEEL_BOOTS);
 	}
 
 	@Override

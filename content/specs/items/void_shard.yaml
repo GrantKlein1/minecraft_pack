@@ -1,0 +1,40 @@
+schema: 1
+kind: item
+id: void_shard
+display_name: Void Shard
+lore: ["Dropped by Hollow Stalkers."]
+rarity: uncommon
+tier: diamond
+item_type: material
+stack_size: 64
+fire_resistant: false
+food: null
+consumable: null
+use: none
+cooldown_s: 0
+
+vanilla_compare:
+  echo_shard: {stack: 64, source: "ancient city chests only"}
+
+recipe:
+  type: none
+loot:
+  - {table: voidarsenal:entities/hollow_stalker, count: [0, 1], looting_bonus: 1, killed_by_player: true}
+
+extra_recipes:
+  - id: voidsteel_ingot
+    type: shapeless
+    ingredients: [minecraft:diamond, voidarsenal:void_shard, voidarsenal:void_shard, voidarsenal:void_shard, voidarsenal:void_shard]
+    result: voidarsenal:voidsteel_ingot
+    note: "voidsteel_ingot is a plain material item (same template, generated model)."
+
+assets:
+  texture: src/main/resources/assets/voidarsenal/textures/item/void_shard.png
+  model_parent: generated
+  concept_dir: art/void_shard/
+
+animations: []
+tests:
+  - "max stack size == 64"
+  - "voidsteel_ingot shapeless recipe: 1 diamond + 4 void_shard -> 1 voidsteel_ingot"
+notes: "Full Voidsteel set = 24 ingots = 24 diamonds + 96 shards: costs more than diamond, less grindy than netherite."
