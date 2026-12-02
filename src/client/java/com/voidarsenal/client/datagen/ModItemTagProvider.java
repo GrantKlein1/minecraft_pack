@@ -1,7 +1,7 @@
 package com.voidarsenal.client.datagen;
 
 import com.voidarsenal.VoidArsenalMod;
-import com.voidarsenal.item.ModItems;
+import com.voidarsenal.item.ModItemIds;
 import com.voidarsenal.tag.ModTags;
 
 import java.util.concurrent.CompletableFuture;
@@ -19,12 +19,12 @@ public class ModItemTagProvider extends FabricTagsProvider.ItemTagsProvider {
 
 	@Override
 	protected void addTags(HolderLookup.Provider registryLookup) {
-		builder(ItemTags.SWORDS).add(ModItems.VOID_SWORD);
-		builder(ModTags.REPAIRS_VOIDSTEEL).add(ModItems.VOIDSTEEL_INGOT);
-		builder(ItemTags.HEAD_ARMOR).add(ModItems.VOIDSTEEL_HELMET);
-		builder(ItemTags.CHEST_ARMOR).add(ModItems.VOIDSTEEL_CHESTPLATE);
-		builder(ItemTags.LEG_ARMOR).add(ModItems.VOIDSTEEL_LEGGINGS);
-		builder(ItemTags.FOOT_ARMOR).add(ModItems.VOIDSTEEL_BOOTS);
+		builder(ItemTags.SWORDS).add(ModItemIds.VOID_SWORD);
+		builder(ModTags.REPAIRS_VOIDSTEEL).add(ModItemIds.VOIDSTEEL_INGOT);
+		builder(ItemTags.HEAD_ARMOR).add(ModItemIds.VOIDSTEEL_HELMET);
+		builder(ItemTags.CHEST_ARMOR).add(ModItemIds.VOIDSTEEL_CHESTPLATE);
+		builder(ItemTags.LEG_ARMOR).add(ModItemIds.VOIDSTEEL_LEGGINGS);
+		builder(ItemTags.FOOT_ARMOR).add(ModItemIds.VOIDSTEEL_BOOTS);
 	}
 
 	@Override
