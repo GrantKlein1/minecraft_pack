@@ -1,7 +1,7 @@
 package com.voidarsenal.client.datagen;
 
 import com.voidarsenal.VoidArsenalMod;
-import com.voidarsenal.item.ModItemIds;
+import com.voidarsenal.item.ModItems;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -13,7 +13,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.worldgen.BootstrapContext;
-import net.minecraft.references.ItemIds;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 
 public class ModRecipeProvider extends FabricRecipeProvider {
@@ -30,49 +30,49 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 		return new RecipeProvider(recipeContext, advancementContext) {
 			@Override
 			public void buildRecipes() {
-				shapeless(RecipeCategory.MISC, ModItemIds.VOIDSTEEL_INGOT)
-					.requires(ItemIds.DIAMOND)
-					.requires(ModItemIds.VOID_SHARD, 4)
-					.unlockedBy("has_void_shard", has(ModItemIds.VOID_SHARD))
+				shapeless(RecipeCategory.MISC, ModItems.VOIDSTEEL_INGOT)
+					.requires(Items.DIAMOND)
+					.requires(ModItems.VOID_SHARD, 4)
+					.unlockedBy("has_void_shard", has(ModItems.VOID_SHARD))
 					.save(output);
 
-				shaped(RecipeCategory.COMBAT, ModItemIds.VOID_SWORD)
+				shaped(RecipeCategory.COMBAT, ModItems.VOID_SWORD)
 					.pattern(" V ")
 					.pattern(" V ")
 					.pattern(" S ")
-					.define('V', ModItemIds.VOIDSTEEL_INGOT)
-					.define('S', ItemIds.STICK)
-					.unlockedBy("has_voidsteel_ingot", has(ModItemIds.VOIDSTEEL_INGOT))
+					.define('V', ModItems.VOIDSTEEL_INGOT)
+					.define('S', Items.STICK)
+					.unlockedBy("has_voidsteel_ingot", has(ModItems.VOIDSTEEL_INGOT))
 					.save(output);
 
-				shaped(RecipeCategory.COMBAT, ModItemIds.VOIDSTEEL_HELMET)
+				shaped(RecipeCategory.COMBAT, ModItems.VOIDSTEEL_HELMET)
 					.pattern("XXX")
 					.pattern("X X")
-					.define('X', ModItemIds.VOIDSTEEL_INGOT)
-					.unlockedBy("has_voidsteel_ingot", has(ModItemIds.VOIDSTEEL_INGOT))
+					.define('X', ModItems.VOIDSTEEL_INGOT)
+					.unlockedBy("has_voidsteel_ingot", has(ModItems.VOIDSTEEL_INGOT))
 					.save(output);
 
-				shaped(RecipeCategory.COMBAT, ModItemIds.VOIDSTEEL_CHESTPLATE)
+				shaped(RecipeCategory.COMBAT, ModItems.VOIDSTEEL_CHESTPLATE)
 					.pattern("X X")
 					.pattern("XXX")
 					.pattern("XXX")
-					.define('X', ModItemIds.VOIDSTEEL_INGOT)
-					.unlockedBy("has_voidsteel_ingot", has(ModItemIds.VOIDSTEEL_INGOT))
+					.define('X', ModItems.VOIDSTEEL_INGOT)
+					.unlockedBy("has_voidsteel_ingot", has(ModItems.VOIDSTEEL_INGOT))
 					.save(output);
 
-				shaped(RecipeCategory.COMBAT, ModItemIds.VOIDSTEEL_LEGGINGS)
+				shaped(RecipeCategory.COMBAT, ModItems.VOIDSTEEL_LEGGINGS)
 					.pattern("XXX")
 					.pattern("X X")
 					.pattern("X X")
-					.define('X', ModItemIds.VOIDSTEEL_INGOT)
-					.unlockedBy("has_voidsteel_ingot", has(ModItemIds.VOIDSTEEL_INGOT))
+					.define('X', ModItems.VOIDSTEEL_INGOT)
+					.unlockedBy("has_voidsteel_ingot", has(ModItems.VOIDSTEEL_INGOT))
 					.save(output);
 
-				shaped(RecipeCategory.COMBAT, ModItemIds.VOIDSTEEL_BOOTS)
+				shaped(RecipeCategory.COMBAT, ModItems.VOIDSTEEL_BOOTS)
 					.pattern("X X")
 					.pattern("X X")
-					.define('X', ModItemIds.VOIDSTEEL_INGOT)
-					.unlockedBy("has_voidsteel_ingot", has(ModItemIds.VOIDSTEEL_INGOT))
+					.define('X', ModItems.VOIDSTEEL_INGOT)
+					.unlockedBy("has_voidsteel_ingot", has(ModItems.VOIDSTEEL_INGOT))
 					.save(output);
 			}
 		};
