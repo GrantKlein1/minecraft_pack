@@ -60,9 +60,11 @@ java {
 	targetCompatibility = JavaVersion.VERSION_25
 }
 
+def licenseArchiveSuffix = base.archivesName.get()
+
 jar {
 	from("LICENSE") {
-		rename { "${it}_${project.name}" }
+		rename { fileName -> "${fileName}_${licenseArchiveSuffix}" }
 	}
 }
 
