@@ -10,7 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.SpawnPlacementType;
+import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -61,7 +61,7 @@ public class HollowStalkerGameTest implements FabricGameTest {
 			ModEntityTypes.HOLLOW_STALKER,
 			helper.getLevel(),
 			EntitySpawnReason.NATURAL,
-			SpawnPlacementType.ON_GROUND,
+			SpawnPlacementTypes.ON_GROUND,
 			Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
 			surface,
 			helper.getLevel().getRandom()

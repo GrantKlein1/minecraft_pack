@@ -3,7 +3,7 @@ package com.voidarsenal.entity;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 
-import net.minecraft.world.entity.SpawnPlacementType;
+import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -15,7 +15,7 @@ public final class ModSpawns {
 	public static void register() {
 		SpawnPlacements.register(
 			ModEntityTypes.HOLLOW_STALKER,
-			SpawnPlacementType.ON_GROUND,
+			SpawnPlacementTypes.ON_GROUND,
 			Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
 			(type, level, spawnType, pos, random) ->
 				pos.getY() < 0

@@ -20,7 +20,6 @@ public final class ModEntityTypes {
 			EntityType.Builder.of(HollowStalkerEntity::new, MobCategory.MONSTER)
 				.sized(0.7F, 2.2F)
 				.clientTrackingRange(8)
-				.lootTable(ModEntityTypeIds.HOLLOW_STALKER_LOOT)
 				.build(ModEntityTypeIds.HOLLOW_STALKER)
 		);
 

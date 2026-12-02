@@ -2,6 +2,7 @@ package com.voidarsenal.entity;
 
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
@@ -58,7 +59,7 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 	}
 
 	@Override
-	public void registerControllers(AnimationController.ControllerRegistrar controllers) {
+	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
 		controllers.add(new AnimationController<>("Move", state -> {
 			if (state.isMoving()) {
 				return state.setAndContinue(WALK);
@@ -93,8 +94,4 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 		return SoundEvents.ENDERMAN_DEATH;
 	}
 
-	@Override
-	protected int getBaseExperienceReward() {
-		return 8;
-	}
 }
