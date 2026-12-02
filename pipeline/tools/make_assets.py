@@ -40,11 +40,43 @@ def images(d):
     return sorted(out)
 
 
+def concept_batch_ok(gen_dir):
+    """True when gen/ looks like a real AI concept batch (not a single shape-only placeholder)."""
+    imgs = images(gen_dir)
+    if len(imgs) >= 2:
+        return True, imgs
+    if len(imgs) == 1:
+        base = os.path.basename(imgs[0]).lower()
+        if base in ("concept.jpg", "concept.jpeg", "concept.png", "concept.webp"):
+            return False, imgs
+    return bool(imgs), imgs
+
+
+def guard_concepts(gen_dir, *, install, allow_shape_fallback):
+    ok, imgs = concept_batch_ok(gen_dir)
+    if not imgs:
+        print(f"  no images in {gen_dir} -> generate them with PROMPTS_IMAGE_AI.md, save there, re-run")
+        return False
+    if ok:
+        return True
+    msg = (
+        f"  SHAPE-ONLY FALLBACK: {gen_dir} has only {os.path.basename(imgs[0])!r} "
+        "(typically from generate_item_concepts.py). "
+        "The default path is: AI concepts -> pixelize.py -> texture_critic.py (see pipeline/README.md)."
+    )
+    print(msg)
+    if install:
+        sys.exit("refusing --install with a shape-only concept placeholder; add 2+ AI concepts and re-run")
+    if not allow_shape_fallback:
+        sys.exit(3)
+    print("  continuing because --allow-shape-fallback was set (not for production)")
+    return True
+
+
 def run_critic(gen_dir, out_dir, kind, palette, expect, sid=None):
     import texture_critic
     imgs = images(gen_dir)
     if not imgs:
-        print(f"  no images in {gen_dir} -> generate them with PROMPTS_IMAGE_AI.md, save there, re-run")
         return None
     args = imgs + ["--from-concepts", "--kind", kind, "--out", out_dir]
     if sid:
@@ -87,6 +119,11 @@ def main(argv=None):
     ap.add_argument("--expect", action="append", help="accent colour that must survive in icons")
     ap.add_argument("--pick", type=int, help="use this rank from the contact sheet instead of #1")
     ap.add_argument("--install", action="store_true")
+    ap.add_argument(
+        "--allow-shape-fallback",
+        action="store_true",
+        help="allow a lone concept.jpg placeholder (generate_item_concepts.py); refused with --install",
+    )
     a = ap.parse_args(argv)
     s = load_yaml(a.spec)
     sid, kind, assets = s["id"], s["kind"], s.get("assets", {})
@@ -98,7 +135,10 @@ def main(argv=None):
 
     if kind in ("weapon", "item"):
         ck = "sword" if kind == "weapon" and ("sword" in sid or s.get("weapon_type") == "sword") else ("tool" if kind == "weapon" else "item")
-        res = run_critic(os.path.join(concept, "gen"), os.path.join(out, "critic"), ck, a.palette, a.expect, sid)
+        gen = os.path.join(concept, "gen")
+        if not guard_concepts(gen, install=a.install, allow_shape_fallback=a.allow_shape_fallback):
+            return 1
+        res = run_critic(gen, os.path.join(out, "critic"), ck, a.palette, a.expect, sid)
         best = choose(res, a.pick)
         if best:
             install(best, sub(assets["texture"], a.modid), a.root, dry)
@@ -112,7 +152,10 @@ def main(argv=None):
         print("  humanoid_baby: not generated ([UNVERIFIED] layout) - leave the layer out of equipment JSON; babies then show no armor")
         for piece, dst in assets.get("item_textures", {}).items():
             print(f"  icon {piece}:")
-            res = run_critic(os.path.join(concept, "gen", piece), os.path.join(out, "critic", piece), "armor_icon", a.palette, a.expect, f"{sid}_{piece}")
+            gen = os.path.join(concept, "gen", piece)
+            if not guard_concepts(gen, install=a.install, allow_shape_fallback=a.allow_shape_fallback):
+                continue
+            res = run_critic(gen, os.path.join(out, "critic", piece), "armor_icon", a.palette, a.expect, f"{sid}_{piece}")
             best = choose(res, a.pick)
             if best:
                 install(best, sub(dst, a.modid), a.root, dry)

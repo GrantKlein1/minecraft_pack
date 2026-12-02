@@ -52,13 +52,19 @@ py -m pip install pillow pyyaml
 
 Python 3.9 or newer. No GPU is required.
 
-## Day-to-day
+## Day-to-day (required default path)
 
-1. Grant pastes a prompt from `pipeline/PROMPTS_IMAGE_AI.md` into Gemini and saves the 4 images to `art/<id>/gen/` (armor icons go in `art/<id>/gen/<piece>/`, spawn eggs in `art/<id>/gen/spawn_egg/`).
-2. Composer runs `py pipeline\tools\make_assets.py content\specs\<kind>\<id>.yaml --modid <modid>`. That writes a review packet: `build-art/<id>/critic/contact_sheet.png` and `review.md`.
+Every **item, weapon, and armor-piece icon** uses the same pipeline as the Void Sword — no shortcuts:
+
+1. **AI concepts:** Grant pastes that item's prompt from `content/specs/...` (`concept_prompt:`) or `pipeline/PROMPTS_IMAGE_AI.md` into Gemini (or another image model) and saves **at least 2–4** images to `art/<id>/gen/` (armor: `art/<id>/gen/<piece>/`). Never install from a single `concept.jpg` placeholder alone.
+2. **Pixelize + critic:** Composer runs  
+   `py pipeline\tools\make_assets.py content\specs\<kind>\<id>.yaml --modid <modid> --palette pipeline\palettes\voidsteel.gpl --expect "#10D4C6"`  
+   That runs `pixelize.py` (several variants per concept) then `texture_critic.py`, and writes `build-art/<id>/critic/contact_sheet.png` and `review.md`.
 3. A Cursor agent reviews those two files only (`PROMPTS_CURSOR.md` §11) and writes `art/<id>/review_decision.md`.
 4. Grant approves the pick (or asks for a different number, or a new batch of images).
 5. Composer re-runs the same command with `--install --pick N`. That copies the approved files into `src/main/resources/assets/<modid>/...`.
 6. Grok plans the Java, Composer codes it, Grant play-tests.
 
-Armor worn textures and mob models skip the contact sheet: they come from the spec's `style:` / `model:` sections and a rendered preview, which Grant approves the same way.
+Armor **worn** `humanoid` / `humanoid_leggings` layers skip the icon contact sheet; `armor_texture.py` paints them from the spec `style:` when you run `make_assets.py` on the armor set. Mob models use `mob_build.py` the same way.
+
+`pipeline/tools/generate_item_concepts.py` is **dev-only** (flat shape placeholders). `make_assets.py` **refuses `--install`** when `gen/` only has a lone `concept.jpg`, and exits unless you pass `--allow-shape-fallback` (still no install). Do not ship textures built that way.

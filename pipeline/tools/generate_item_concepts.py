@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Synthetic flat concept sheets for pixelize (not hand-painted item PNGs)."""
+"""
+Synthetic flat concept sheets for local smoke tests only — NOT the production art path.
+
+Production icons: AI images in art/<id>/gen/ -> make_assets.py -> pixelize.py + texture_critic.py
+(see pipeline/README.md). make_assets.py refuses --install when gen/ only has concept.jpg from this script.
+"""
 from __future__ import annotations
 
 import argparse

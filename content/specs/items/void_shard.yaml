@@ -28,6 +28,10 @@ extra_recipes:
     result: voidarsenal:voidsteel_ingot
     note: "voidsteel_ingot is a plain material item (same template, generated model)."
 
+concept_prompt: >
+  SUBJECT: a sharp crystalline void shard, jagged gem shape echoing an echo shard silhouette, deep void-purple
+  facets #412265 with bright teal crack lines #10D4C6, dark outline #140D2E, centered upright filling ~70%
+  of the frame, 16x16 sprite scaled up with visible pixel squares, top-left light, 3-5 flat shades.
 assets:
   texture: src/main/resources/assets/voidarsenal/textures/item/void_shard.png
   model_parent: generated

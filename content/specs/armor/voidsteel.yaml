@@ -34,6 +34,12 @@ recipe:
 
 loot: []
 
+concept_prompts:
+  helmet: "SUBJECT: voidsteel helmet armor icon, front view, vanilla diamond-helmet-readable silhouette, void purple plates #412265, teal glow slits #10D4C6, dark outline, 16x16 scaled up."
+  chestplate: "SUBJECT: voidsteel chestplate icon, front view, vanilla chestplate torso silhouette with shoulder bumps, void palette, teal seam accents."
+  leggings: "SUBJECT: voidsteel leggings icon, front view, vanilla leggings silhouette (belt + two legs), void purple and teal accents."
+  boots: "SUBJECT: voidsteel boots icon, front view, vanilla twin-boot silhouette, void purple and teal accents."
+
 # ---- STYLE: drives tools/armor_texture.py (worn 64x32 textures painted by script; nobody paints by hand) ----
 style:
   base: "#412265"          # main plate colour (void purple); 4-step ramp generated from it
@@ -43,13 +49,13 @@ style:
   plate_every: 4           # seam spacing in pixels (plates/ridges)
   rivets: true
   visor: slit              # helmet front: slit | open | closed
-  noise: 0.10              # 0..0.3 speckle amount
+  noise: 0.08              # 0..0.3 speckle amount
   coverage:                # rows of each part covered (vanilla-like defaults if omitted)
     boots_rows: 5          # bottom N rows of the leg sides
     arm_rows: 9            # top N rows of the arm sides (chestplate sleeves)
     belt_rows: 4           # bottom N rows of the body (leggings belt)
     leggings_rows: 9       # top N rows of the leg sides
-  seed: voidsteel
+  seed: voidsteel_icon_match
 
 assets:
   item_textures:
