@@ -16,6 +16,10 @@ vanilla_compare: {}
 recipe:
   type: none
 loot: []
+concept_prompt: >
+  SUBJECT: a voidsteel metal ingot bar matching the vanilla iron ingot silhouette, void-purple #412265 with a
+  teal glowing seam #10D4C6, dark outline #140D2E, centered upright ~70% frame, 16x16 scaled-up pixel grid,
+  top-left light, 3-5 shade ramp.
 assets:
   texture: src/main/resources/assets/voidarsenal/textures/item/voidsteel_ingot.png
   model_parent: generated
