@@ -1,0 +1,13 @@
+---
+description: Mixin and class-tweaker rules for the Fabric 26.3 mod
+globs: "**/mixin/**,**/mixins/**,**/*.mixins.json,**/*.classtweaker,**/*accesstransformer.cfg"
+alwaysApply: false
+---
+# Mixins and class tweakers
+
+- Mixins are a last resort after a Fabric API event or API exists. Prefer Fabric API.
+- Keep injections narrow (`@Inject` at HEAD/RETURN, MixinExtras `@ModifyReturnValue` / `@WrapOperation`). Use Accessor/Invoker for private members.
+- Client-only mixins go in the client mixin config only. Set `"defaultRequire": 1` so missed targets fail the build.
+- Target **Mojang 26.3 names**, verified in `genSources` or https://mcsrc.dev — never Yarn. Check `docs/API_NOTES.md` first.
+- Class tweakers (`<modid>.classtweaker`, header `classTweaker v1 official`) only target vanilla classes. List the file in `loom.accessWidenerPath` and `fabric.mod.json`. Validate with `.\gradlew.bat validateAccessWidener`.
+- Do not mixin into vanilla or Sodium chunk meshing.

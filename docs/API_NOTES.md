@@ -1,0 +1,15 @@
+# Verified Minecraft 26.3 / Fabric API notes
+
+Add a row only after checking Fabric docs, Fabric API source, or `.\gradlew.bat genSources` / https://mcsrc.dev. No guesses. Agents must read this before re-researching a name.
+
+| Topic | Don't use | Use (Mojang / Fabric 26.3) | Confirmed |
+|---|---|---|---|
+| Identifiers | Yarn `Identifier.of`, old Mojmap `ResourceLocation` | `Identifier.fromNamespaceAndPath(namespace, path)` | Fabric docs / unobfuscated 26.x |
+| Creative tabs | `ItemGroupEvents` (Yarn-era Fabric API) | `CreativeModeTabEvents` | https://fabricmc.net/2026/03/14/261.html |
+| HUD | `HudRenderCallback` (removed) | `HudElementRegistry` | Fabric 26.1 blog |
+| Screens | `Minecraft.getInstance().setScreen(...)` | `Minecraft.getInstance().gui.setScreen(...)` | Fabric 26.2 blog |
+| GUI drawing | `GuiGraphics` (renamed) | `GuiGraphicsExtractor` | NeoForge 26.1 primer / Fabric notes |
+| Item data | `ItemStack` NBT (`getTag`, `getOrCreateNbt`) | `DataComponents`, `stack.get` / `stack.set`; `ItemStackTemplate` before a world exists | 1.20.5+ components; 26.1 ItemStackTemplate |
+| Fuel / compost / brewing | `FuelRegistry`, `CompostingChanceRegistry`, `FabricPotionBrewingBuilder` | `DataComponents.COOKING_FUEL`, `COMPOSTABLE`, `BREWING_FUEL`; brewing recipes in data | https://fabricmc.net/2026/09/15/263.html |
+| Mod dependency id | `"fabric"` | `"fabric-api"` | Fabric 26.1 blog |
+| Networking | Custom raw byte packets / old register APIs | `CustomPacketPayload` + `StreamCodec` + `PayloadTypeRegistry` | https://docs.fabricmc.net/develop/networking |

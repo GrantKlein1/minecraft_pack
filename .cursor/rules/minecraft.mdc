@@ -1,0 +1,39 @@
+---
+description: Minecraft Java mod (Fabric, 26.x) rules for Grant's Windows laptop
+alwaysApply: true
+---
+# Minecraft mod rules (Dec 1 2026). Details: AGENT_BRIEFING.md. Keep this file short — it is injected into every chat.
+
+Mod only; no shader pack unless Grant reopens it. Concept is separate; use `<modid>`. License: **MIT**.
+
+## Workflow
+- Plan with **Grok 4.7** (low thinking for small tasks; high for architecture, Mixins, rendering, networking, migrations). Write a short plan to `docs/plans/<feature>.md` (exact files, verified 26.3 APIs, acceptance checks, one Gradle command). Grok does not write bulk code.
+- Code with **Composer 2.5** subagents: one scoped task, plan path, file list. No re-planning. Parallel only if files don't overlap. After **two failed attempts**, or if the plan/API is wrong, **hand back to Grok** and note it in `docs/STATUS.md`.
+- Feature branch, small commits. Do not push to `main`, merge, or force-push.
+
+## Token optimization
+- `@`-mention **specific files**, not folders. New chat per task; hand off in `docs/STATUS.md`. Don't paste huge logs: `.\gradlew.bat build -q` or grep the first `FAILED`/`error:`.
+- Check `docs/API_NOTES.md` before re-researching a 26.3 name. Honor `.cursorignore` / `.cursorindexingignore`.
+- Composer 2.5 for mechanical edits. Avoid **Fast** mode and **Max Mode** (Max Mode is legacy-plan-only; current plans don't include it). Plus may lock effort at medium — [UNVERIFIED] for Grant's plan.
+- Cheap checks first (`compileJava`, targeted `test`, `build`). `runClient` / full client gametests only at milestones.
+
+## Best practices
+- Read the plan and listed files first. Small diffs. After every change, run the named checks and say what you verified. Never claim success without a passing `.\gradlew.bat build`.
+- Don't guess APIs or requirements; look up 26.3 docs/sources. No secrets in the repo. No unplanned dependencies. No scope creep or fake TODOs. Test fixes; gametest features. Clear commit messages.
+- Prefer Fabric API over Mixins (see `mixins.mdc` when editing mixin files). Client-only types stay in `src/client`; `runServer` must start.
+
+## Targets (ask Grant before changing)
+- MC **26.3**, Java **25**, Fabric Loader **0.20.1**, Fabric API **0.168.0+26.3**, Loom **1.19.x** (`net.fabricmc.fabric-loom`). Versions live in `gradle.properties`.
+- Dev `runtimeOnly`: Sodium `mc26.3-0.9.3-fabric`, optional Mod Menu `21.0.2`. Do not hard-depend on Sodium or Iris.
+- Cursor is enough (`.\gradlew.bat vscode`, Extension Pack for Java or Red Hat Java + debugger). IntelliJ Community is optional.
+
+## Dev machine (Envy x360, 16 GB, Iris Xe)
+- Gradle `-Xmx2G`, daemon/parallel/caching/configuration-cache, `workers.max=4`. Client Loom `memory = 3072`. `.\gradlew.bat` in PowerShell. `--stop` if Windows pages.
+- Daily: OpenGL, RD 8–12, Fancy. Periodically test Prefer Vulkan. Short path, no OneDrive.
+
+## DO / DON'T (26.x)
+- Mojang names only (`Identifier.fromNamespaceAndPath`, `Player`, `CreativeModeTab`, `GuiGraphicsExtractor`). Verify with `genSources`, mcsrc.dev, or `docs/API_NOTES.md`.
+- `implementation`/`compileOnly`/`runtimeOnly` and `jar`. Data components, not NBT; `ItemStackTemplate` before a world exists. Register at init; datagen JSON and commit it.
+- Payloads: `CustomPacketPayload` + `StreamCodec` + `PayloadTypeRegistry`. Render via Blaze3D/`RenderPipeline` — no raw OpenGL, no chunk-meshing mixins.
+- Don't use Yarn, Intermediary, `modImplementation`, `remapJar`, `fabric-loom-remap`, Parchment, or "1.22". Don't use removed APIs: `fabric` id, `HudRenderCallback`, `ColorProviderRegistry`, `FuelRegistry`, `CompostingChanceRegistry`, `FabricPotionBrewingBuilder`, `Strippable`/`Tillable`/`FlattenableBlockRegistry`, `TradeOfferHelper`, `ItemGroupEvents`.
+- Don't commit Mojang assets, tokens, or a modded game. Don't publish or bump MC version without Grant.

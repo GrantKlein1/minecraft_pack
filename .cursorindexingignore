@@ -1,0 +1,14 @@
+# Exclude from codebase indexing/search, but a specifically named file can still be opened.
+# Filename is mentioned in Cursor's ignore-file docs; indexing-only behavior is
+# documented on older Cursor pages and by Cursor staff on the forum. See §0.2.
+# Do not list src/main/generated/ in .cursorignore — datagen output is real source.
+
+src/main/generated/
+src/generated/resources/
+src/gametest/generated/
+**/namedMinecraft/**
+**/minecraft-sources/**
+**/*-sources.jar
+**/*.map
+**/.cache/
+**/screenshots/

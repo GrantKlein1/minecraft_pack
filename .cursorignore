@@ -1,0 +1,23 @@
+# Context hygiene for the Fabric/Gradle mod. See AGENT_BRIEFING.md §0.2.
+# Cursor also honors .gitignore and a built-in default list (including .gradle/).
+# Terminal/MCP can still read these paths — this is not a security boundary.
+# https://cursor.com/docs/reference/ignore-file
+
+build/
+.gradle/
+run/
+run-data/
+out/
+bin/
+logs/
+crash-reports/
+*.log
+*.hprof
+*.jar
+*.jmod
+.idea/
+*.iml
+.env
+.env.*
+*.pem
+*.key
