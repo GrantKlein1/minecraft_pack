@@ -21,3 +21,10 @@ crash-reports/
 .env.*
 *.pem
 *.key
+art/
+build-art/**/*.png
+**/*.mp4
+**/*.mov
+**/*.webm
+**/*.bbmodel
+pipeline/samples/
