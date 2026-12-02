@@ -6,6 +6,8 @@ alwaysApply: true
 
 Mod only; no shader pack unless Grant reopens it. Concept is separate; use `<modid>`. License: **MIT**.
 
+Grant is a **beginner** at Minecraft modding (not a modpack). Explain each step in plain language, give exact copy-paste `.\gradlew.bat ...` commands for Windows PowerShell, say what he should see when it works, and explain errors simply with the fix. Don’t assume he knows Gradle, Fabric, mappings, or the launcher. Do setup work for him when you can, and ask one question at a time. For running, installing, and sharing the mod, follow AGENT_BRIEFING.md §5.1 (`runClient`, test world + `/give`, `build\libs` jar, Fabric 26.3 + Fabric API, friends/server, crash logs).
+
 ## Workflow
 - Plan with **Grok 4.7** (low thinking for small tasks; high for architecture, Mixins, rendering, networking, migrations). Write a short plan to `docs/plans/<feature>.md` (exact files, verified 26.3 APIs, acceptance checks, one Gradle command). Grok does not write bulk code.
 - Code with **Composer 2.5** subagents: one scoped task, plan path, file list. No re-planning. Parallel only if files don't overlap. After **two failed attempts**, or if the plan/API is wrong, **hand back to Grok** and note it in `docs/STATUS.md`.

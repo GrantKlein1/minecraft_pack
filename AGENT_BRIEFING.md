@@ -5,7 +5,22 @@
 **Researched:** Dec 1, 2026, and revised the same day (shader pack dropped; workflow, license, and IDE updated). Every version below was checked against a live source (Mojang's version manifest, Fabric Meta, the NeoForged Maven, the Modrinth API, GitHub, or official docs) unless it's marked **[UNVERIFIED]**.
 **Rule zero:** Your training data is almost certainly out of date for this ecosystem. Minecraft changed its version numbering, stopped obfuscating its code, and started adding a Vulkan renderer in 2026. When this file and your memory disagree, trust this file. When this file and the live docs disagree, trust the live docs and update this file.
 
+**Grant is a beginner at Minecraft mod development.** Do not assume he knows Gradle, Fabric, mappings, or the launcher. See “Working with Grant (beginner)” below and §5.1 for how he runs and shares the mod.
+
+
 ---
+
+## Working with Grant (beginner)
+
+Grant has not shipped a Minecraft mod before. When you ask him to do something:
+
+- Explain the step in plain language (what it does, why it is needed).
+- Give **exact Windows PowerShell commands** he can copy and paste, from the project folder. Never write `./gradlew` for him — use `.\gradlew.bat ...`.
+- Say **what he should see** when it works (for example “BUILD SUCCESSFUL” in the terminal, or the Minecraft title screen with a Mods button).
+- If something fails, explain the error in simple terms and give the fix. Don’t assume he can read a Gradle stack trace.
+- Do the setup work for him whenever you can (edit files, write commands, prepare folders). **Ask only one question at a time.**
+
+A short play-and-install guide is in **§5.1**.
 
 ## 0. Agent workflow rules
 
@@ -545,6 +560,56 @@ If that changes, earlier research notes and fetched docs are in `research/` next
 - **Lint and static checks:**
   - Run `.\gradlew.bat build`.
   - Add a `ValidateMixinNameTask` (from Loom tasks) and `validateAccessWidener`.
+
+---
+
+## 5.1 Testing and playing your mod (beginner)
+
+This is a **mod** (a jar you add to Minecraft), not a modpack.
+
+**Try it in the dev game (easiest).** In PowerShell, from the project folder, run:
+
+```powershell
+.\gradlew.bat runClient
+```
+
+The first run can take several minutes (it downloads the game and libraries). When it works, the Minecraft title screen opens. Create a new **Creative** world with **Allow Cheats: ON**. In chat (`T`), give yourself mod items or summon mod mobs (replace `<modid>` with the real id):
+
+```
+/give @s <modid>:void_sword
+/summon <modid>:<mob_name>
+```
+
+**Automated tests:** `.\gradlew.bat build` runs unit tests and server game tests. Client game tests: `.\gradlew.bat runClientGameTest`. You should see `BUILD SUCCESSFUL`.
+
+**Build a jar to install:**
+
+```powershell
+.\gradlew.bat build
+```
+
+The file lands in `build\libs\`. Use the jar that is **not** named `-sources` or `-dev` (for example `mymod-1.0.0+mc26.3.jar`).
+
+**Play in regular Minecraft (Fabric 26.3):**
+
+1. Install **Java 25** if you haven’t already (§8.5): `java -version` should mention `25`.
+2. Install Fabric for **26.3** with the official installer: download the Windows `.exe` from https://fabricmc.net/use/installer/ , close the launcher, pick Minecraft **26.3**, leave **Create profile** checked, click Install. Then in the official launcher choose the **Fabric** profile and press Play. *Verified from https://docs.fabricmc.net/players/installing-fabric/windows*
+3. Or use the **Modrinth App** (https://modrinth.com/app — site verified). Create a Fabric 26.3 instance and add the jars to that instance’s mods folder. Exact in-app clicks are **[UNVERIFIED]**.
+4. Put these jars in the mods folder: your mod, **Fabric API** for 26.3 (https://modrinth.com/mod/fabric-api), **GeckoLib** only if the mod uses it, and **Sodium** optionally. Official launcher folder: `%appdata%\.minecraft\mods` (paste that into File Explorer). A Modrinth instance has its own mods folder.
+
+You should see the game start and your items appear in a creative tab or via `/give`. If Minecraft crashes on startup, skip to the problems list below.
+
+**Share with friends:** send them the same set of jars (mod + Fabric API + any required library such as GeckoLib) and tell them to use Fabric **26.3**. For a multiplayer server, the **server** needs the same mod jar (and required libraries). Client-only extras like Sodium are optional on the server and often are not installed there.
+
+**Common problems:**
+
+| What happens | Likely cause | Fix |
+|---|---|---|
+| Error about unsupported class file or “Java 21” | Wrong Java | Install Temurin 25 and use that JDK (`java -version` → 25). See §8.5. |
+| “Fabric API is not installed” / missing `fabric-api` | Fabric API isn’t in mods | Download the **26.3** Fabric API jar into the same mods folder. |
+| Game or installer version doesn’t match | Minecraft isn’t 26.3, or the jar was built for another version | Use Fabric profile **26.3** and the jar from this project’s `build\libs\`. |
+| Crash as soon as you click Play | Mix-up of versions or a missing library | Open `%appdata%\.minecraft\logs\latest.log` or the `crash-reports\` folder (dev runs: the project’s `run\logs\`). Share the last error lines, not the whole file. |
+| The laptop stutters or Windows shows “out of memory” | 16 GB is tight (§8) | Close the browser, run `.\gradlew.bat --stop`, use 3G for the game, not 4G. |
 
 ---
 
