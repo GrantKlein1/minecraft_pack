@@ -2,6 +2,7 @@
 
 .gradle/
 build/
+build-art/
 out/
 classes/
 
@@ -38,3 +39,4 @@ hs_err_*.log
 replay_*.log
 *.hprof
 *.jfr
+__pycache__/

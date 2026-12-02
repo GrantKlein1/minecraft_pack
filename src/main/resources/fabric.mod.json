@@ -1,30 +1,22 @@
 {
 	"schemaVersion": 1,
-	"id": "modid",
+	"id": "voidarsenal",
 	"version": "${version}",
-	"name": "Placeholder Display Name",
-	"description": "Fabric 26.3 mod skeleton. Replace mod id, display name, and package before release (see docs/STATUS.md).",
-	"authors": [
-		"Grant Klein"
-	],
+	"name": "Void Arsenal",
+	"description": "Fabric 26.3 mod — void-themed weapons and gear.",
+	"authors": ["Grant Klein"],
 	"license": "MIT",
-	"icon": "assets/modid/icon.png",
+	"icon": "assets/voidarsenal/icon.png",
 	"environment": "*",
 	"entrypoints": {
-		"main": [
-			"com.example.ExampleMod"
-		],
-		"client": [
-			"com.example.client.ExampleModClient"
-		],
-		"fabric-datagen": [
-			"com.example.client.datagen.ModDataGenerator"
-		]
+		"main": ["com.voidarsenal.VoidArsenalMod"],
+		"client": ["com.voidarsenal.client.VoidArsenalClient"],
+		"fabric-datagen": ["com.voidarsenal.client.datagen.ModDataGenerator"]
 	},
 	"mixins": [
-		"modid.mixins.json",
+		"voidarsenal.mixins.json",
 		{
-			"config": "modid.client.mixins.json",
+			"config": "voidarsenal.client.mixins.json",
 			"environment": "client"
 		}
 	],

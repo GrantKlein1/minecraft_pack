@@ -1,0 +1,9 @@
+SPEC content/specs/weapons/void_sword.yaml | weapon voidarsenal:void_sword "Void Sword" tier diamond_plus
+REGISTER item voidarsenal:void_sword = new Item.Properties().sword(VOIDSTEEL_MATERIAL, 3F, -2.4F)
+  (tooltip check: damage 1 + 3.5 + 3 = 7.5; speed 4 + (-2.4) = 1.6)
+MATERIAL VOIDSTEEL_MATERIAL = new ToolMaterial(INCORRECT_FOR_VOIDSTEEL_TOOL, 1800, 8.5F, 3.5F, 12, REPAIRS_VOIDSTEEL)
+TAGS block voidarsenal:incorrect_for_voidsteel_tool = values [#minecraft:incorrect_for_diamond_tool]; item voidarsenal:repairs_voidsteel = ['voidarsenal:voidsteel_ingot']; item #minecraft:swords += void_sword
+MODEL datagen itemModelGenerator.generateFlatItem(item, ModelTemplates.FLAT_HANDHELD_ITEM); texture src/main/resources/assets/voidarsenal/textures/item/void_sword.png
+RECIPE type=shaped, pattern=[' V ', ' V ', ' S '], key={'V': 'voidarsenal:voidsteel_ingot', 'S': 'minecraft:stick'}, result_count=1
+LANG item.voidarsenal.void_sword = "Void Sword"
+LORE ['Cold to the touch. Hums near the dark.']
