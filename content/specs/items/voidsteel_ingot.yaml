@@ -1,0 +1,26 @@
+schema: 1
+kind: item
+id: voidsteel_ingot
+display_name: Voidsteel Ingot
+lore: []
+rarity: uncommon
+tier: diamond_plus
+item_type: material
+stack_size: 64
+fire_resistant: false
+food: null
+consumable: null
+use: none
+cooldown_s: 0
+vanilla_compare: {}
+recipe:
+  type: none
+loot: []
+assets:
+  texture: src/main/resources/assets/voidarsenal/textures/item/voidsteel_ingot.png
+  model_parent: generated
+  concept_dir: art/voidsteel_ingot/
+animations: []
+tests:
+  - "max stack size == 64"
+notes: "Ingot icon from pipeline; crafting via void_shard extra_recipe in sibling spec."

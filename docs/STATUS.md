@@ -1,11 +1,9 @@
 # Status handoff
 
-**Branch:** `agent/void-sword-voidarsenal-8228`
+**Branch:** `agent/void-content-suite-8228`
 
-**Identity:** mod id `voidarsenal`, display name **Void Arsenal**, package `com.voidarsenal`.
+**Last finished:** Void Shard + pipeline Voidsteel ingot/armor art; Voidsteel armor set + `equipment/voidsteel.json`; shapeless ingot recipe (diamond + 4 shards) + vanilla armor patterns; **Void Arsenal** creative tab with all void items; lang/datagen updated. `org.gradle.java.home` set for Grant's JDK path. No Hollow Stalker.
 
-**Last finished:** Renamed placeholders; pipeline-installed Void Sword texture (`make_assets.py --install --pick 1`); Java + datagen for `void_sword`, `voidsteel_ingot` (recipe dependency), VOIDSTEEL `ToolMaterial`, tags, shaped recipe, lang.
+**Next:** Grant `.\gradlew.bat runDatagen` then `build` and `runClient` (verify `ArmorMaterial` API if compile fails). Gametests per specs still TODO.
 
-**Next:** Grant `.\gradlew.bat runDatagen`, `.\gradlew.bat build`, `runClient`, then `/give @s voidarsenal:void_sword`. Add gametests from spec `tests:` when ready (Phase 2). Replace placeholder `voidsteel_ingot` texture and implement full voidsteel content as specs land.
-
-**Blockers:** Cloud agent cannot resolve `maven.fabricmc.net` (TLS). Grant verifies builds locally.
+**Blockers:** Cloud CI cannot reach `maven.fabricmc.net`.

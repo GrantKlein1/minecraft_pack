@@ -13,7 +13,7 @@ public class VoidArsenalMod implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		ModItems.register();
+		ModItems.register(); // also registers creative tab
 		LOGGER.info("Void Arsenal initialized");
 	}
 }

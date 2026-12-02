@@ -21,6 +21,10 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
 	protected void configure(HolderLookup.Provider registryLookup) {
 		getOrCreateTagBuilder(ItemTags.SWORDS).add(ModItems.VOID_SWORD);
 		getOrCreateTagBuilder(ModTags.REPAIRS_VOIDSTEEL).add(ModItems.VOIDSTEEL_INGOT);
+		getOrCreateTagBuilder(ItemTags.HEAD_ARMOR).add(ModItems.VOIDSTEEL_HELMET);
+		getOrCreateTagBuilder(ItemTags.CHEST_ARMOR).add(ModItems.VOIDSTEEL_CHESTPLATE);
+		getOrCreateTagBuilder(ItemTags.LEG_ARMOR).add(ModItems.VOIDSTEEL_LEGGINGS);
+		getOrCreateTagBuilder(ItemTags.FOOT_ARMOR).add(ModItems.VOIDSTEEL_BOOTS);
 	}
 
 	@Override
