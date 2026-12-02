@@ -45,17 +45,17 @@ style:
   base: "#412265"          # main plate colour (void purple); 4-step ramp generated from it
   trim: "#140D2E"          # edges / borders
   accent: "#10D4C6"        # glow lines + rivets (teal)
-  pattern: glow_lines      # plates | glow_lines | ridges | none
-  plate_every: 4           # seam spacing in pixels (plates/ridges)
+  pattern: plates          # plates | glow_lines | ridges | none
+  plate_every: 3           # seam spacing in pixels (plates/ridges)
   rivets: true
   visor: slit              # helmet front: slit | open | closed
-  noise: 0.08              # 0..0.3 speckle amount
+  noise: 0.16              # 0..0.3 speckle amount
   coverage:                # rows of each part covered (vanilla-like defaults if omitted)
-    boots_rows: 5          # bottom N rows of the leg sides
-    arm_rows: 9            # top N rows of the arm sides (chestplate sleeves)
-    belt_rows: 4           # bottom N rows of the body (leggings belt)
-    leggings_rows: 9       # top N rows of the leg sides
-  seed: voidsteel_icon_match
+    boots_rows: 6          # bottom N rows of the leg sides
+    arm_rows: 10           # top N rows of the arm sides (chestplate sleeves)
+    belt_rows: 5           # bottom N rows of the body (leggings belt)
+    leggings_rows: 10      # top N rows of the leg sides
+  seed: voidsteel_worn_v2
 
 assets:
   item_textures:

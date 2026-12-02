@@ -112,6 +112,24 @@ def armor_icon(out: str, piece: str, size: int) -> None:
     save(img, out)
 
 
+HEART = (45, 26, 72)  # #2D1045
+HEART_MID = (32, 18, 52)
+HEART_ACCENT = (232, 58, 140)  # #E83A8C
+
+
+def voidheart_core(out: str, size: int) -> None:
+    img = canvas(size)
+    d = ImageDraw.Draw(img)
+    cx, cy = size // 2, size // 2
+    r = size // 4
+    pts = [(cx, cy - r), (cx + r, cy - r // 3), (cx + r // 2, cy + r), (cx, cy + int(r * 1.2)), (cx - r // 2, cy + r), (cx - r, cy - r // 3)]
+    d.polygon(pts, fill=HEART, outline=TRIM)
+    d.ellipse((cx - r // 2, cy - r // 4, cx + r // 2, cy + r // 2), fill=HEART_MID)
+    d.ellipse((cx - r // 4, cy, cx + r // 4, cy + r // 3), fill=HEART_ACCENT)
+    d.rectangle((cx - 10, cy - r // 2, cx + 10, cy - r // 2 + 20), fill=ACCENT)
+    save(img, out)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=".")
@@ -120,9 +138,11 @@ def main() -> int:
     root = args.root
     shard(os.path.join(root, "art/void_shard/gen/concept.jpg"), args.size)
     ingot(os.path.join(root, "art/voidsteel_ingot/gen/concept.jpg"), args.size)
+    voidheart_core(os.path.join(root, "art/voidheart_core/gen/concept.jpg"), args.size)
     for piece in ("helmet", "chestplate", "leggings", "boots"):
         armor_icon(os.path.join(root, f"art/voidsteel_armor/gen/{piece}/concept.jpg"), piece, args.size)
-    print("wrote concept sheets for shard, ingot, and armor icons")
+        armor_icon(os.path.join(root, f"art/voidheart_armor/gen/{piece}/concept.jpg"), piece, args.size)
+    print("wrote concept sheets for shard, ingot, voidheart, and armor icons")
     return 0
 
 

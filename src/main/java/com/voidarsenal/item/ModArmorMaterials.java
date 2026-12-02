@@ -21,6 +21,29 @@ public final class ModArmorMaterials {
 		Identifier.fromNamespaceAndPath(VoidArsenalMod.MOD_ID, "voidsteel")
 	);
 
+	public static final int VOIDHEART_BASE_DURABILITY = 36;
+
+	public static final ResourceKey<EquipmentAsset> VOIDHEART_ASSET = ResourceKey.create(
+		EquipmentAssets.ROOT_ID,
+		Identifier.fromNamespaceAndPath(VoidArsenalMod.MOD_ID, "voidheart")
+	);
+
+	public static final ArmorMaterial VOIDHEART = new ArmorMaterial(
+		VOIDHEART_BASE_DURABILITY,
+		Map.of(
+			ArmorType.HELMET, 3,
+			ArmorType.CHESTPLATE, 8,
+			ArmorType.LEGGINGS, 6,
+			ArmorType.BOOTS, 3
+		),
+		14,
+		SoundEvents.ARMOR_EQUIP_NETHERITE,
+		3.0F,
+		0.1F,
+		ModTags.REPAIRS_VOIDHEART,
+		VOIDHEART_ASSET
+	);
+
 	public static final ArmorMaterial VOIDSTEEL = new ArmorMaterial(
 		VOIDSTEEL_BASE_DURABILITY,
 		Map.of(

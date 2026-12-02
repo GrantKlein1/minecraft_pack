@@ -1,0 +1,76 @@
+schema: 1
+kind: armor_set
+id: voidheart
+display_name: Voidheart
+lore: ["Armor that drinks light like a Hollow Stalker's chest."]
+rarity: rare
+tier: netherite_plus
+pieces: [helmet, chestplate, leggings, boots]
+
+material:
+  base_durability: 36
+  defense: {helmet: 3, chestplate: 8, leggings: 6, boots: 3}
+  enchantability: 14
+  toughness: 3.0
+  knockback_resistance: 0.1
+  equip_sound: minecraft:item.armor.equip_netherite
+  repair_items: [voidarsenal:voidheart_core]
+  fire_resistant: true
+
+totals:
+  armor: 20
+  toughness: 12
+  durability: {helmet: 396, chestplate: 576, leggings: 540, boots: 468}
+
+set_bonus: none
+
+vanilla_compare:
+  voidsteel: {armor: 20, toughness: 10, kb: 0.0, durability: [385, 560, 525, 455], enchant: 12}
+  netherite: {armor: 20, toughness: 12, kb: 0.4, durability: [407, 592, 555, 481], enchant: 15}
+
+recipe:
+  type: shaped_vanilla_pattern
+  ingredient: voidarsenal:voidheart_core
+
+loot: []
+
+concept_prompts:
+  helmet: "SUBJECT: voidheart helmet armor icon, front view, vanilla helmet silhouette, deep void purple #2D1045 plates, magenta heart-glow slits #E83A8C, teal rivets #10D4C6, dark outline."
+  chestplate: "SUBJECT: voidheart chestplate icon, front view, vanilla chestplate torso with shoulder bumps, voidheart palette, faint magenta vent lines on chest center."
+  leggings: "SUBJECT: voidheart leggings icon, front view, vanilla leggings silhouette, deep purple legs, magenta seam glow, teal belt accent."
+  boots: "SUBJECT: voidheart boots icon, front view, vanilla twin-boot silhouette, void purple boots with magenta heel glow cracks."
+
+style:
+  base: "#2D1045"
+  trim: "#0A0618"
+  accent: "#E83A8C"
+  pattern: plates
+  plate_every: 3
+  rivets: true
+  visor: slit
+  noise: 0.18
+  coverage:
+    boots_rows: 6
+    arm_rows: 10
+    belt_rows: 5
+    leggings_rows: 10
+  seed: voidheart_worn_v1
+
+assets:
+  item_textures:
+    helmet: src/main/resources/assets/voidarsenal/textures/item/voidheart_helmet.png
+    chestplate: src/main/resources/assets/voidarsenal/textures/item/voidheart_chestplate.png
+    leggings: src/main/resources/assets/voidarsenal/textures/item/voidheart_leggings.png
+    boots: src/main/resources/assets/voidarsenal/textures/item/voidheart_boots.png
+  equipment_asset: src/main/resources/assets/voidarsenal/equipment/voidheart.json
+  worn_textures:
+    humanoid: src/main/resources/assets/voidarsenal/textures/entity/equipment/humanoid/voidheart.png
+    humanoid_leggings: src/main/resources/assets/voidarsenal/textures/entity/equipment/humanoid_leggings/voidheart.png
+  concept_dir: art/voidheart_armor/
+
+animations: []
+tests:
+  - "each piece armor/toughness/kb match material (helmet 3/3/0.1, chest 8/3/0.1, legs 6/3/0.1, boots 3/3/0.1)"
+  - "durability 396/576/540/468"
+  - "pieces in head_armor/chest_armor/leg_armor/foot_armor tags"
+notes: "Netherite-grade points and toughness; partial knockback resistance; fire resistant as upside vs Voidsteel."

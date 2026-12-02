@@ -13,6 +13,11 @@ public final class ModItems {
 	public static Item VOIDSTEEL_CHESTPLATE;
 	public static Item VOIDSTEEL_LEGGINGS;
 	public static Item VOIDSTEEL_BOOTS;
+	public static Item VOIDHEART_CORE;
+	public static Item VOIDHEART_HELMET;
+	public static Item VOIDHEART_CHESTPLATE;
+	public static Item VOIDHEART_LEGGINGS;
+	public static Item VOIDHEART_BOOTS;
 
 	private ModItems() {
 	}
@@ -38,6 +43,16 @@ public final class ModItems {
 		VOIDSTEEL_LEGGINGS = registerArmor(ArmorType.LEGGINGS, ModItemIds.VOIDSTEEL_LEGGINGS);
 		VOIDSTEEL_BOOTS = registerArmor(ArmorType.BOOTS, ModItemIds.VOIDSTEEL_BOOTS);
 
+		VOIDHEART_CORE = register(
+			ModItemIds.VOIDHEART_CORE,
+			new Item(new Item.Properties().stacksTo(16).fireResistant().setId(ModItemIds.VOIDHEART_CORE))
+		);
+
+		VOIDHEART_HELMET = registerVoidheartArmor(ArmorType.HELMET, ModItemIds.VOIDHEART_HELMET);
+		VOIDHEART_CHESTPLATE = registerVoidheartArmor(ArmorType.CHESTPLATE, ModItemIds.VOIDHEART_CHESTPLATE);
+		VOIDHEART_LEGGINGS = registerVoidheartArmor(ArmorType.LEGGINGS, ModItemIds.VOIDHEART_LEGGINGS);
+		VOIDHEART_BOOTS = registerVoidheartArmor(ArmorType.BOOTS, ModItemIds.VOIDHEART_BOOTS);
+
 		ModCreativeTabs.register();
 	}
 
@@ -45,6 +60,15 @@ public final class ModItems {
 		Item.Properties props = new Item.Properties()
 			.humanoidArmor(ModArmorMaterials.VOIDSTEEL, type)
 			.durability(type.getDurability(ModArmorMaterials.VOIDSTEEL_BASE_DURABILITY))
+			.setId(key);
+		return register(key, new Item(props));
+	}
+
+	private static Item registerVoidheartArmor(ArmorType type, net.minecraft.resources.ResourceKey<Item> key) {
+		Item.Properties props = new Item.Properties()
+			.humanoidArmor(ModArmorMaterials.VOIDHEART, type)
+			.durability(type.getDurability(ModArmorMaterials.VOIDHEART_BASE_DURABILITY))
+			.fireResistant()
 			.setId(key);
 		return register(key, new Item(props));
 	}

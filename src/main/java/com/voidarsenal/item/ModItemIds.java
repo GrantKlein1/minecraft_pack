@@ -15,6 +15,11 @@ public final class ModItemIds {
 	public static final ResourceKey<Item> VOIDSTEEL_CHESTPLATE = item("voidsteel_chestplate");
 	public static final ResourceKey<Item> VOIDSTEEL_LEGGINGS = item("voidsteel_leggings");
 	public static final ResourceKey<Item> VOIDSTEEL_BOOTS = item("voidsteel_boots");
+	public static final ResourceKey<Item> VOIDHEART_CORE = item("voidheart_core");
+	public static final ResourceKey<Item> VOIDHEART_HELMET = item("voidheart_helmet");
+	public static final ResourceKey<Item> VOIDHEART_CHESTPLATE = item("voidheart_chestplate");
+	public static final ResourceKey<Item> VOIDHEART_LEGGINGS = item("voidheart_leggings");
+	public static final ResourceKey<Item> VOIDHEART_BOOTS = item("voidheart_boots");
 
 	private ModItemIds() {
 	}

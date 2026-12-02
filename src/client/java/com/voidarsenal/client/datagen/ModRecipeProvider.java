@@ -74,6 +74,43 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 					.define('X', ModItems.VOIDSTEEL_INGOT)
 					.unlockedBy("has_voidsteel_ingot", has(ModItems.VOIDSTEEL_INGOT))
 					.save(output);
+
+				shapeless(RecipeCategory.MISC, ModItems.VOIDHEART_CORE)
+					.requires(Items.NETHERITE_INGOT)
+					.requires(ModItems.VOIDSTEEL_INGOT, 2)
+					.requires(ModItems.VOID_SHARD, 4)
+					.unlockedBy("has_voidsteel_ingot", has(ModItems.VOIDSTEEL_INGOT))
+					.save(output);
+
+				shaped(RecipeCategory.COMBAT, ModItems.VOIDHEART_HELMET)
+					.pattern("XXX")
+					.pattern("X X")
+					.define('X', ModItems.VOIDHEART_CORE)
+					.unlockedBy("has_voidheart_core", has(ModItems.VOIDHEART_CORE))
+					.save(output);
+
+				shaped(RecipeCategory.COMBAT, ModItems.VOIDHEART_CHESTPLATE)
+					.pattern("X X")
+					.pattern("XXX")
+					.pattern("XXX")
+					.define('X', ModItems.VOIDHEART_CORE)
+					.unlockedBy("has_voidheart_core", has(ModItems.VOIDHEART_CORE))
+					.save(output);
+
+				shaped(RecipeCategory.COMBAT, ModItems.VOIDHEART_LEGGINGS)
+					.pattern("XXX")
+					.pattern("X X")
+					.pattern("X X")
+					.define('X', ModItems.VOIDHEART_CORE)
+					.unlockedBy("has_voidheart_core", has(ModItems.VOIDHEART_CORE))
+					.save(output);
+
+				shaped(RecipeCategory.COMBAT, ModItems.VOIDHEART_BOOTS)
+					.pattern("X X")
+					.pattern("X X")
+					.define('X', ModItems.VOIDHEART_CORE)
+					.unlockedBy("has_voidheart_core", has(ModItems.VOIDHEART_CORE))
+					.save(output);
 			}
 		};
 	}
