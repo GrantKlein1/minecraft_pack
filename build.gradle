@@ -19,11 +19,9 @@ loom {
 
 	runs {
 		configureEach {
-			memory = 3072
-			jvmArguments.addAll([
-				"-XX:+UseG1GC",
-				"-XX:MaxGCPauseMillis=50"
-			])
+			vmArg("-Xmx3072m")
+			vmArg("-XX:+UseG1GC")
+			vmArg("-XX:MaxGCPauseMillis=50")
 		}
 	}
 }
