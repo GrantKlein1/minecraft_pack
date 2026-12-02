@@ -28,6 +28,11 @@ public class ModItemModelProvider extends FabricModelProvider {
 		itemModelGenerator.generateFlatItem(ModItems.VOIDSTEEL_CHESTPLATE, ModelTemplates.FLAT_ITEM);
 		itemModelGenerator.generateFlatItem(ModItems.VOIDSTEEL_LEGGINGS, ModelTemplates.FLAT_ITEM);
 		itemModelGenerator.generateFlatItem(ModItems.VOIDSTEEL_BOOTS, ModelTemplates.FLAT_ITEM);
+		itemModelGenerator.generateFlatItem(ModItems.VOIDHEART_CORE, ModelTemplates.FLAT_ITEM);
+		itemModelGenerator.generateFlatItem(ModItems.VOIDHEART_HELMET, ModelTemplates.FLAT_ITEM);
+		itemModelGenerator.generateFlatItem(ModItems.VOIDHEART_CHESTPLATE, ModelTemplates.FLAT_ITEM);
+		itemModelGenerator.generateFlatItem(ModItems.VOIDHEART_LEGGINGS, ModelTemplates.FLAT_ITEM);
+		itemModelGenerator.generateFlatItem(ModItems.VOIDHEART_BOOTS, ModelTemplates.FLAT_ITEM);
 	}
 
 	@Override

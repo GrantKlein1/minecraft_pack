@@ -1,0 +1,33 @@
+schema: 1
+kind: item
+id: voidheart_core
+display_name: Voidheart Core
+lore: ["A beating void crystal. Hollow Stalkers sense it from far below."]
+rarity: rare
+tier: netherite_plus
+item_type: material
+stack_size: 16
+fire_resistant: true
+food: null
+consumable: null
+use: none
+cooldown_s: 0
+vanilla_compare: {}
+recipe:
+  type: shapeless
+  ingredients: [minecraft:netherite_ingot, voidarsenal:voidsteel_ingot, voidarsenal:voidsteel_ingot, voidarsenal:void_shard, voidarsenal:void_shard, voidarsenal:void_shard, voidarsenal:void_shard]
+  result: voidarsenal:voidheart_core
+loot: []
+concept_prompt: >
+  SUBJECT: a voidheart core item icon, a faceted dark-purple crystal #2D1045 with a bright magenta
+  inner pulse #E83A8C and teal edge glints #10D4C6, diamond-gem silhouette but chunkier, dark outline,
+  centered upright ~70% frame, 16x16 pixel grid, top-left light.
+assets:
+  texture: src/main/resources/assets/voidarsenal/textures/item/voidheart_core.png
+  model_parent: generated
+  concept_dir: art/voidheart_core/
+animations: []
+tests:
+  - "max stack size == 16"
+  - "item is fire resistant"
+notes: "Gateway material past Voidsteel: netherite + voidsteel + shards."

@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.Block;
 public final class ModTags {
 	public static final TagKey<Block> INCORRECT_FOR_VOIDSTEEL_TOOL = blockTag("incorrect_for_voidsteel_tool");
 	public static final TagKey<Item> REPAIRS_VOIDSTEEL = itemTag("repairs_voidsteel");
+	public static final TagKey<Item> REPAIRS_VOIDHEART = itemTag("repairs_voidheart");
 
 	private ModTags() {
 	}

@@ -10,10 +10,15 @@ from PIL import Image, ImageDraw, ImageFont
 LABELS = [
     ("void_shard", "Void Shard"),
     ("voidsteel_ingot", "Voidsteel Ingot"),
-    ("voidsteel_helmet", "Helmet"),
-    ("voidsteel_chestplate", "Chest"),
-    ("voidsteel_leggings", "Leggings"),
-    ("voidsteel_boots", "Boots"),
+    ("voidsteel_helmet", "Voidsteel Helmet"),
+    ("voidsteel_chestplate", "Voidsteel Chest"),
+    ("voidsteel_leggings", "Voidsteel Leggings"),
+    ("voidsteel_boots", "Voidsteel Boots"),
+    ("voidheart_core", "Voidheart Core"),
+    ("voidheart_helmet", "Voidheart Helmet"),
+    ("voidheart_chestplate", "Voidheart Chest"),
+    ("voidheart_leggings", "Voidheart Leggings"),
+    ("voidheart_boots", "Voidheart Boots"),
 ]
 
 SCALE = 16

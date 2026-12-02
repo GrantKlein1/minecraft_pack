@@ -38,6 +38,11 @@ public final class ModCreativeTabs {
 					entries.accept(ModItems.VOIDSTEEL_CHESTPLATE);
 					entries.accept(ModItems.VOIDSTEEL_LEGGINGS);
 					entries.accept(ModItems.VOIDSTEEL_BOOTS);
+					entries.accept(ModItems.VOIDHEART_CORE);
+					entries.accept(ModItems.VOIDHEART_HELMET);
+					entries.accept(ModItems.VOIDHEART_CHESTPLATE);
+					entries.accept(ModItems.VOIDHEART_LEGGINGS);
+					entries.accept(ModItems.VOIDHEART_BOOTS);
 				})
 				.build()
 		);

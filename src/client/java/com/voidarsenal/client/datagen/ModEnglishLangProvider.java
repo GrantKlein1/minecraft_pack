@@ -25,6 +25,11 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		translationBuilder.add(ModItems.VOIDSTEEL_CHESTPLATE, "Voidsteel Chestplate");
 		translationBuilder.add(ModItems.VOIDSTEEL_LEGGINGS, "Voidsteel Leggings");
 		translationBuilder.add(ModItems.VOIDSTEEL_BOOTS, "Voidsteel Boots");
+		translationBuilder.add(ModItems.VOIDHEART_CORE, "Voidheart Core");
+		translationBuilder.add(ModItems.VOIDHEART_HELMET, "Voidheart Helmet");
+		translationBuilder.add(ModItems.VOIDHEART_CHESTPLATE, "Voidheart Chestplate");
+		translationBuilder.add(ModItems.VOIDHEART_LEGGINGS, "Voidheart Leggings");
+		translationBuilder.add(ModItems.VOIDHEART_BOOTS, "Voidheart Boots");
 	}
 
 	@Override
