@@ -1,31 +1,22 @@
 {
 	"schemaVersion": 1,
-	"id": "void-arsenal",
+	"id": "voidarsenal",
 	"version": "${version}",
 	"name": "Void Arsenal",
-	"description": "This is an example description! Tell everyone what your mod is about!",
-	"authors": [
-		"Me!"
-	],
-	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
-	},
-	"license": "CC0-1.0",
-	"icon": "assets/void-arsenal/icon.png",
+	"description": "Fabric 26.3 mod — void-themed weapons and gear.",
+	"authors": ["Grant Klein"],
+	"license": "MIT",
+	"icon": "assets/voidarsenal/icon.png",
 	"environment": "*",
 	"entrypoints": {
-		"main": [
-			"voidarsenal.modid.VoidArsenal"
-		],
-		"client": [
-			"voidarsenal.modid.client.VoidArsenalClient"
-		]
+		"main": ["com.voidarsenal.VoidArsenalMod"],
+		"client": ["com.voidarsenal.client.VoidArsenalClient"],
+		"fabric-datagen": ["com.voidarsenal.client.datagen.ModDataGenerator"]
 	},
 	"mixins": [
-		"void-arsenal.mixins.json",
+		"voidarsenal.mixins.json",
 		{
-			"config": "void-arsenal.client.mixins.json",
+			"config": "voidarsenal.client.mixins.json",
 			"environment": "client"
 		}
 	],

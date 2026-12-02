@@ -1,6 +1,6 @@
 # minecraft_pack
 
-Fabric mod for **Minecraft Java Edition 26.3**. A dedicated shader pack and the gameplay concept live elsewhere—only the mod is in scope here unless Grant says otherwise. Use placeholder `<modid>` until identifiers are chosen.
+Fabric mod for **Minecraft Java Edition 26.3**. A dedicated shader pack and the gameplay concept live elsewhere—only the mod is in scope here unless Grant says otherwise. Mod id **voidarsenal** (Void Arsenal); package `com.voidarsenal`.
 
 **License:** [MIT](LICENSE) (see briefing for distribution notes once the Gradle project exists).
 
