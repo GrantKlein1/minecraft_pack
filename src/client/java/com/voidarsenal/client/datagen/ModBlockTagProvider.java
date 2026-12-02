@@ -5,20 +5,20 @@ import com.voidarsenal.tag.ModTags;
 
 import java.util.concurrent.CompletableFuture;
 
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.tags.BlockTags;
 
-public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
-	public ModBlockTagProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-		super(output, registries);
+public class ModBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
+	public ModBlockTagProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
+		super(output, registriesFuture);
 	}
 
 	@Override
-	protected void configure(HolderLookup.Provider registryLookup) {
-		getOrCreateTagBuilder(ModTags.INCORRECT_FOR_VOIDSTEEL_TOOL).addTag(BlockTags.INCORRECT_FOR_DIAMOND_TOOL);
+	protected void addTags(HolderLookup.Provider registryLookup) {
+		builder(ModTags.INCORRECT_FOR_VOIDSTEEL_TOOL).addTag(BlockTags.INCORRECT_FOR_DIAMOND_TOOL);
 	}
 
 	@Override
