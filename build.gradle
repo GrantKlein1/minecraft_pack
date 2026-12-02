@@ -4,8 +4,17 @@ plugins {
 }
 
 repositories {
+	mavenCentral()
 	maven { name = "Modrinth"; url = "https://api.modrinth.com/maven" }
-	maven { name = "GeckoLib"; url = "https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/" }
+	exclusiveContent {
+		forRepository {
+			maven { name = "GeckoLib"; url = "https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/" }
+		}
+		filter {
+			includeGroup "software.bernie.geckolib"
+			includeGroup "com.geckolib"
+		}
+	}
 }
 
 loom {
