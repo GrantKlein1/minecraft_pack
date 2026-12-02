@@ -1,0 +1,73 @@
+schema: 1
+kind: armor_set
+id: voidsteel
+display_name: Voidsteel
+lore: []
+rarity: uncommon
+tier: diamond_plus
+pieces: [helmet, chestplate, leggings, boots]
+
+material:
+  base_durability: 35
+  defense: {helmet: 3, chestplate: 8, leggings: 6, boots: 3}
+  enchantability: 12
+  toughness: 2.5
+  knockback_resistance: 0.0
+  equip_sound: minecraft:item.armor.equip_netherite
+  repair_items: [<modid>:voidsteel_ingot]
+  fire_resistant: false
+
+totals:
+  armor: 20
+  toughness: 10
+  durability: {helmet: 385, chestplate: 560, leggings: 525, boots: 455}
+
+set_bonus: none
+
+vanilla_compare:
+  diamond: {armor: 20, toughness: 8, kb: 0.0, durability: [363, 528, 495, 429], enchant: 10}
+  netherite: {armor: 20, toughness: 12, kb: 0.4, durability: [407, 592, 555, 481], enchant: 15}
+
+recipe:
+  type: shaped_vanilla_pattern
+  ingredient: <modid>:voidsteel_ingot
+
+loot: []
+
+# ---- STYLE: drives tools/armor_texture.py (worn 64x32 textures painted by script; nobody paints by hand) ----
+style:
+  base: "#412265"          # main plate colour (void purple); 4-step ramp generated from it
+  trim: "#140D2E"          # edges / borders
+  accent: "#10D4C6"        # glow lines + rivets (teal)
+  pattern: glow_lines      # plates | glow_lines | ridges | none
+  plate_every: 4           # seam spacing in pixels (plates/ridges)
+  rivets: true
+  visor: slit              # helmet front: slit | open | closed
+  noise: 0.10              # 0..0.3 speckle amount
+  coverage:                # rows of each part covered (vanilla-like defaults if omitted)
+    boots_rows: 5          # bottom N rows of the leg sides
+    arm_rows: 9            # top N rows of the arm sides (chestplate sleeves)
+    belt_rows: 4           # bottom N rows of the body (leggings belt)
+    leggings_rows: 9       # top N rows of the leg sides
+  seed: voidsteel
+
+assets:
+  item_textures:
+    helmet: src/main/resources/assets/<modid>/textures/item/voidsteel_helmet.png
+    chestplate: src/main/resources/assets/<modid>/textures/item/voidsteel_chestplate.png
+    leggings: src/main/resources/assets/<modid>/textures/item/voidsteel_leggings.png
+    boots: src/main/resources/assets/<modid>/textures/item/voidsteel_boots.png
+  equipment_asset: src/main/resources/assets/<modid>/equipment/voidsteel.json
+  worn_textures:
+    humanoid: src/main/resources/assets/<modid>/textures/entity/equipment/humanoid/voidsteel.png
+    humanoid_leggings: src/main/resources/assets/<modid>/textures/entity/equipment/humanoid_leggings/voidsteel.png
+    # humanoid_baby (64x64): not generated yet - layout [UNVERIFIED]; leave the layer out of equipment/voidsteel.json (babies show no armor)
+  concept_dir: art/voidsteel_armor/
+
+animations: []
+tests:
+  - "each piece armor/toughness/kb match material (helmet 3/2.5/0, chest 8/2.5/0, legs 6/2.5/0, boots 3/2.5/0)"
+  - "durability 385/560/525/455"
+  - "pieces in head_armor/chest_armor/leg_armor/foot_armor tags"
+  - "client screenshot: armor stand in full set next to a diamond set"
+notes: "Diamond armor points, toughness between diamond and netherite, no knockback resistance, burns in lava."

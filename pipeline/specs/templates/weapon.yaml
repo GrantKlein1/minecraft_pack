@@ -1,0 +1,54 @@
+# WEAPON spec template - one file per weapon = the single source of truth.
+# Numbers are what the PLAYER SEES in the tooltip (totals). tools/check_specs.py
+# converts them to the Java arguments, so neither Gemini nor Cursor has to.
+# Delete comments in your real spec to keep it short (Cursor reads it).
+schema: 1
+kind: weapon
+id: example_sword                 # lower_snake_case, becomes <modid>:example_sword
+display_name: Example Sword
+lore: []                          # optional tooltip lines (lore component), keep <= 2 short lines
+rarity: common                    # common | uncommon | rare | epic
+tier: diamond                     # wood | stone | iron | diamond | netherite | beyond  (see BALANCE.md)
+weapon_type: sword                # sword | axe | spear | other  (sets tags, model parent, base speed)
+
+material:                         # ToolMaterial shared by every tool of this material
+  id: example                     # -> tags <modid>:repairs_example, <modid>:incorrect_for_example_tool
+  attack_damage_bonus: 3.0        # vanilla: wood 0, stone 1, copper 1, iron 2, diamond 3, netherite 4
+  mining_speed: 8.0               # vanilla: wood 2, stone 4, copper 5, iron 6, diamond 8, netherite 9
+  durability: 1561
+  enchantability: 10
+  repair_items: [minecraft:diamond]
+  mines_like: diamond             # incorrect-for-drops tag copies this vanilla tier
+
+stats:                            # tooltip totals
+  attack_damage: 7.0              # sword total = 1 + attack_damage_bonus + sword arg
+  attack_speed: 1.6               # attacks per second; Java arg = attack_speed - 4
+  durability: 1561                # usually = material.durability
+  enchantability: 10
+  fire_resistant: false           # true = damage_resistant(is_fire) like netherite
+  special: none                   # one sentence, or none. Specials need code -> keep to 1 per weapon
+
+vanilla_compare:                  # filled by Gemini or check_specs.py; Cursor ignores this block
+  diamond_sword: {damage: 7, speed: 1.6, dps: 11.2, durability: 1561}
+  netherite_sword: {damage: 8, speed: 1.6, dps: 12.8, durability: 2031}
+
+recipe:
+  type: shaped                    # shaped | shapeless | smithing_transform | none
+  pattern: [" M ", " M ", " S "]
+  key: {M: minecraft:diamond, S: minecraft:stick}
+  result_count: 1
+
+loot: []                          # optional: [{table: minecraft:chests/ancient_city, chance: 0.05}]
+
+assets:
+  texture: src/main/resources/assets/<modid>/textures/item/example_sword.png   # 16x16 PNG
+  model_parent: handheld          # handheld for weapons/tools, generated for flat items
+  concept_dir: art/example_sword/ # concept images live here; Cursor never opens this folder
+
+animations: []                    # held items use vanilla swing; leave empty
+tests:                            # acceptance checks Cursor must turn into gametests
+  - "main-hand attack damage attribute == 7.0 total"
+  - "main-hand attack speed == 1.6"
+  - "max durability == 1561; repairable with minecraft:diamond"
+  - "item is in #minecraft:swords"
+notes: ""

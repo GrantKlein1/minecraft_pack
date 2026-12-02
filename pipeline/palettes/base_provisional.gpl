@@ -1,0 +1,20 @@
+GIMP Palette
+Name: base_provisional
+Columns: 4
+#
+ 27  20  38	outline #1B1426
+ 46  42  53	shadow deep #2E2A35
+ 74  74  82	stone dark #4A4A52
+122 122 130	stone mid #7A7A82
+171 171 179	stone light #ABABB3
+230 230 236	highlight #E6E6EC
+ 75  46  26	wood dark #4B2E1A
+122  82  48	wood mid #7A5230
+168 122  74	wood light #A87A4A
+140  90  20	gold dark #8C5A14
+219 162  21	gold #DBA215
+249 212  61	gold light #F9D43D
+ 20  13  46	void dark #140D2E
+ 65  34 101	void purple #412265
+  5 126 134	teal glow dark #057E86
+ 16 212 198	teal glow #10D4C6

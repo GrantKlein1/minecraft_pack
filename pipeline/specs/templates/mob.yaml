@@ -1,0 +1,108 @@
+# MOB spec template. Attributes are base values on Normal difficulty.
+schema: 1
+kind: mob
+id: example_mob
+display_name: Example Mob
+lore: []                          # not shown in game; flavour for Gemini only
+category: monster                 # monster | creature | ambient | water_creature | misc (misc cannot natural-spawn)
+base_class: Monster               # Monster | PathfinderMob | Animal | (vanilla class to extend, e.g. Zombie)
+tier: iron                        # see BALANCE.md mob tiers
+
+hitbox: {width: 0.6, height: 1.95}
+attributes:
+  max_health: 20                  # zombie 20, skeleton 20, enderman 40, iron golem 100
+  attack_damage: 3                # Normal. Easy = min(x/2+1, x), Hard = x*1.5
+  armor: 2
+  movement_speed: 0.23            # zombie 0.23, skeleton 0.25, enderman 0.3
+  follow_range: 35
+  knockback_resistance: 0.0
+xp_reward: 5                      # hostile mobs drop 5 by default
+
+behavior:
+  hostile_to: [player]
+  goals:                          # priority: goal (vanilla classes; Composer verifies names in genSources)
+    - [0, FloatGoal]
+    - [2, MeleeAttackGoal, {speed: 1.0, follow_without_seeing: false}]
+    - [5, WaterAvoidingRandomStrollGoal, {speed: 0.8}]
+    - [6, LookAtPlayerGoal, {range: 8}]
+    - [7, RandomLookAroundGoal]
+  targets:
+    - [1, HurtByTargetGoal]
+    - [2, NearestAttackableTargetGoal, {target: Player}]
+  special: none                   # one sentence or none
+
+spawn:
+  natural: true
+  biomes: "#minecraft:is_overworld"   # biome tag or list of biome ids
+  weight: 10                      # vanilla overworld: zombie 95, skeleton 100, enderman 10 (UNVERIFIED, see BALANCE.md)
+  group: [1, 2]
+  placement: on_ground            # SpawnPlacementTypes.ON_GROUND
+  rule: monster_dark              # Monster::checkMonsterSpawnRules (dark + difficulty != peaceful)
+  extra: none                     # e.g. "only below y=0"
+
+loot:                             # entity loot table <modid>:entities/example_mob
+  - {item: minecraft:rotten_flesh, count: [0, 2], looting_bonus: 1}
+
+sounds: {ambient: minecraft:entity.zombie.ambient, hurt: minecraft:entity.zombie.hurt, death: minecraft:entity.zombie.death}
+spawn_egg: true
+
+vanilla_compare:
+  zombie: {hp: 20, dmg: 3, armor: 2, speed: 0.23}
+
+assets:
+  animation_system: geckolib      # geckolib (geo.json + animation.json, GeckoLib 5.5.7) | vanilla (generated Java). mob_build.py writes both.
+  build_dir: build-art/example_mob   # mob_build.py output folder; Composer copies from here into src/
+  geo: src/main/resources/assets/<modid>/geckolib/models/example_mob.geo.json
+  animation_file: src/main/resources/assets/<modid>/geckolib/animations/example_mob.animation.json
+  texture: src/main/resources/assets/<modid>/textures/entity/example_mob.png      # painted by mob_build.py
+  spawn_egg_texture: src/main/resources/assets/<modid>/textures/item/example_mob_spawn_egg.png   # 16x16, pixelize.py + texture_critic.py
+  shadow_radius: 0.5
+  concept_dir: art/example_mob/   # Gemini concept images - reference for whoever writes model:, never traced by hand
+
+# MODEL - written by Composer/Grok from the concept image + lore; built by tools/mob_build.py (no Blockbench needed).
+# Units: 16 = 1 block. Y up, feet at y=0. The mob faces NORTH (-Z); its RIGHT side is +X.
+# pivot = joint. cube from = min corner; size = whole numbers. Model height should match hitbox.height*16.
+# Bone names containing head / body / arm / leg (+ right / left) drive the animation presets.
+# pattern: none | cracks (glow lines) | plates | stripes.  details: eyes | mouth | rect | pixels on a face.
+model:
+  texture_size: [64, 64]
+  palette: {skin: "#5A7A4A", dark: "#2E3E26", glow: "#E0D040"}   # material roles -> colour (4-step ramp each)
+  bones:
+    - name: body
+      pivot: [0, 24, 0]
+      cubes: [{from: [-4, 12, -2], size: [8, 12, 4], material: skin, pattern: none}]
+    - name: head
+      parent: body
+      pivot: [0, 24, 0]
+      rotation: [0, 0, 0]           # Blockbench degrees; -X tips the top forward
+      cubes:
+        - from: [-4, 24, -4]
+          size: [8, 8, 8]
+          material: skin
+          details: [{face: north, kind: eyes, y: 3, gap: 2, color: glow}]
+    - name: right_arm
+      parent: body
+      pivot: [5, 22, 0]
+      cubes: [{from: [4, 12, -2], size: [4, 12, 4], material: skin}]
+    - name: left_arm
+      parent: body
+      pivot: [-5, 22, 0]
+      cubes: [{from: [-8, 12, -2], size: [4, 12, 4], material: skin}]
+    - name: right_leg
+      pivot: [2, 12, 0]
+      cubes: [{from: [0, 0, -2], size: [4, 12, 4], material: dark}]
+    - name: left_leg
+      pivot: [-2, 12, 0]
+      cubes: [{from: [-4, 0, -2], size: [4, 12, 4], material: dark}]
+
+animations:                       # preset idle|walk|attack auto-keys bones by name; or give keys: {bone: {rotation: {"0.0": [x,y,z], ...}}}
+  - {name: idle, preset: idle, length: 2.0, loop: true, trigger: "not moving"}
+  - {name: walk, preset: walk, length: 1.0, loop: true, amp: 1.0, trigger: "walkAnimationSpeed > 0.01, speed scales with it"}
+  - {name: attack, preset: attack, length: 0.5, loop: false, hit_time: 0.2, trigger: "on melee swing (AnimationState started from handleEntityEvent)"}
+
+tests:
+  - "attributes match spec"
+  - "/summon works; spawn entry registered via BiomeModifications.addSpawn; runServer starts (no client classes)"
+  - "loot table exists and drops listed items"
+  - "client screenshot of the mob next to a zombie for scale"
+notes: ""

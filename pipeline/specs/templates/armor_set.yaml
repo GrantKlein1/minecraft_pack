@@ -1,0 +1,70 @@
+# ARMOR SET spec template. Values are per piece, as shown in the tooltip.
+schema: 1
+kind: armor_set
+id: example                       # material id; items become example_helmet, example_chestplate, ...
+display_name: Example             # "Example Helmet", "Example Chestplate", ...
+lore: []
+rarity: common
+tier: diamond                     # see BALANCE.md
+pieces: [helmet, chestplate, leggings, boots]   # drop any you do not want
+
+material:                         # ArmorMaterial record
+  base_durability: 33             # per-piece durability = base x (helmet 11, chest 16, legs 15, boots 13)
+  defense: {helmet: 3, chestplate: 8, leggings: 6, boots: 3}
+  enchantability: 10
+  toughness: 2.0                  # per piece; diamond 2, netherite 3
+  knockback_resistance: 0.0       # per piece as 0.0-1.0; netherite 0.1
+  equip_sound: minecraft:item.armor.equip_diamond
+  repair_items: [minecraft:diamond]   # -> tag <modid>:repairs_example_armor
+  fire_resistant: false
+
+totals:                           # check_specs.py recomputes and warns if wrong
+  armor: 20
+  toughness: 8
+  durability: {helmet: 363, chestplate: 528, leggings: 495, boots: 429}
+
+set_bonus: none                   # needs code (tick check); keep "none" for v1
+
+vanilla_compare:
+  diamond: {armor: 20, toughness: 8, kb: 0.0, durability: [363, 528, 495, 429], enchant: 10}
+  netherite: {armor: 20, toughness: 12, kb: 0.4, durability: [407, 592, 555, 481], enchant: 15}
+
+recipe:
+  type: shaped_vanilla_pattern    # standard helmet/chest/legs/boots shapes using ingredient below
+  ingredient: minecraft:diamond
+
+loot: []
+
+# STYLE - drives tools/armor_texture.py, which paints the worn 64x32 layers (nobody paints by hand)
+style:
+  base: "#7A7A82"          # main plate colour
+  trim: "#2E2A35"          # edges
+  accent: "#F9D43D"        # rivets / glow lines
+  pattern: plates          # plates | glow_lines | ridges | none
+  plate_every: 4
+  rivets: true
+  visor: slit              # helmet front: slit | open | closed
+  noise: 0.10
+  coverage: {boots_rows: 5, arm_rows: 9, belt_rows: 4, leggings_rows: 9}
+  seed: example
+
+assets:
+  item_textures:                  # 16x16 each, flat (model_parent generated)
+    helmet: src/main/resources/assets/<modid>/textures/item/example_helmet.png
+    chestplate: src/main/resources/assets/<modid>/textures/item/example_chestplate.png
+    leggings: src/main/resources/assets/<modid>/textures/item/example_leggings.png
+    boots: src/main/resources/assets/<modid>/textures/item/example_boots.png
+  equipment_asset: src/main/resources/assets/<modid>/equipment/example.json
+  worn_textures:
+    humanoid: src/main/resources/assets/<modid>/textures/entity/equipment/humanoid/example.png            # 64x32
+    humanoid_leggings: src/main/resources/assets/<modid>/textures/entity/equipment/humanoid_leggings/example.png  # 64x32
+    # humanoid_baby (64x64, 26.1+): not generated yet - layout [UNVERIFIED]; leave it out of the equipment JSON (babies show no armor)
+  concept_dir: art/example_armor/
+
+animations: []
+tests:
+  - "each piece: armor, toughness, knockback match material"
+  - "durability per piece matches totals.durability"
+  - "pieces are in #minecraft:head_armor / chest_armor / leg_armor / foot_armor"
+  - "client screenshot: armor stand wearing full set"
+notes: ""

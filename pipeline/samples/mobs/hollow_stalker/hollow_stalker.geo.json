@@ -1,0 +1,190 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.hollow_stalker",
+    "texture_width": 64,
+    "texture_height": 64,
+    "visible_bounds_width": 2,
+    "visible_bounds_height": 4,
+    "visible_bounds_offset": [
+     0,
+     1.6,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "body",
+     "pivot": [
+      0,
+      14,
+      0
+     ],
+     "rotation": [
+      12,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -4,
+        14,
+        -2
+       ],
+       "size": [
+        8,
+        12,
+        4
+       ],
+       "uv": [
+        0,
+        22
+       ]
+      }
+     ]
+    },
+    {
+     "name": "head",
+     "parent": "body",
+     "pivot": [
+      0,
+      26,
+      -1
+     ],
+     "rotation": [
+      -12,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -4,
+        26,
+        -5
+       ],
+       "size": [
+        8,
+        8,
+        8
+       ],
+       "uv": [
+        24,
+        22
+       ]
+      }
+     ]
+    },
+    {
+     "name": "right_arm",
+     "parent": "body",
+     "pivot": [
+      -5,
+      25,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -7,
+        7,
+        -1
+       ],
+       "size": [
+        3,
+        19,
+        3
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "left_arm",
+     "parent": "body",
+     "pivot": [
+      5,
+      25,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        4,
+        7,
+        -1
+       ],
+       "size": [
+        3,
+        19,
+        3
+       ],
+       "uv": [
+        12,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "right_leg",
+     "pivot": [
+      -2,
+      14,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -3.5,
+        0,
+        -1.5
+       ],
+       "size": [
+        3,
+        14,
+        3
+       ],
+       "uv": [
+        24,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "left_leg",
+     "pivot": [
+      2,
+      14,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        0.5,
+        0,
+        -1.5
+       ],
+       "size": [
+        3,
+        14,
+        3
+       ],
+       "uv": [
+        36,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,132 @@
+[
+ {
+  "path": "samples/critic/void_sword/candidates/void_sword_concept__pal_dilate.png",
+  "score": 100.0,
+  "colours": 9,
+  "fill": 0.305,
+  "issues": [],
+  "fixes": []
+ },
+ {
+  "path": "samples/critic/void_sword/candidates/void_sword_grid_gen__pal.png",
+  "score": 100.0,
+  "colours": 6,
+  "fill": 0.301,
+  "issues": [],
+  "fixes": []
+ },
+ {
+  "path": "samples/critic/void_sword/candidates/void_sword_grid_gen__pal_dilate.png",
+  "score": 100.0,
+  "colours": 7,
+  "fill": 0.301,
+  "issues": [],
+  "fixes": []
+ },
+ {
+  "path": "samples/critic/void_sword/candidates/void_sword_grid_gen__gridauto.png",
+  "score": 100.0,
+  "colours": 7,
+  "fill": 0.273,
+  "issues": [],
+  "fixes": []
+ },
+ {
+  "path": "samples/critic/void_sword/candidates/void_sword_concept__pal.png",
+  "score": 90.0,
+  "colours": 9,
+  "fill": 0.305,
+  "issues": [
+   "edge not darker than inside (weak silhouette)"
+  ],
+  "fixes": [
+   "prompt: dark 1-pixel outline around the whole object"
+  ]
+ },
+ {
+  "path": "samples/critic/void_sword/candidates/void_sword_concept__gridauto.png",
+  "score": 90.0,
+  "colours": 7,
+  "fill": 0.324,
+  "issues": [
+   "edge not darker than inside (weak silhouette)"
+  ],
+  "fixes": [
+   "prompt: dark 1-pixel outline around the whole object"
+  ]
+ },
+ {
+  "path": "samples/critic/void_sword/candidates/void_sword_concept__base.png",
+  "score": 80.0,
+  "colours": 8,
+  "fill": 0.305,
+  "issues": [
+   "13px off-palette",
+   "edge not darker than inside (weak silhouette)"
+  ],
+  "fixes": [
+   "prompt: dark 1-pixel outline around the whole object"
+  ]
+ },
+ {
+  "path": "samples/critic/void_sword/candidates/void_sword_concept__dilate.png",
+  "score": 80.0,
+  "colours": 9,
+  "fill": 0.305,
+  "issues": [
+   "29px off-palette"
+  ],
+  "fixes": []
+ },
+ {
+  "path": "samples/critic/void_sword/candidates/void_sword_grid_gen__avg.png",
+  "score": 80.0,
+  "colours": 10,
+  "fill": 0.301,
+  "issues": [
+   "77px off-palette"
+  ],
+  "fixes": []
+ },
+ {
+  "path": "samples/critic/void_sword/candidates/void_sword_grid_gen__base.png",
+  "score": 70.0,
+  "colours": 6,
+  "fill": 0.301,
+  "issues": [
+   "77px off-palette",
+   "edge not darker than inside (weak silhouette)"
+  ],
+  "fixes": [
+   "prompt: dark 1-pixel outline around the whole object"
+  ]
+ },
+ {
+  "path": "samples/critic/void_sword/candidates/void_sword_grid_gen__dilate.png",
+  "score": 70.0,
+  "colours": 9,
+  "fill": 0.301,
+  "issues": [
+   "77px off-palette",
+   "edge not darker than inside (weak silhouette)"
+  ],
+  "fixes": [
+   "prompt: dark 1-pixel outline around the whole object"
+  ]
+ },
+ {
+  "path": "samples/critic/void_sword/candidates/void_sword_concept__avg.png",
+  "score": 58.8,
+  "colours": 7,
+  "fill": 0.305,
+  "issues": [
+   "25px off-palette",
+   "edge not darker than inside (weak silhouette)",
+   "expected accent #10D4C6 missing"
+  ],
+  "fixes": [
+   "pixelize --dilate 0.15 or prompt: bolder #10D4C6 details",
+   "prompt: dark 1-pixel outline around the whole object"
+  ]
+ }
+]

@@ -1,0 +1,14 @@
+---
+description: Content pipeline rules (weapons, armor, items, mobs from YAML specs)
+globs: content/specs/**,src/**/item/**,src/**/entity/**,src/**/datagen/**,src/gametest/**,src/main/resources/assets/**/geckolib/**
+alwaysApply: false
+---
+# Content rules (copy to .cursor/rules/content.mdc)
+- The YAML spec in content/specs/ is the source of truth. Implement exactly its numbers; if a number seems wrong, stop and say so — do not "fix" balance in code.
+- Use the brief from `pipeline/tools/check_specs.py --brief` for Java args (e.g. `sword(MAT, dmg-1-bonus, speed-4)`). Don't redo the math.
+- Art is produced ONLY by scripts: `pipeline/tools/make_assets.py` (runs pixelize / texture_critic / armor_texture / mob_build). Never hand-edit PNG, geo.json, animation.json or generated Java; change the spec (model:, style:, animations:) and re-run. Never ask Grant to paint, clean up or model.
+- Do not open art/, raw Gemini images, individual critic candidates, *.bbmodel or videos. Exception: the texture-review task (PROMPTS_CURSOR.md §11) opens ONLY `build-art/<id>/critic/contact_sheet.png` and `review.md`. Write the pick or reject to `art/<id>/review_decision.md`. Install only after Grant approves (`--install --pick N`).
+- Mob model spec units: 16 = 1 block, Y up, feet at y=0, faces -Z, right = +X, whole-number box sizes; animation degrees use the Bedrock/GeckoLib sign (-X = limb forward).
+- Datagen for item models, client items, recipes, tags, lang, loot. Hand-write only `assets/<modid>/equipment/<id>.json`. Commit generated files.
+- Generated mob Java (build-art/<id>/java) targets 26.3 (`EntityModel<XRenderState>`); fix package/imports and check its VERIFY lines against genSources.
+- Every spec `tests:` line becomes a server gametest (or client screenshot test). Done = `.\gradlew.bat runDatagen` + `.\gradlew.bat build -q` pass.

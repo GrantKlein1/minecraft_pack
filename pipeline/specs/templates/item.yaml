@@ -1,0 +1,32 @@
+# ITEM spec template (materials, drops, consumables, utility items).
+schema: 1
+kind: item
+id: example_item
+display_name: Example Item
+lore: []
+rarity: common
+tier: iron                        # rough value tier for drop rates and recipes
+item_type: material               # material | food | consumable | utility
+stack_size: 64                    # 1 for anything with durability
+fire_resistant: false
+
+food: null                        # or {nutrition: 4, saturation: 2.4, always_edible: false}
+consumable: null                  # or {seconds: 1.6, effects: [{id: minecraft:speed, duration_s: 10, amplifier: 0, chance: 1.0}]}
+use: none                         # one sentence of right-click behaviour that needs code, or none
+cooldown_s: 0                     # use_cooldown component, seconds
+
+vanilla_compare: {}               # e.g. {golden_carrot: {nutrition: 6, saturation: 14.4}}
+
+recipe:
+  type: none                      # shaped | shapeless | smelting | blasting | none
+loot: []                          # [{table: <modid>:entities/example_mob, count: [0, 2], looting_bonus: 1}]
+
+assets:
+  texture: src/main/resources/assets/<modid>/textures/item/example_item.png   # 16x16
+  model_parent: generated
+  concept_dir: art/example_item/
+
+animations: []
+tests:
+  - "max stack size == 64"
+notes: ""

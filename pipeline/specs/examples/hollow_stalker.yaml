@@ -1,0 +1,121 @@
+schema: 1
+kind: mob
+id: hollow_stalker
+display_name: Hollow Stalker
+lore: ["Thin, hunched cave hunter of deep slate. Glowing teal cracks, no eyes."]
+category: monster
+base_class: Monster
+tier: diamond
+
+hitbox: {width: 0.7, height: 2.2}
+attributes:
+  max_health: 30
+  attack_damage: 5
+  armor: 4
+  movement_speed: 0.27
+  follow_range: 24
+  knockback_resistance: 0.1
+xp_reward: 8
+
+behavior:
+  hostile_to: [player]
+  goals:
+    - [0, FloatGoal]
+    - [2, MeleeAttackGoal, {speed: 1.1, follow_without_seeing: false}]
+    - [5, WaterAvoidingRandomStrollGoal, {speed: 0.8}]
+    - [6, LookAtPlayerGoal, {range: 8}]
+    - [7, RandomLookAroundGoal]
+  targets:
+    - [1, HurtByTargetGoal]
+    - [2, NearestAttackableTargetGoal, {target: Player}]
+  special: none
+
+spawn:
+  natural: true
+  biomes: "#minecraft:is_overworld"
+  weight: 15
+  group: [1, 1]
+  placement: on_ground
+  rule: monster_dark
+  extra: "only below y=0 (deepslate layer)"
+
+loot:
+  - {item: <modid>:void_shard, count: [0, 1], looting_bonus: 1, killed_by_player: true}
+  - {item: minecraft:bone, count: [0, 2], looting_bonus: 1}
+
+sounds: {ambient: minecraft:entity.enderman.ambient, hurt: minecraft:entity.enderman.hurt, death: minecraft:entity.enderman.death}
+spawn_egg: true
+
+vanilla_compare:
+  zombie: {hp: 20, dmg: 3, armor: 2, speed: 0.23}
+  enderman: {hp: 40, dmg: 7, armor: 0, speed: 0.3}
+
+assets:
+  animation_system: geckolib        # geckolib (geo.json + animation.json) or vanilla (generated Java); mob_build.py writes both
+  build_dir: build-art/hollow_stalker # mob_build.py output; Composer copies files from here into src/
+  geo: src/main/resources/assets/<modid>/geckolib/models/hollow_stalker.geo.json
+  animation_file: src/main/resources/assets/<modid>/geckolib/animations/hollow_stalker.animation.json
+  texture: src/main/resources/assets/<modid>/textures/entity/hollow_stalker.png
+  spawn_egg_texture: src/main/resources/assets/<modid>/textures/item/hollow_stalker_spawn_egg.png   # 16x16, from pixelize.py
+  shadow_radius: 0.5
+  concept_dir: art/hollow_stalker/  # Gemini concept images (reference only; nobody traces them)
+
+# ---- MODEL: written by Composer (or Grok) from the concept + this file's description; built by mob_build.py ----
+# Units: 16 = 1 block. Y up, feet at y=0. Mob faces NORTH (-Z); its RIGHT side is +X.
+# Bones: pivot = joint position. Cubes: from = min corner, size = whole numbers (box UV).
+# Bone names containing head/body/arm/leg + right/left drive the animation presets.
+model:
+  texture_size: [64, 64]
+  palette:                     # material roles -> colours (4-step ramp generated from each)
+    skin: "#3B3F4E"            # deep slate
+    dark: "#22242E"
+    glow: "#10D4C6"            # teal cracks
+  bones:
+    - name: body
+      pivot: [0, 14, 0]
+      rotation: [-12, 0, 0]    # hunched: top leans forward (Blockbench sign: -X tips the top toward north)
+      cubes:
+        - {from: [-4, 14, -2], size: [8, 12, 4], material: skin, pattern: cracks}
+    - name: head
+      parent: body
+      pivot: [0, 26, -1]
+      rotation: [12, 0, 0]     # head stays level while the body leans
+      cubes:
+        - name: skull
+          from: [-4, 26, -5]
+          size: [8, 8, 8]
+          material: skin
+          pattern: cracks
+          details:
+            - {face: north, kind: mouth, y: 6, width: 4, color: glow}   # glowing slit, no eyes
+    - name: right_arm
+      parent: body
+      pivot: [5, 25, 0]
+      cubes:
+        - {from: [4, 7, -1], size: [3, 19, 3], material: dark, pattern: cracks}
+    - name: left_arm
+      parent: body
+      pivot: [-5, 25, 0]
+      cubes:
+        - {from: [-7, 7, -1], size: [3, 19, 3], material: dark, pattern: cracks}
+    - name: right_leg
+      pivot: [2, 14, 0]
+      cubes:
+        - {from: [0.5, 0, -1.5], size: [3, 14, 3], material: dark}
+    - name: left_leg
+      pivot: [-2, 14, 0]
+      cubes:
+        - {from: [-3.5, 0, -1.5], size: [3, 14, 3], material: dark}
+
+animations:   # presets: idle | walk | attack (auto-keyed by bone names); or explicit keys: {bone: {rotation: {t: [x,y,z]}}}
+  - {name: idle, preset: idle, length: 2.0, loop: true, trigger: "not moving; slow head sway, arms hang"}
+  - {name: walk, preset: walk, length: 1.0, loop: true, amp: 0.9, trigger: "walkAnimationSpeed > 0.01; long arms swing opposite legs"}
+  - {name: attack, preset: attack, length: 0.5, loop: false, hit_time: 0.2, trigger: "melee swing; both arms slash down, damage frame 0.2 s"}
+
+tests:
+  - "attributes: health 30, damage 5, armor 4, speed 0.27, follow 24, kb 0.1"
+  - "/summon <modid>:hollow_stalker works; renders with 64x64 texture"
+  - "spawn entry exists for overworld biomes, weight 15; spawn predicate rejects y >= 0"
+  - "loot table <modid>:entities/hollow_stalker exists"
+  - "client screenshot: stalker next to a zombie"
+notes: "Tougher than a zombie, weaker than an enderman; slow-ish so a diamond player can kite it."
