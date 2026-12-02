@@ -1,6 +1,7 @@
 package com.voidarsenal.client.datagen;
 
 import com.voidarsenal.VoidArsenalMod;
+import com.voidarsenal.entity.ModEntityTypes;
 import com.voidarsenal.item.ModItems;
 
 import java.util.concurrent.CompletableFuture;
@@ -30,6 +31,8 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		translationBuilder.add(ModItems.VOIDHEART_CHESTPLATE, "Voidheart Chestplate");
 		translationBuilder.add(ModItems.VOIDHEART_LEGGINGS, "Voidheart Leggings");
 		translationBuilder.add(ModItems.VOIDHEART_BOOTS, "Voidheart Boots");
+		translationBuilder.add(ModEntityTypes.HOLLOW_STALKER, "Hollow Stalker");
+		translationBuilder.add(ModItems.HOLLOW_STALKER_SPAWN_EGG, "Hollow Stalker Spawn Egg");
 	}
 
 	@Override

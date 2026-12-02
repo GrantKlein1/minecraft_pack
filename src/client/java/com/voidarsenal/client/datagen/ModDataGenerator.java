@@ -12,5 +12,6 @@ public class ModDataGenerator implements DataGeneratorEntrypoint {
 		pack.addProvider(ModItemModelProvider::new);
 		pack.addProvider(ModRecipeProvider::new);
 		pack.addProvider(ModEnglishLangProvider::new);
+		pack.addProvider(ModLootTableProvider::new);
 	}
 }

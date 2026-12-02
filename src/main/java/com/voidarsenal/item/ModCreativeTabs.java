@@ -43,6 +43,7 @@ public final class ModCreativeTabs {
 					entries.accept(ModItems.VOIDHEART_CHESTPLATE);
 					entries.accept(ModItems.VOIDHEART_LEGGINGS);
 					entries.accept(ModItems.VOIDHEART_BOOTS);
+					entries.accept(ModItems.HOLLOW_STALKER_SPAWN_EGG);
 				})
 				.build()
 		);

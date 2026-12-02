@@ -1,5 +1,7 @@
 package com.voidarsenal.item;
 
+import com.voidarsenal.entity.ModEntityTypes;
+
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.equipment.ArmorType;
@@ -18,6 +20,7 @@ public final class ModItems {
 	public static Item VOIDHEART_CHESTPLATE;
 	public static Item VOIDHEART_LEGGINGS;
 	public static Item VOIDHEART_BOOTS;
+	public static Item HOLLOW_STALKER_SPAWN_EGG;
 
 	private ModItems() {
 	}
@@ -52,6 +55,15 @@ public final class ModItems {
 		VOIDHEART_CHESTPLATE = registerVoidheartArmor(ArmorType.CHESTPLATE, ModItemIds.VOIDHEART_CHESTPLATE);
 		VOIDHEART_LEGGINGS = registerVoidheartArmor(ArmorType.LEGGINGS, ModItemIds.VOIDHEART_LEGGINGS);
 		VOIDHEART_BOOTS = registerVoidheartArmor(ArmorType.BOOTS, ModItemIds.VOIDHEART_BOOTS);
+
+		HOLLOW_STALKER_SPAWN_EGG = register(
+			ModItemIds.HOLLOW_STALKER_SPAWN_EGG,
+			new Item(
+				new Item.Properties()
+					.spawnEgg(ModEntityTypes.HOLLOW_STALKER)
+					.setId(ModItemIds.HOLLOW_STALKER_SPAWN_EGG)
+			)
+		);
 
 		ModCreativeTabs.register();
 	}
