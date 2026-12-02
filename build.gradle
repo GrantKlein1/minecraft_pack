@@ -40,7 +40,7 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-	implementation "software.bernie.geckolib:geckolib-fabric-26.3:5.5.7"
+	implementation "com.geckolib:geckolib-fabric-26.3:5.5.7"
 
 	runtimeOnly "maven.modrinth:sodium:${project.sodium_version}"
 	runtimeOnly "maven.modrinth:modmenu:${project.modmenu_version}"
