@@ -2,7 +2,7 @@ package com.voidarsenal.item;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.item.ArmorType;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.Item;
 
 public final class ModItems {
@@ -44,6 +44,7 @@ public final class ModItems {
 	private static Item registerArmor(ArmorType type, net.minecraft.resources.ResourceKey<Item> key) {
 		Item.Properties props = new Item.Properties()
 			.humanoidArmor(ModArmorMaterials.VOIDSTEEL, type)
+			.durability(type.getDurability(ModArmorMaterials.VOIDSTEEL_BASE_DURABILITY))
 			.setId(key);
 		return register(key, new Item(props));
 	}

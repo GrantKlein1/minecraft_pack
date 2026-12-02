@@ -2,11 +2,10 @@ package com.voidarsenal.item;
 
 import com.voidarsenal.VoidArsenalMod;
 
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
@@ -15,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 
 public final class ModCreativeTabs {
 	public static final ResourceKey<CreativeModeTab> VOID_ARSENAL_TAB_KEY = ResourceKey.create(
-		Registries.CREATIVE_MODE_TAB,
+		BuiltInRegistries.CREATIVE_MODE_TAB.key(),
 		Identifier.fromNamespaceAndPath(VoidArsenalMod.MOD_ID, "void_arsenal")
 	);
 
@@ -28,7 +27,7 @@ public final class ModCreativeTabs {
 		VOID_ARSENAL_TAB = Registry.register(
 			BuiltInRegistries.CREATIVE_MODE_TAB,
 			VOID_ARSENAL_TAB_KEY,
-			FabricItemGroup.builder()
+			FabricCreativeModeTab.builder()
 				.title(Component.translatable("itemGroup.voidarsenal"))
 				.icon(() -> new ItemStack(ModItems.VOID_SWORD))
 				.displayItems((context, entries) -> {
