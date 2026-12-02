@@ -11,7 +11,7 @@ loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"modid" {
+		"voidarsenal" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}

@@ -1,0 +1,9 @@
+{
+	"required": true,
+	"package": "com.voidarsenal.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": ["ExampleMixin"],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
