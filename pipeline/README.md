@@ -52,11 +52,27 @@ py -m pip install pillow pyyaml
 
 Python 3.9 or newer. No GPU is required.
 
-## Day-to-day (required default path)
+## Armor item icons (vanilla-base method — required)
 
-Every **item, weapon, and armor-piece icon** uses the same pipeline as the Void Sword — no shortcuts:
+For **armor piece item icons** (helmet, chestplate, leggings, boots) and the **Void Shard**, start from the matching vanilla `textures/item/*.png` in the **Loom-cached client jar**. `vanilla_icon_remap.py` extracts them at runtime into `build-art/vanilla_bases/` (gitignored). Do not commit vanilla pixels. Keep the vanilla silhouette and pixel layout: same opaque pixels, no pixels outside the shape.
 
-1. **AI concepts:** Grant pastes that item's prompt from `content/specs/...` (`concept_prompt:`) or `pipeline/PROMPTS_IMAGE_AI.md` into Gemini (or another image model) and saves **at least 2–4** images to `art/<id>/gen/` (armor: `art/<id>/gen/<piece>/`). Never install from a single `concept.jpg` placeholder alone.
+1. Run `.\gradlew.bat compileJava` once if the Loom client jar is not cached yet.
+2. Edit or add a recipe in `pipeline/recipes/icons/<id>.yaml`: `vanilla` (jar item name), `palette: pipeline/palettes/voidsteel.gpl`, `remap_subset` (purple/black body colours only — no brown/gold/teal in the lum remap), and a short `details` list (cyan/magenta accent pixels only).
+3. Run `py pipeline/tools/vanilla_icon_remap.py pipeline/recipes/icons/<id>.yaml` → `build-art/vanilla_icons/<id>.png`.
+4. Run the critic with the extracted vanilla file:  
+   `py pipeline/tools/texture_critic.py build-art/vanilla_icons/<id>.png --kind armor_icon --vanilla-base build-art/vanilla_bases/<vanilla>.png --out build-art/vanilla_icons/critic/<id> --id <id>`  
+   The critic **rejects** any icon whose opaque mask differs from the vanilla base (compare at 16× and 8× on the contact sheet).
+5. Copy the approved PNG into `src/main/resources/assets/<modid>/textures/item/`.
+6. Commit a two-column contact sheet under `art/` (current on main | new):  
+   `py pipeline/tools/icon_vanilla_contact_sheet.py --rows Title:old.png:new.png -o art/<sheet>.png`
+
+AI concept → pixelize is still valid for swords, ingots, cores, and mob art; armor **item** icons and Void Shard use the vanilla-base path above instead.
+
+## Day-to-day (AI concept path)
+
+Other **item and weapon** icons use the Void Sword pipeline:
+
+1. **AI concepts:** Grant pastes that item's prompt from `content/specs/...` (`concept_prompt:`) or `pipeline/PROMPTS_IMAGE_AI.md` into Gemini (or another image model) and saves **at least 2–4** images to `art/<id>/gen/` (armor worn layers: `art/<id>/gen/<piece>/`). Never install from a single `concept.jpg` placeholder alone.
 2. **Pixelize + critic:** Composer runs  
    `py pipeline\tools\make_assets.py content\specs\<kind>\<id>.yaml --modid <modid> --palette pipeline\palettes\voidsteel.gpl --expect "#10D4C6"`  
    That runs `pixelize.py` (several variants per concept) then `texture_critic.py`, and writes `build-art/<id>/critic/contact_sheet.png` and `review.md`.

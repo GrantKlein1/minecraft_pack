@@ -43,7 +43,23 @@ def lum(c):
     return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
 
 
-def analyse(path, size, kind, palette=None, expect=None):
+def silhouette_vs_vanilla(cand_path, vanilla_path, size) -> dict:
+    """Opaque mask must match the vanilla base exactly (16x16 item icons)."""
+    base = Image.open(vanilla_path).convert("RGBA").resize(size, Image.NEAREST)
+    cand = Image.open(cand_path).convert("RGBA").resize(size, Image.NEAREST)
+    miss = extra = 0
+    for y in range(size[1]):
+        for x in range(size[0]):
+            b = base.getpixel((x, y))[3] > 0
+            c = cand.getpixel((x, y))[3] > 0
+            if b and not c:
+                miss += 1
+            elif c and not b:
+                extra += 1
+    return {"missing": miss, "extra": extra, "match": miss == 0 and extra == 0}
+
+
+def analyse(path, size, kind, palette=None, expect=None, vanilla_base=None):
     im = Image.open(path).convert("RGBA")
     w, h = im.size
     px = im.load()
@@ -124,6 +140,12 @@ def analyse(path, size, kind, palette=None, expect=None):
             near = sum(k for c, k in cols.items() if pixelize.dist2(c, want) < 45 * 45 * 3)
             if near < 2:
                 score -= 12; issues.append(f"expected accent {hx} missing"); fixes.append(f"pixelize --dilate 0.15 or prompt: bolder {hx} details")
+    if vanilla_base and os.path.isfile(vanilla_base):
+        sil = silhouette_vs_vanilla(path, vanilla_base, size)
+        if not sil["match"]:
+            score = 0
+            issues.append(f"silhouette differs from vanilla ({sil['missing']} missing, {sil['extra']} extra opaque px)")
+            fixes.append("re-run vanilla_icon_remap.py from the same vanilla base; do not add pixels outside the mask")
     return {"path": path, "score": round(max(0.0, score), 1), "colours": nc, "fill": round(fill, 3),
             "issues": issues, "fixes": sorted(set(fixes))}
 
@@ -254,6 +276,10 @@ def main(argv=None):
     ap.add_argument("--grid", type=int, help="also try an exact N x N grid (the 'grid auto' variant is always tried)")
     ap.add_argument("--pass", dest="pass_score", type=float, default=75)
     ap.add_argument("--id", dest="sid", help="content id, used in review.md paths (defaults to the --out folder name)")
+    ap.add_argument(
+        "--vanilla-base",
+        help="vanilla item PNG; candidate must match its opaque silhouette exactly (armor icons / shard)",
+    )
     a = ap.parse_args(argv)
     size = pixelize.parse_size(a.size)
     files = []
@@ -266,7 +292,7 @@ def main(argv=None):
     if a.from_concepts:
         files = run_variants(files, a.out, size, a.palette, a.grid)
     pal = set(map(tuple, pixelize.load_palette(a.palette))) if a.palette else None
-    results = [analyse(f, size, a.kind, pal, a.expect) for f in files]
+    results = [analyse(f, size, a.kind, pal, a.expect, a.vanilla_base) for f in files]
     results.sort(key=lambda r: -r["score"])
     contact_sheet(results, os.path.join(a.out, "contact_sheet.png"))
     with open(os.path.join(a.out, "report.json"), "w") as f:
