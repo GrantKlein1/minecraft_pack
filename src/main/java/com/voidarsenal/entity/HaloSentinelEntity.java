@@ -27,6 +27,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 public class HaloSentinelEntity extends PathfinderMob implements GeoEntity {
+	/** When non-null, overrides the overworld clock day/night branch in {@link #canFightNow()}. */
+	public static Boolean forceDaytimeForTests;
+
 	private static final double DESIGN_FOLLOW_RANGE = 24.0D;
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 	private int beamCooldown;
@@ -99,6 +102,9 @@ public class HaloSentinelEntity extends PathfinderMob implements GeoEntity {
 		Level level = this.level();
 		if (!level.dimensionType().hasSkyLight()) {
 			return false;
+		}
+		if (forceDaytimeForTests != null) {
+			return forceDaytimeForTests;
 		}
 		return level.getOverworldClockTime() < 13000L;
 	}

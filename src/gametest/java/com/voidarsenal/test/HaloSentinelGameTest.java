@@ -64,7 +64,7 @@ public class HaloSentinelGameTest {
 		BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 2));
 		ServerLevel level = helper.getLevel();
 		level.getServer().setDifficulty(Difficulty.NORMAL, false);
-		level.getLevelData().setDayTime(1000L);
+		HaloSentinelEntity.forceDaytimeForTests = Boolean.TRUE;
 
 		HaloSentinelEntity sentinel = ModEntityTypes.HALO_SENTINEL.create(
 			level,
@@ -75,6 +75,7 @@ public class HaloSentinelGameTest {
 			false
 		);
 		if (sentinel == null) {
+			HaloSentinelEntity.forceDaytimeForTests = null;
 			helper.fail(Component.literal("Failed to create Halo Sentinel"), origin);
 			return;
 		}
@@ -92,20 +93,27 @@ public class HaloSentinelGameTest {
 		final float startHealth = player.getHealth();
 
 		helper.runAfterDelay(200, () -> {
-			if (!sentinel.canFightNow()) {
-				helper.fail(Component.literal("Sentinel should fight during day"), origin);
-				return;
+			try {
+				if (!sentinel.canFightNow()) {
+					helper.fail(Component.literal("Sentinel should fight during day"), origin);
+					return;
+				}
+				if (sentinel.getTarget() != player && sentinel.getLastHurtByMob() != player) {
+					helper.fail(Component.literal("Sentinel lost aggro during day"), origin);
+					return;
+				}
+				float damageTaken = startHealth - player.getHealth();
+				if (damageTaken < 8.0F) {
+					helper.fail(
+						Component.literal("Expected sentinel to damage player more than once, took=" + damageTaken),
+						origin
+					);
+					return;
+				}
+				helper.succeed();
+			} finally {
+				HaloSentinelEntity.forceDaytimeForTests = null;
 			}
-			if (sentinel.getTarget() != player && sentinel.getLastHurtByMob() != player) {
-				helper.fail(Component.literal("Sentinel lost aggro during day"), origin);
-				return;
-			}
-			float damageTaken = startHealth - player.getHealth();
-			if (damageTaken < 8.0F) {
-				helper.fail(Component.literal("Expected sentinel to damage player more than once, took=" + damageTaken), origin);
-				return;
-			}
-			helper.succeed();
 		});
 	}
 
