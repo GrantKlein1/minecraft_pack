@@ -20,9 +20,8 @@ public class HollowStalkerGeoRenderer extends GeoEntityRenderer<HollowStalkerEnt
 	}
 
 	@Override
-	public int getRenderColor(HollowStalkerEntity animatable, float partialTick, int packedLight) {
-		float opacity = StalkerRenderEffects.computeOpacity(animatable);
-		int alpha = (int) (opacity * 255.0F);
-		return (alpha << 24) | 0xFFFFFF;
+	protected void extractRenderState(HollowStalkerEntity entity, LivingEntityRenderState state, float partialTick) {
+		super.extractRenderState(entity, state, partialTick);
+		state.alpha = StalkerRenderEffects.computeOpacity(entity);
 	}
 }

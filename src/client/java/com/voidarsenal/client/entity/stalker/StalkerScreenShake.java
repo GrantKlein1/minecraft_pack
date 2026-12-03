@@ -28,9 +28,10 @@ public final class StalkerScreenShake {
 			return;
 		}
 		shakeTicks--;
+		var random = client.level.getRandom();
 		client.player.turn(
-			(client.level.random.nextFloat() - 0.5F) * SHAKE_STRENGTH,
-			(client.level.random.nextFloat() - 0.5F) * SHAKE_STRENGTH
+			(random.nextFloat() - 0.5F) * SHAKE_STRENGTH,
+			(random.nextFloat() - 0.5F) * SHAKE_STRENGTH
 		);
 	}
 }
