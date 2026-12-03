@@ -105,11 +105,11 @@ public class HaloSentinelEntity extends PathfinderMob implements GeoEntity {
 		return hurt;
 	}
 
-	UUID getDaytimeProvoker() {
+	public UUID getDaytimeProvoker() {
 		return this.daytimeProvoker;
 	}
 
-	void clearDaytimeProvoker() {
+	public void clearDaytimeProvoker() {
 		this.daytimeProvoker = null;
 	}
 
