@@ -59,10 +59,11 @@ public final class VoidSwordClientVfx {
 	}
 
 	private static void spawnMotes(ClientLevel level, Vec3 at, int count, double spread) {
+		var random = level.getRandom();
 		for (int i = 0; i < count; i++) {
-			double ox = (level.random.nextDouble() - 0.5D) * spread;
-			double oy = (level.random.nextDouble() - 0.5D) * spread;
-			double oz = (level.random.nextDouble() - 0.5D) * spread;
+			double ox = (random.nextDouble() - 0.5D) * spread;
+			double oy = (random.nextDouble() - 0.5D) * spread;
+			double oz = (random.nextDouble() - 0.5D) * spread;
 			level.addParticle(
 				ModParticles.VOID_MOTE,
 				at.x + ox,
