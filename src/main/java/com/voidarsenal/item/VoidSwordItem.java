@@ -4,14 +4,14 @@ import com.voidarsenal.sword.VoidSwordAbilities;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 
 public class VoidSwordItem extends Item {
@@ -22,19 +22,18 @@ public class VoidSwordItem extends Item {
 	}
 
 	@Override
-	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-		ItemStack stack = player.getItemInHand(hand);
+	public InteractionResult use(Level level, Player player, InteractionHand hand) {
 		player.startUsingItem(hand);
-		return InteractionResultHolder.consume(stack);
+		return InteractionResult.CONSUME;
 	}
 
 	@Override
-	public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
-		if (level.isClientSide || !(entity instanceof ServerPlayer player)) {
-			return;
+	public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
+		if (!level.isClientSide() && entity instanceof ServerPlayer player) {
+			int ticksUsing = this.getUseDuration(stack, entity) - timeLeft;
+			VoidSwordAbilities.onReleaseUse(player, ticksUsing);
 		}
-		int ticksUsing = this.getUseDuration(stack, entity) - timeLeft;
-		VoidSwordAbilities.onReleaseUse(player, ticksUsing);
+		return true;
 	}
 
 	@Override
@@ -43,8 +42,8 @@ public class VoidSwordItem extends Item {
 	}
 
 	@Override
-	public UseAnim getUseAnimation(ItemStack stack) {
-		return UseAnim.BOW;
+	public ItemUseAnimation getUseAnimation(ItemStack stack) {
+		return ItemUseAnimation.BOW;
 	}
 
 	@Override

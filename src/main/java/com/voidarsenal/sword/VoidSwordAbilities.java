@@ -1,10 +1,12 @@
 package com.voidarsenal.sword;
 
+import com.voidarsenal.VoidArsenalMod;
 import com.voidarsenal.item.ModItems;
 import com.voidarsenal.particle.ModParticles;
 import com.voidarsenal.sound.ModSounds;
 
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -12,6 +14,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 public final class VoidSwordAbilities {
+	private static final Identifier VOID_SWORD_COOLDOWN = Identifier.fromNamespaceAndPath(
+		VoidArsenalMod.MOD_ID,
+		"void_sword"
+	);
+
 	public static final int MIN_RIFT_CHARGE_TICKS = 20;
 	public static final int TAP_DASH_MAX_TICKS = 8;
 	public static final double DASH_SPEED = 1.35D;
@@ -28,7 +35,7 @@ public final class VoidSwordAbilities {
 		if (!holdingVoidSword(player)) {
 			return;
 		}
-		if (player.getCooldowns().isOnCooldown(ModItems.VOID_SWORD)) {
+		if (player.getCooldowns().isOnCooldown(VOID_SWORD_COOLDOWN)) {
 			return;
 		}
 		performDash(player);
@@ -48,17 +55,17 @@ public final class VoidSwordAbilities {
 	}
 
 	public static void spawnRift(ServerPlayer player, int chargeTicks) {
-		if (player.getCooldowns().isOnCooldown(ModItems.VOID_SWORD)) {
+		if (player.getCooldowns().isOnCooldown(VOID_SWORD_COOLDOWN)) {
 			return;
 		}
-		ServerLevel level = player.serverLevel();
+		ServerLevel level = (ServerLevel) player.level();
 		Vec3 look = player.getLookAngle();
 		Vec3 eye = player.getEyePosition();
 		Vec3 center = eye.add(look.scale(2.0D));
 		VoidRiftEntity rift = new VoidRiftEntity(level, player, center, look);
 		level.addFreshEntity(rift);
 
-		player.getCooldowns().addCooldown(ModItems.VOID_SWORD, DASH_COOLDOWN_TICKS + Math.min(chargeTicks, 40));
+		player.getCooldowns().addCooldown(VOID_SWORD_COOLDOWN, DASH_COOLDOWN_TICKS + Math.min(chargeTicks, 40));
 
 		ParticleOptions particle = ModParticles.VOID_MOTE;
 		level.sendParticles(
@@ -76,13 +83,13 @@ public final class VoidSwordAbilities {
 	}
 
 	public static void onMeleeHit(LivingEntity target, ServerPlayer attacker) {
-		ServerLevel level = attacker.serverLevel();
+		ServerLevel level = (ServerLevel) attacker.level();
 		VoidRiftEntity.applyProcEffect(target, attacker);
 		VoidSwordNetworking.broadcastProc(level, target.position(), attacker.getId(), target.getId());
 	}
 
 	private static void performDash(ServerPlayer player) {
-		ServerLevel level = player.serverLevel();
+		ServerLevel level = (ServerLevel) player.level();
 		Vec3 look = player.getLookAngle();
 		double horiz = Math.sqrt(look.x * look.x + look.z * look.z);
 		if (horiz < 1.0E-4D) {
@@ -90,11 +97,9 @@ public final class VoidSwordAbilities {
 		}
 		Vec3 motion = new Vec3(look.x / horiz * DASH_SPEED, 0.12D, look.z / horiz * DASH_SPEED);
 		player.setDeltaMovement(motion);
-		player.hurtMarked = true;
-		player.hasImpulse = true;
 		player.fallDistance = 0.0F;
 
-		player.getCooldowns().addCooldown(ModItems.VOID_SWORD, DASH_COOLDOWN_TICKS);
+		player.getCooldowns().addCooldown(VOID_SWORD_COOLDOWN, DASH_COOLDOWN_TICKS);
 
 		Vec3 pos = player.position();
 		level.playSound(null, player.blockPosition(), ModSounds.VOID_DASH, SoundSource.PLAYERS, 1.0F, 1.0F);

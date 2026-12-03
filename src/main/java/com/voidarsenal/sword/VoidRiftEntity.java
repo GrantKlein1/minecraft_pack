@@ -18,6 +18,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -54,7 +56,7 @@ public class VoidRiftEntity extends Entity {
 	@Override
 	public void tick() {
 		super.tick();
-		if (this.level().isClientSide) {
+		if (this.level().isClientSide()) {
 			return;
 		}
 		this.life--;
@@ -121,10 +123,24 @@ public class VoidRiftEntity extends Entity {
 			return null;
 		}
 		ServerPlayer player = level.getServer().getPlayerList().getPlayer(this.ownerId);
-		if (player != null && player.serverLevel() == level) {
+		if (player != null && player.level() == level) {
 			return player;
 		}
 		return null;
+	}
+
+	@Override
+	protected void addAdditionalSaveData(ValueOutput output) {
+		output.putInt("Life", this.life);
+		if (this.ownerId != null) {
+			output.store("Owner", UUID.CODEC, this.ownerId);
+		}
+	}
+
+	@Override
+	protected void readAdditionalSaveData(ValueInput input) {
+		this.life = input.getIntOr("Life", MAX_LIFE);
+		this.ownerId = input.read("Owner", UUID.CODEC).orElse(null);
 	}
 
 	static void applyProcEffect(LivingEntity target, ServerPlayer attacker) {
