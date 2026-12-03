@@ -1,16 +1,11 @@
 package com.voidarsenal.client.entity.renderer;
 
-import com.voidarsenal.client.entity.model.HollowStalkerModel;
-import com.voidarsenal.entity.HollowStalkerEntity;
+import com.voidarsenal.client.entity.stalker.HollowStalkerGeoRenderer;
 
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 
-import com.geckolib.renderer.GeoEntityRenderer;
-
-public class HollowStalkerRenderer extends GeoEntityRenderer<HollowStalkerEntity, LivingEntityRenderState> {
+public class HollowStalkerRenderer extends HollowStalkerGeoRenderer {
 	public HollowStalkerRenderer(EntityRendererProvider.Context renderManager) {
-		super(renderManager, new HollowStalkerModel());
-		this.shadowRadius = 0.5F;
+		super(renderManager);
 	}
 }
