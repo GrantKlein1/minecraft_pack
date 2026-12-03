@@ -25,6 +25,9 @@ loom {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}
+		"voidarsenal-test" {
+			sourceSet sourceSets.gametest
+		}
 	}
 
 	runs {
@@ -57,16 +60,51 @@ tasks.register("runProductionClientGameTest", net.fabricmc.loom.task.prod.Client
 	jvmArgs.add("-Dfabric.client.gametest")
 	jvmArgs.add("-Dfabric.client.gametest.disableNetworkSynchronizer=true")
 	useXVFB = true
+	dependsOn tasks.named("build")
 
 	doLast {
-		def logFiles = fileTree(layout.buildDirectory.dir("run")).matching { include "**/latest.log" }
-		if (logFiles.isEmpty()) {
-			throw new GradleException("Client gametest produced no latest.log under build/run")
-		}
-		def logFile = logFiles.files.max { it.lastModified() }
+		def logFile = resolveClientGametestLogFile()
 		def verifyScript = layout.projectDirectory.file("scripts/verify-client-gametest-log.sh").asFile
 		exec {
 			commandLine "bash", verifyScript.absolutePath, logFile.absolutePath, com.voidarsenal.test.VoidArsenalClientMixinGameTest.TITLE_SCREEN_MARKER
+		}
+	}
+}
+
+def resolveClientGametestLogFile() {
+	def consoleLog = layout.buildDirectory.file("client-gametest-console.log").asFile
+	def logFiles = [] as Set
+	logFiles.addAll(fileTree(layout.projectDirectory).matching { include "run/**/latest.log" }.files)
+	logFiles.addAll(fileTree(layout.buildDirectory).matching { include "run/**/latest.log" }.files)
+	if (consoleLog.isFile()) {
+		logFiles.add(consoleLog)
+	}
+	if (logFiles.isEmpty()) {
+		throw new GradleException(
+			"Client gametest produced no log (checked run/**/latest.log, build/run/**/latest.log, build/client-gametest-console.log)"
+		)
+	}
+	return logFiles.max { it.lastModified() }
+}
+
+afterEvaluate {
+	if (sourceSets.findByName("gametest") != null && tasks.findByName("remapGametestJar") == null) {
+		tasks.register("gametestJar", Jar) {
+			archiveClassifier = "gametest-dev"
+			from sourceSets.gametest.output
+		}
+		tasks.register("remapGametestJar", net.fabricmc.loom.task.RemapJarTask) {
+			dependsOn tasks.named("gametestJar")
+			inputFile = tasks.named("gametestJar", Jar).flatMap { it.archiveFile }
+			archiveClassifier = "gametest"
+			classpath.from(sourceSets.gametest.compileClasspath)
+		}
+	}
+	def gametestRemap = tasks.findByName("remapGametestJar")
+	if (gametestRemap != null) {
+		dependencies.add("productionRuntimeMods", gametestRemap.archiveFile)
+		tasks.named("runProductionClientGameTest").configure {
+			dependsOn gametestRemap
 		}
 	}
 }

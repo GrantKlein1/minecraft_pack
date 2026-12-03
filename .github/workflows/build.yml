@@ -37,6 +37,9 @@ jobs:
 
   client_game_test:
     runs-on: ubuntu-24.04
+    env:
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      MESA_GL_VERSION_OVERRIDE: "4.5"
     steps:
       - name: checkout repository
         uses: actions/checkout@v6
@@ -56,15 +59,30 @@ jobs:
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
       - name: headless client mixin smoke test
-        run: ./gradlew runProductionClientGameTest --no-configuration-cache
+        run: |
+          set -o pipefail
+          ./gradlew runProductionClientGameTest --no-configuration-cache 2>&1 | tee build/client-gametest-console.log
+          exit "${PIPESTATUS[0]}"
         timeout-minutes: 25
       - name: verify client gametest log
         run: |
           set -euo pipefail
           chmod +x ./scripts/verify-client-gametest-log.sh
-          LOG="$(find build/run -name latest.log -type f -printf '%T@ %p\n' | sort -n | tail -1 | cut -d' ' -f2-)"
+          MARKER='voidarsenal: client gametest reached title screen'
+          LOG=""
+          for candidate in build/client-gametest-console.log run/logs/latest.log build/run/**/latest.log; do
+            if [ -f "$candidate" ]; then
+              LOG="$candidate"
+            fi
+          done
           if [ -z "$LOG" ]; then
-            echo "No latest.log under build/run"
+            LOG="$(find run build/run -name latest.log -type f 2>/dev/null | head -1 || true)"
+          fi
+          if [ -z "$LOG" ] && [ -f build/client-gametest-console.log ]; then
+            LOG=build/client-gametest-console.log
+          fi
+          if [ -z "$LOG" ]; then
+            echo "No client gametest log found"
             exit 1
           fi
-          ./scripts/verify-client-gametest-log.sh "$LOG"
+          ./scripts/verify-client-gametest-log.sh "$LOG" "$MARKER"
