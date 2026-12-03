@@ -56,5 +56,5 @@ jobs:
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
       - name: headless client mixin smoke test
-        run: ./gradlew runProductionClientGameTest --no-configuration-cache -Dfabric.client.gametest.disableNetworkSynchronizer=true
+        run: ./gradlew runProductionClientGameTest --no-configuration-cache
         timeout-minutes: 25

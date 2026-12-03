@@ -45,8 +45,16 @@ dependencies {
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 	implementation "com.geckolib:geckolib-fabric-26.3:5.5.7"
 
+	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
 	runtimeOnly "maven.modrinth:sodium:${project.sodium_version}"
 	runtimeOnly "maven.modrinth:modmenu:${project.modmenu_version}"
+}
+
+tasks.register("runProductionClientGameTest", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+	jvmArgs.add("-Dfabric.client.gametest")
+	jvmArgs.add("-Dfabric.client.gametest.disableNetworkSynchronizer=true")
+	useXVFB = true
 }
 
 fabricApi {
