@@ -1,0 +1,75 @@
+schema: 1
+kind: armor_set
+id: sunheart
+display_name: Sunheart
+lore: ["Armor that answers darkness with a blinding solar flare."]
+rarity: rare
+tier: netherite_plus
+pieces: [helmet, chestplate, leggings, boots]
+
+material:
+  base_durability: 36
+  defense: {helmet: 3, chestplate: 8, leggings: 6, boots: 3}
+  enchantability: 14
+  toughness: 3.0
+  knockback_resistance: 0.1
+  equip_sound: voidarsenal:item.armor.equip_sunheart
+  repair_items: [voidarsenal:sunheart_core]
+  fire_resistant: true
+
+totals:
+  armor: 20
+  toughness: 12
+  durability: {helmet: 396, chestplate: 576, leggings: 540, boots: 468}
+
+set_bonus: immunity_darkness_blindness_wither_low_hp_mob_flash
+
+vanilla_compare:
+  voidheart: {armor: 20, toughness: 12, kb: 0.1, durability: [396, 576, 540, 468], enchant: 14}
+
+recipe:
+  type: shaped_vanilla_pattern
+  ingredient: voidarsenal:sunheart_core
+
+loot: []
+
+concept_prompts:
+  helmet: "SUBJECT: sunheart helmet icon, vanilla helmet silhouette, ivory-gold plates, bright sky-blue visor glow #87CEEB, amber depth."
+  chestplate: "SUBJECT: sunheart chestplate icon, vanilla chestplate torso, solar palette, sky-blue vent lines."
+  leggings: "SUBJECT: sunheart leggings icon, vanilla leggings silhouette, gold-ivory legs, sky-blue seam glow."
+  boots: "SUBJECT: sunheart boots icon, vanilla boots silhouette, warm gold boots with sky-blue heel glow."
+
+style:
+  base: "#F5EBDC"
+  trim: "#412D1C"
+  accent: "#87CEEB"
+  pattern: plates
+  plate_every: 3
+  rivets: true
+  visor: slit
+  noise: 0.18
+  coverage:
+    boots_rows: 6
+    arm_rows: 10
+    belt_rows: 5
+    leggings_rows: 10
+  seed: sunheart_worn_v1
+
+assets:
+  item_textures:
+    helmet: src/main/resources/assets/voidarsenal/textures/item/sunheart_helmet.png
+    chestplate: src/main/resources/assets/voidarsenal/textures/item/sunheart_chestplate.png
+    leggings: src/main/resources/assets/voidarsenal/textures/item/sunheart_leggings.png
+    boots: src/main/resources/assets/voidarsenal/textures/item/sunheart_boots.png
+  equipment_asset: src/main/resources/assets/voidarsenal/equipment/sunheart.json
+  worn_textures:
+    humanoid: src/main/resources/assets/voidarsenal/textures/entity/equipment/humanoid/sunheart.png
+    humanoid_leggings: src/main/resources/assets/voidarsenal/textures/entity/equipment/humanoid_leggings/sunheart.png
+  concept_dir: art/sunheart_armor/
+
+animations: []
+tests:
+  - "each piece armor/toughness/kb match material (helmet 3/3/0.1, chest 8/3/0.1, legs 6/3/0.1, boots 3/3/0.1)"
+  - "durability 396/576/540/468"
+  - "full set: immunity to Darkness Blindness Wither; below 4 hearts blinds hostiles 8 blocks 60s cd"
+notes: "Voidheart-equivalent stats and fire resistance."

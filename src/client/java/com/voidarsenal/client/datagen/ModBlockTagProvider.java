@@ -1,6 +1,7 @@
 package com.voidarsenal.client.datagen;
 
 import com.voidarsenal.VoidArsenalMod;
+import com.voidarsenal.block.ModBlocks;
 import com.voidarsenal.tag.ModTags;
 
 import java.util.concurrent.CompletableFuture;
@@ -19,6 +20,9 @@ public class ModBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
 	@Override
 	protected void addTags(HolderLookup.Provider registryLookup) {
 		builder(ModTags.INCORRECT_FOR_VOIDSTEEL_TOOL).addOptionalTag(BlockTags.INCORRECT_FOR_DIAMOND_TOOL);
+		builder(ModTags.INCORRECT_FOR_DAWNSTEEL_TOOL).addOptionalTag(BlockTags.INCORRECT_FOR_DIAMOND_TOOL);
+		builder(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.DAWNSTONE_ORE);
+		builder(BlockTags.NEEDS_IRON_TOOL).add(ModBlocks.DAWNSTONE_ORE);
 	}
 
 	@Override

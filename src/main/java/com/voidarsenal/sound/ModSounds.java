@@ -19,9 +19,15 @@ public final class ModSounds {
 	public static final SoundEvent EQUIP_VOIDHEART = register("item.armor.equip_voidheart");
 	public static final SoundEvent VOIDSTEEL_EFFECT = register("item.armor.voidsteel_effect");
 	public static final SoundEvent VOIDHEART_EFFECT = register("item.armor.voidheart_effect");
+	public static final SoundEvent EQUIP_DAWNSTEEL = register("item.armor.equip_dawnsteel");
+	public static final SoundEvent EQUIP_SUNHEART = register("item.armor.equip_sunheart");
+	public static final SoundEvent DAWNSTEEL_EFFECT = register("item.armor.dawnsteel_effect");
+	public static final SoundEvent SUNHEART_EFFECT = register("item.armor.sunheart_effect");
 
 	public static final Holder<SoundEvent> EQUIP_VOIDSTEEL_HOLDER = holder(EQUIP_VOIDSTEEL);
 	public static final Holder<SoundEvent> EQUIP_VOIDHEART_HOLDER = holder(EQUIP_VOIDHEART);
+	public static final Holder<SoundEvent> EQUIP_DAWNSTEEL_HOLDER = holder(EQUIP_DAWNSTEEL);
+	public static final Holder<SoundEvent> EQUIP_SUNHEART_HOLDER = holder(EQUIP_SUNHEART);
 
 	private ModSounds() {
 	}

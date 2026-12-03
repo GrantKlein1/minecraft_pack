@@ -1,0 +1,14 @@
+{
+	"layers": {
+		"humanoid": [
+			{
+				"texture": "voidarsenal:dawnsteel_emissive"
+			}
+		],
+		"humanoid_leggings": [
+			{
+				"texture": "voidarsenal:dawnsteel_emissive"
+			}
+		]
+	}
+}

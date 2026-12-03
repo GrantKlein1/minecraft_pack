@@ -4,6 +4,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import com.voidarsenal.armor.DawnArmorSets;
 import com.voidarsenal.armor.VoidArmorSets;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
@@ -42,8 +43,12 @@ public final class VoidArmorEmissivePulse {
 	}
 
 	public static String materialForLiving(LivingEntity entity) {
-		VoidArmorSets set = VoidArmorSets.fullSetWorn(entity);
-		return set == null ? null : set.materialId();
+		VoidArmorSets voidSet = VoidArmorSets.fullSetWorn(entity);
+		if (voidSet != null) {
+			return voidSet.materialId();
+		}
+		DawnArmorSets dawnSet = DawnArmorSets.fullSetWorn(entity);
+		return dawnSet == null ? null : dawnSet.materialId();
 	}
 
 	private static float ambientPulse(float time, String material) {

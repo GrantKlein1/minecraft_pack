@@ -1,0 +1,44 @@
+schema: 1
+kind: item
+id: sun_shard
+display_name: Sun Shard
+lore: ["Crystallized sunlight from Dawnstone Ore."]
+rarity: uncommon
+tier: diamond
+item_type: material
+stack_size: 64
+fire_resistant: false
+food: null
+consumable: null
+use: none
+cooldown_s: 0
+
+vanilla_compare:
+  echo_shard: {stack: 64, source: "ancient city chests only"}
+
+recipe:
+  type: none
+loot:
+  - {table: voidarsenal:blocks/dawnstone_ore, count: 1, fortune: true}
+
+extra_recipes:
+  - id: dawnsteel_ingot
+    type: shapeless
+    ingredients: [minecraft:gold_ingot, voidarsenal:sun_shard, voidarsenal:sun_shard, voidarsenal:sun_shard, voidarsenal:sun_shard]
+    result: voidarsenal:dawnsteel_ingot
+    note: "dawnsteel_ingot is a plain material item (same template, generated model)."
+
+concept_prompt: >
+  SUBJECT: a radiant sun shard item icon, jagged crystal echoing echo shard silhouette, ivory white facets #FFF0F0
+  with warm gold edges #D4AF37, amber shadow ramps #B8860B, pale sky-blue core glow veins #B8E4F0, dark outline #412D1C,
+  centered upright filling ~70% of the frame, 16x16 sprite scaled up with visible pixel squares, top-left light, 4-5 flat shades.
+assets:
+  texture: src/main/resources/assets/voidarsenal/textures/item/sun_shard.png
+  model_parent: generated
+  concept_dir: art/sun_shard/
+
+animations: []
+tests:
+  - "max stack size == 64"
+  - "dawnsteel_ingot shapeless recipe: 1 gold_ingot + 4 sun_shard -> 1 dawnsteel_ingot"
+notes: "Full Dawnsteel set = 24 ingots = 24 gold + 96 shards; mirrors Voidsteel economy with gold."

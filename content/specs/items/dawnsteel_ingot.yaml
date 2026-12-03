@@ -1,0 +1,30 @@
+schema: 1
+kind: item
+id: dawnsteel_ingot
+display_name: Dawnsteel Ingot
+lore: []
+rarity: uncommon
+tier: diamond_plus
+item_type: material
+stack_size: 64
+fire_resistant: false
+food: null
+consumable: null
+use: none
+cooldown_s: 0
+vanilla_compare: {}
+recipe:
+  type: none
+loot: []
+concept_prompt: >
+  SUBJECT: a dawnsteel metal ingot bar matching the vanilla iron ingot silhouette, ivory white #FFF0F0 with warm gold
+  plate #D4AF37, amber shading #B8860B, pale sky-blue glowing seam #B8E4F0, dark outline #412D1C, centered upright ~70%
+  frame, 16x16 scaled-up pixel grid, top-left light, 4-5 shade ramp.
+assets:
+  texture: src/main/resources/assets/voidarsenal/textures/item/dawnsteel_ingot.png
+  model_parent: generated
+  concept_dir: art/dawnsteel_ingot/
+animations: []
+tests:
+  - "max stack size == 64"
+notes: "Ingot via sun_shard extra_recipe in sibling spec."

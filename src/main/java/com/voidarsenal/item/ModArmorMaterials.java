@@ -44,6 +44,52 @@ public final class ModArmorMaterials {
 		VOIDHEART_ASSET
 	);
 
+	public static final int DAWNSTEEL_BASE_DURABILITY = 35;
+
+	public static final ResourceKey<EquipmentAsset> DAWNSTEEL_ASSET = ResourceKey.create(
+		EquipmentAssets.ROOT_ID,
+		Identifier.fromNamespaceAndPath(VoidArsenalMod.MOD_ID, "dawnsteel")
+	);
+
+	public static final int SUNHEART_BASE_DURABILITY = 36;
+
+	public static final ResourceKey<EquipmentAsset> SUNHEART_ASSET = ResourceKey.create(
+		EquipmentAssets.ROOT_ID,
+		Identifier.fromNamespaceAndPath(VoidArsenalMod.MOD_ID, "sunheart")
+	);
+
+	public static final ArmorMaterial SUNHEART = new ArmorMaterial(
+		SUNHEART_BASE_DURABILITY,
+		Map.of(
+			ArmorType.HELMET, 3,
+			ArmorType.CHESTPLATE, 8,
+			ArmorType.LEGGINGS, 6,
+			ArmorType.BOOTS, 3
+		),
+		14,
+		ModSounds.EQUIP_SUNHEART_HOLDER,
+		3.0F,
+		0.1F,
+		ModTags.REPAIRS_SUNHEART,
+		SUNHEART_ASSET
+	);
+
+	public static final ArmorMaterial DAWNSTEEL = new ArmorMaterial(
+		DAWNSTEEL_BASE_DURABILITY,
+		Map.of(
+			ArmorType.HELMET, 3,
+			ArmorType.CHESTPLATE, 8,
+			ArmorType.LEGGINGS, 6,
+			ArmorType.BOOTS, 3
+		),
+		12,
+		ModSounds.EQUIP_DAWNSTEEL_HOLDER,
+		2.5F,
+		0.0F,
+		ModTags.REPAIRS_DAWNSTEEL,
+		DAWNSTEEL_ASSET
+	);
+
 	public static final ArmorMaterial VOIDSTEEL = new ArmorMaterial(
 		VOIDSTEEL_BASE_DURABILITY,
 		Map.of(

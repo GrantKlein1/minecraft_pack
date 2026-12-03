@@ -1,0 +1,16 @@
+id: sunheart_helmet
+vanilla: diamond_helmet.png
+palette: pipeline/palettes/dawnforged.gpl
+remap_subset:
+  - "#412D1C"
+  - "#8B5A2B"
+  - "#B8860B"
+  - "#C9A227"
+  - "#D4AF37"
+  - "#F5EBDC"
+output: build-art/vanilla_icons/sunheart_helmet.png
+details:
+  - [7, 5, "#87CEEB"]
+  - [7, 8, "#B8E4F0"]
+  - [8, 8, "#87CEEB"]
+  - [6, 10, "#C9A227"]

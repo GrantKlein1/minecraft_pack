@@ -1,0 +1,36 @@
+schema: 1
+kind: item
+id: dawnstone_ore
+display_name: Dawnstone Ore
+lore: []
+rarity: uncommon
+tier: iron
+item_type: block
+stack_size: 64
+fire_resistant: false
+food: null
+consumable: null
+use: none
+cooldown_s: 0
+vanilla_compare: {}
+recipe:
+  type: none
+loot: []
+concept_prompt: >
+  SUBJECT: a minecraft ore block texture 16x16, stone base #8B8B8B with ivory-gold mineral speckles #D4AF37 and
+  sky-blue core glints #B8E4F0, amber shadow in crevices #B8860B, top-left light, 4-5 shade ramp, no flat fills.
+assets:
+  texture: src/main/resources/assets/voidarsenal/textures/block/dawnstone_ore.png
+  model_parent: cube_all
+  concept_dir: art/dawnstone_ore/
+animations: []
+tests:
+  - "drops sun_shard with correct fortune"
+  - "mineable with pickaxe, needs iron tool"
+worldgen:
+  mirror: voidstone_ore
+  biomes: [jagged_peaks, frozen_peaks, stony_peaks]
+  height: {min: 144, max: 256}
+  vein_size: 6
+  veins_per_chunk: 6
+notes: "Altitude mirror of conceptual deep void ore placement."

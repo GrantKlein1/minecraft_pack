@@ -1,0 +1,14 @@
+id: sun_shard
+vanilla: amethyst_shard.png
+palette: pipeline/palettes/dawnforged.gpl
+remap_subset:
+  - "#412D1C"
+  - "#B8860B"
+  - "#D4AF37"
+  - "#F5EBDC"
+output: build-art/vanilla_icons/sun_shard.png
+details:
+  - [7, 7, "#87CEEB"]
+  - [8, 8, "#B8E4F0"]
+  - [7, 9, "#C9A227"]
+  - [6, 8, "#B8E4F0"]

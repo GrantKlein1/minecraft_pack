@@ -2,6 +2,7 @@ package com.voidarsenal.client.datagen;
 
 import com.voidarsenal.VoidArsenalMod;
 import com.voidarsenal.entity.ModEntityTypes;
+import com.voidarsenal.block.ModBlocks;
 import com.voidarsenal.item.ModItems;
 
 import java.util.concurrent.CompletableFuture;
@@ -33,6 +34,18 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		translationBuilder.add(ModItems.VOIDHEART_BOOTS, "Voidheart Boots");
 		translationBuilder.add(ModEntityTypes.HOLLOW_STALKER, "Hollow Stalker");
 		translationBuilder.add(ModItems.HOLLOW_STALKER_SPAWN_EGG, "Hollow Stalker Spawn Egg");
+		translationBuilder.add(ModBlocks.DAWNSTONE_ORE, "Dawnstone Ore");
+		translationBuilder.add(ModItems.SUN_SHARD, "Sun Shard");
+		translationBuilder.add(ModItems.DAWNSTEEL_INGOT, "Dawnsteel Ingot");
+		translationBuilder.add(ModItems.DAWNSTEEL_HELMET, "Dawnsteel Helmet");
+		translationBuilder.add(ModItems.DAWNSTEEL_CHESTPLATE, "Dawnsteel Chestplate");
+		translationBuilder.add(ModItems.DAWNSTEEL_LEGGINGS, "Dawnsteel Leggings");
+		translationBuilder.add(ModItems.DAWNSTEEL_BOOTS, "Dawnsteel Boots");
+		translationBuilder.add(ModItems.SUNHEART_CORE, "Sunheart Core");
+		translationBuilder.add(ModItems.SUNHEART_HELMET, "Sunheart Helmet");
+		translationBuilder.add(ModItems.SUNHEART_CHESTPLATE, "Sunheart Chestplate");
+		translationBuilder.add(ModItems.SUNHEART_LEGGINGS, "Sunheart Leggings");
+		translationBuilder.add(ModItems.SUNHEART_BOOTS, "Sunheart Boots");
 
 		translationBuilder.add("subtitles.voidarsenal.entity.hollow_stalker.ambient", "Hollow Stalker murmurs");
 		translationBuilder.add("subtitles.voidarsenal.entity.hollow_stalker.hurt", "Hollow Stalker hurts");
@@ -44,6 +57,10 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		translationBuilder.add("subtitles.voidarsenal.item.armor.equip_voidheart", "Voidheart armor equips");
 		translationBuilder.add("subtitles.voidarsenal.item.armor.voidsteel_effect", "Voidsteel pulses");
 		translationBuilder.add("subtitles.voidarsenal.item.armor.voidheart_effect", "Voidheart pulses");
+		translationBuilder.add("subtitles.voidarsenal.item.armor.equip_dawnsteel", "Dawnsteel armor equips");
+		translationBuilder.add("subtitles.voidarsenal.item.armor.equip_sunheart", "Sunheart armor equips");
+		translationBuilder.add("subtitles.voidarsenal.item.armor.dawnsteel_effect", "Dawnsteel pulses");
+		translationBuilder.add("subtitles.voidarsenal.item.armor.sunheart_effect", "Sunheart pulses");
 		translationBuilder.add("key.voidarsenal.void_dash", "Void Dash");
 		translationBuilder.add("key.category.voidarsenal.main", "Void Arsenal");
 	}

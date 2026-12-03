@@ -64,5 +64,29 @@
       "voidarsenal:item/armor/voidheart_effect"
     ],
     "subtitle": "subtitles.voidarsenal.item.armor.voidheart_effect"
+  },
+  "item.armor.equip_dawnsteel": {
+    "sounds": [
+      "voidarsenal:item/armor/equip_voidsteel"
+    ],
+    "subtitle": "subtitles.voidarsenal.item.armor.equip_dawnsteel"
+  },
+  "item.armor.equip_sunheart": {
+    "sounds": [
+      "voidarsenal:item/armor/equip_voidheart"
+    ],
+    "subtitle": "subtitles.voidarsenal.item.armor.equip_sunheart"
+  },
+  "item.armor.dawnsteel_effect": {
+    "sounds": [
+      "voidarsenal:item/armor/voidsteel_effect"
+    ],
+    "subtitle": "subtitles.voidarsenal.item.armor.dawnsteel_effect"
+  },
+  "item.armor.sunheart_effect": {
+    "sounds": [
+      "voidarsenal:item/armor/voidheart_effect"
+    ],
+    "subtitle": "subtitles.voidarsenal.item.armor.sunheart_effect"
   }
 }
