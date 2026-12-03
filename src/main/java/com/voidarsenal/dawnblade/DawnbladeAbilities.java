@@ -8,7 +8,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.MobType;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -80,7 +80,10 @@ public final class DawnbladeAbilities {
 	}
 
 	public static boolean isUndead(LivingEntity entity) {
-		return entity instanceof Enemy || entity.getMobType() == MobType.UNDEAD;
+		if (entity instanceof Enemy) {
+			return true;
+		}
+		return entity.isInvertedHealAndHarm();
 	}
 
 	public static void tickAegis(ServerPlayer player) {
@@ -101,8 +104,7 @@ public final class DawnbladeAbilities {
 				continue;
 			}
 			Vec3 away = mob.position().subtract(center).normalize().scale(0.85D);
-			mob.setDeltaMovement(away.x, 0.35D, away.z);
-			mob.hasImpulse = true;
+			mob.push(away.x, 0.35D, away.z);
 		}
 		if (player.tickCount % 5 == 0) {
 			level.sendParticles(
@@ -155,8 +157,7 @@ public final class DawnbladeAbilities {
 				continue;
 			}
 			Vec3 away = living.position().subtract(center).normalize().scale(1.1D);
-			living.setDeltaMovement(away.x, 0.45D, away.z);
-			living.hasImpulse = true;
+			living.push(away.x, 0.45D, away.z);
 			if (isUndead(living)) {
 				living.setRemainingFireTicks(100);
 			}
