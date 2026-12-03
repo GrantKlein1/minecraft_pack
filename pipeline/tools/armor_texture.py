@@ -831,6 +831,8 @@ def publish_dawnforged_p1(root: Path) -> Path:
     """Dawnforged P1: vanilla-base armor icons, worn layers, and concept-driven items when present."""
     import vanilla_icon_remap
 
+    vanilla_icon_remap.prefetch_dawnforged_vanilla_bases(str(root))
+
     emissive_cfg = {
         "dawnsteel": [(0xB8, 0xE4, 0xF0), (0x87, 0xCE, 0xEB), (0xD4, 0xAF, 0x37)],
         "sunheart": [(0x87, 0xCE, 0xEB), (0xB8, 0xE4, 0xF0), (0xFF, 0xF0, 0xF0), (0xD4, 0xAF, 0x37)],

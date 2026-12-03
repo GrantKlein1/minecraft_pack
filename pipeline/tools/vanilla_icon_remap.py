@@ -206,6 +206,23 @@ def remap_icon(recipe: dict, root: str, out_path: str | None = None) -> tuple[Im
     return out, vanilla_path
 
 
+def prefetch_dawnforged_vanilla_bases(root: str) -> None:
+    """Extract vanilla item PNGs for Dawnforged remap recipes (CI art gates)."""
+    icons = os.path.join(root, "pipeline", "recipes", "icons")
+    if not os.path.isdir(icons):
+        return
+    keys = ("dawnsteel", "sunheart", "sun_shard")
+    for name in sorted(os.listdir(icons)):
+        if not name.endswith(".yaml") or not any(k in name for k in keys):
+            continue
+        recipe_path = os.path.join(icons, name)
+        recipe = load_recipe(recipe_path)
+        if not recipe.get("vanilla"):
+            continue
+        ensure_vanilla_texture(recipe, root)
+        print(f"cached vanilla base for {recipe.get('id', name)}")
+
+
 def silhouette_ok(base: Image.Image, cand: Image.Image) -> tuple[bool, int, int]:
     missing = extra = 0
     for y in range(16):
