@@ -164,7 +164,7 @@ def write_sounds_json() -> None:
         else:
             event_id = "item." + rel[len("item/") :].replace("/", ".")
         fixed[event_id] = {
-            "sounds": [rel],
+            "sounds": [f"voidarsenal:{rel}"],
             "subtitle": f"subtitles.voidarsenal.{event_id}",
         }
     path = os.path.join(ROOT, "src", "main", "resources", "assets", "voidarsenal", "sounds.json")
