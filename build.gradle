@@ -99,7 +99,9 @@ afterEvaluate {
 	}
 	def gametestRemap = tasks.findByName("remapGametestJar")
 	if (gametestRemap != null) {
-		dependencies.add("productionRuntimeMods", gametestRemap.archiveFile)
+		dependencies.add("productionRuntimeMods", objects.fileCollection().builtBy(gametestRemap).from(
+			tasks.named("remapGametestJar").flatMap { it.archiveFile }
+		))
 		tasks.named("runProductionClientGameTest").configure {
 			dependsOn gametestRemap
 		}

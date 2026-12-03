@@ -1,0 +1,12 @@
+---
+description: Agent routing, context reuse, and client CI log acceptance
+alwaysApply: true
+---
+# Agent and context (token efficiency vs fresh context)
+
+1. **Reuse the same Composer 2.5 agent** for follow-ups on its own PR: CI fixes, review fixes, and edits to the same files. It already holds the context; reuse is cheaper.
+2. **Start a fresh Composer 2.5 agent** when: the task is a new package or touches a different set of files; the previous PR has merged; about **three** fix rounds have failed on the same problem; or the agent starts repeating itself, re-planning, or losing track of earlier decisions.
+3. **Hand off to a fresh agent** with a short brief, not full history: the goal, the exact file list, a failing log excerpt (**20–50 relevant lines**, never a whole log), and the acceptance checks.
+4. Keep work packages **small and tightly scoped**. Tell agents **"Don't re-plan. Do only X."** **Grok 4.7** plans; **Composer 2.5** writes code. Do not use Fast mode.
+5. **Never run two agents on the same files at the same time.**
+6. **Client fix acceptance:** `client_game_test` (or its log verification) must grep clean of `Mixin transformation`, `MixinApplyError`, `InjectionError`, and `Caught error loading resourcepacks`, in addition to any other checks in the plan or workflow (`scripts/verify-client-gametest-log.sh`).
