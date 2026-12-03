@@ -8,8 +8,9 @@ import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.util.GeckoLibUtil;
 
+import com.voidarsenal.sound.ModSounds;
+
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -81,17 +82,17 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 
 	@Override
 	protected SoundEvent getAmbientSound() {
-		return SoundEvents.ENDERMAN_AMBIENT;
+		return ModSounds.HOLLOW_STALKER_AMBIENT;
 	}
 
 	@Override
 	protected SoundEvent getHurtSound(DamageSource damageSource) {
-		return SoundEvents.ENDERMAN_HURT;
+		return ModSounds.HOLLOW_STALKER_HURT;
 	}
 
 	@Override
 	protected SoundEvent getDeathSound() {
-		return SoundEvents.ENDERMAN_DEATH;
+		return ModSounds.HOLLOW_STALKER_DEATH;
 	}
 
 }

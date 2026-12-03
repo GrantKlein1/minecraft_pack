@@ -1,0 +1,28 @@
+package com.voidarsenal.client.network;
+
+import com.voidarsenal.network.ArmorVfxS2CPayload;
+import com.voidarsenal.network.DashVfxS2CPayload;
+import com.voidarsenal.network.StalkerVfxS2CPayload;
+import com.voidarsenal.network.SwordProcS2CPayload;
+
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+
+public final class ModClientPayloads {
+	private ModClientPayloads() {
+	}
+
+	public static void register() {
+		ClientPlayNetworking.registerGlobalReceiver(StalkerVfxS2CPayload.TYPE, (payload, context) -> {
+			// Effect logic arrives in a later PR.
+		});
+		ClientPlayNetworking.registerGlobalReceiver(ArmorVfxS2CPayload.TYPE, (payload, context) -> {
+			// Effect logic arrives in a later PR.
+		});
+		ClientPlayNetworking.registerGlobalReceiver(SwordProcS2CPayload.TYPE, (payload, context) -> {
+			// Effect logic arrives in a later PR.
+		});
+		ClientPlayNetworking.registerGlobalReceiver(DashVfxS2CPayload.TYPE, (payload, context) -> {
+			// Effect logic arrives in a later PR.
+		});
+	}
+}

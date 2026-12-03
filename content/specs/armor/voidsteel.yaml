@@ -13,7 +13,7 @@ material:
   enchantability: 12
   toughness: 2.5
   knockback_resistance: 0.0
-  equip_sound: minecraft:item.armor.equip_netherite
+  equip_sound: voidarsenal:item.armor.equip_voidsteel
   repair_items: [voidarsenal:voidsteel_ingot]
   fire_resistant: false
 
