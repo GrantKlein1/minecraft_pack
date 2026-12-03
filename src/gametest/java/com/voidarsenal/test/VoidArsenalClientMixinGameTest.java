@@ -7,7 +7,10 @@ import com.voidarsenal.sword.VoidRiftRegistration;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.BlockPos;
@@ -17,6 +20,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.phys.Vec3;
 
+import org.apache.commons.lang3.function.FailableConsumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.MixinEnvironment;
@@ -29,7 +33,7 @@ public final class VoidArsenalClientMixinGameTest implements FabricClientGameTes
 	private static final int RENDER_FRAME_TICKS = 8;
 
 	@Override
-	public void runTest(ClientGameTestContext context) throws Throwable {
+	public void runTest(ClientGameTestContext context) {
 		context.waitForScreen(TitleScreen.class);
 		LOGGER.info(TITLE_SCREEN_MARKER);
 		MixinEnvironment.getCurrentEnvironment().audit();
@@ -38,9 +42,9 @@ public final class VoidArsenalClientMixinGameTest implements FabricClientGameTes
 			var connection = singleplayer.getConnection();
 			var server = singleplayer.getServer();
 
-			server.runOnServer(minecraftServer -> VoidRiftRegistration.ensureRegistered());
+			runOnServerUnchecked(server, minecraftServer -> VoidRiftRegistration.ensureRegistered());
 
-			server.runOnServer(minecraftServer -> {
+			runOnServerUnchecked(server, minecraftServer -> {
 				ServerLevel level = connection.getServerLevel();
 				ServerPlayer player = connection.getServerPlayer();
 				BlockPos spawnPos = BlockPos.containing(player.position());
@@ -71,7 +75,7 @@ public final class VoidArsenalClientMixinGameTest implements FabricClientGameTes
 			context.waitTicks(2);
 			context.takeScreenshot("voidarsenal-mod-entities-frame-2");
 
-			context.runOnClient(client -> {
+			runOnClientUnchecked(context, client -> {
 				EntityRenderDispatcher dispatcher = client.getEntityRenderDispatcher();
 				for (Entity entity : connection.getClientLevel().entitiesForRendering()) {
 					if (!isModEntity(entity)) {
@@ -86,6 +90,22 @@ public final class VoidArsenalClientMixinGameTest implements FabricClientGameTes
 			});
 
 			LOGGER.info(RIFT_RENDER_MARKER);
+		}
+	}
+
+	private static void runOnServerUnchecked(TestServerContext server, FailableConsumer<MinecraftServer, ?> action) {
+		try {
+			server.runOnServer(action);
+		} catch (Throwable throwable) {
+			throw new AssertionError("Client gametest server step failed", throwable);
+		}
+	}
+
+	private static void runOnClientUnchecked(ClientGameTestContext context, FailableConsumer<Minecraft, ?> action) {
+		try {
+			context.runOnClient(action);
+		} catch (Throwable throwable) {
+			throw new AssertionError("Client gametest client step failed", throwable);
 		}
 	}
 
