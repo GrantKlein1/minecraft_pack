@@ -17,7 +17,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -86,15 +85,6 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 		}
 		StalkerDeathHandler.tickDeath(this);
 		StalkerCombat.tickLungeVisuals(this);
-	}
-
-	@Override
-	public boolean doHurtTarget(ServerLevel level, LivingEntity target) {
-		return StalkerCombat.performMeleeAttack(this, level, target);
-	}
-
-	public boolean superDoHurtTarget(ServerLevel level, LivingEntity target) {
-		return super.doHurtTarget(level, target);
 	}
 
 	public void beginLungeVisuals(int ticks) {

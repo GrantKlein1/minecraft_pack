@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 
 public final class StalkerCombat {
@@ -20,7 +21,8 @@ public final class StalkerCombat {
 		stalker.setDeltaMovement(dir.x, 0.12D, dir.z);
 		stalker.beginLungeVisuals(LUNGE_VISUAL_TICKS);
 		StalkerNetworkEffects.playLungeVfx(stalker, target);
-		boolean hurt = stalker.superDoHurtTarget(level, target);
+		float damage = (float) stalker.getAttributeValue(Attributes.ATTACK_DAMAGE);
+		boolean hurt = target.hurtServer(level, stalker.damageSources().mobAttack(stalker), damage);
 		if (hurt) {
 			target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SLOWNESS_TICKS, 0, false, true, true));
 		}
