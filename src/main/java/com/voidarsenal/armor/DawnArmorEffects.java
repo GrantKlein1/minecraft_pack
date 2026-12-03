@@ -88,7 +88,7 @@ public final class DawnArmorEffects {
 	}
 
 	private static boolean isOverworldDaytime(ServerLevel level) {
-		long time = level.getDayTime() % 24000L;
+		long time = level.getLevelData().getDayTime() % 24000L;
 		return time < 13000L || time >= 23000L;
 	}
 }
