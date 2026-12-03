@@ -2,6 +2,7 @@ package com.voidarsenal.sound;
 
 import com.voidarsenal.VoidArsenalMod;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -19,6 +20,9 @@ public final class ModSounds {
 	public static final SoundEvent VOIDSTEEL_EFFECT = register("item.armor.voidsteel_effect");
 	public static final SoundEvent VOIDHEART_EFFECT = register("item.armor.voidheart_effect");
 
+	public static final Holder<SoundEvent> EQUIP_VOIDSTEEL_HOLDER = holder(EQUIP_VOIDSTEEL);
+	public static final Holder<SoundEvent> EQUIP_VOIDHEART_HOLDER = holder(EQUIP_VOIDHEART);
+
 	private ModSounds() {
 	}
 
@@ -29,5 +33,9 @@ public final class ModSounds {
 	private static SoundEvent register(String path) {
 		Identifier id = Identifier.fromNamespaceAndPath(VoidArsenalMod.MOD_ID, path);
 		return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
+	}
+
+	private static Holder<SoundEvent> holder(SoundEvent soundEvent) {
+		return BuiltInRegistries.SOUND_EVENT.wrapAsHolder(soundEvent);
 	}
 }

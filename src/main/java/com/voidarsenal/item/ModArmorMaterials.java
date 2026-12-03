@@ -37,7 +37,7 @@ public final class ModArmorMaterials {
 			ArmorType.BOOTS, 3
 		),
 		14,
-		ModSounds.EQUIP_VOIDHEART,
+		ModSounds.EQUIP_VOIDHEART_HOLDER,
 		3.0F,
 		0.1F,
 		ModTags.REPAIRS_VOIDHEART,
@@ -53,7 +53,7 @@ public final class ModArmorMaterials {
 			ArmorType.BOOTS, 3
 		),
 		12,
-		ModSounds.EQUIP_VOIDSTEEL,
+		ModSounds.EQUIP_VOIDSTEEL_HOLDER,
 		2.5F,
 		0.0F,
 		ModTags.REPAIRS_VOIDSTEEL,
