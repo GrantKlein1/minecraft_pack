@@ -26,9 +26,35 @@ jobs:
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
       - name: run datagen
-        run: ./gradlew runDatagen --no-configuration-cache
+        run: |
+          set -o pipefail
+          for attempt in 1 2 3; do
+            echo "datagen attempt ${attempt}/3"
+            if ./gradlew runDatagen --no-configuration-cache; then
+              exit 0
+            fi
+            if [ "${attempt}" -lt 3 ]; then
+              wait_sec=$((attempt * 45))
+              echo "datagen failed; backing off ${wait_sec}s before retry"
+              sleep "${wait_sec}"
+            fi
+          done
+          exit 1
       - name: build
-        run: ./gradlew build
+        run: |
+          set -o pipefail
+          for attempt in 1 2 3; do
+            echo "build attempt ${attempt}/3"
+            if ./gradlew build; then
+              exit 0
+            fi
+            if [ "${attempt}" -lt 3 ]; then
+              wait_sec=$((attempt * 45))
+              echo "build failed; backing off ${wait_sec}s before retry"
+              sleep "${wait_sec}"
+            fi
+          done
+          exit 1
       - name: capture build artifacts
         uses: actions/upload-artifact@v7
         with:
