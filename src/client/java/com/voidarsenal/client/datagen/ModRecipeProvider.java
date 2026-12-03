@@ -45,6 +45,16 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 					.unlockedBy("has_voidsteel_ingot", has(ModItems.VOIDSTEEL_INGOT))
 					.save(output);
 
+				shaped(RecipeCategory.COMBAT, ModItems.DAWNBLADE)
+					.pattern(" I ")
+					.pattern(" C ")
+					.pattern(" S ")
+					.define('I', ModItems.DAWNSTEEL_INGOT)
+					.define('C', ModItems.SUNHEART_CORE)
+					.define('S', Items.STICK)
+					.unlockedBy("has_dawnsteel_ingot", has(ModItems.DAWNSTEEL_INGOT))
+					.save(output);
+
 				shaped(RecipeCategory.COMBAT, ModItems.VOIDSTEEL_HELMET)
 					.pattern("XXX")
 					.pattern("X X")

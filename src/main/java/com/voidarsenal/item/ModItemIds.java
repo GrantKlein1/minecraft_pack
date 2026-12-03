@@ -9,6 +9,7 @@ import net.minecraft.world.item.Item;
 
 public final class ModItemIds {
 	public static final ResourceKey<Item> VOID_SWORD = item("void_sword");
+	public static final ResourceKey<Item> DAWNBLADE = item("dawnblade");
 	public static final ResourceKey<Item> VOID_SHARD = item("void_shard");
 	public static final ResourceKey<Item> VOIDSTEEL_INGOT = item("voidsteel_ingot");
 	public static final ResourceKey<Item> VOIDSTEEL_HELMET = item("voidsteel_helmet");

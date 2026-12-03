@@ -44,6 +44,7 @@ PAIRED_ITEMS = [
 
 MIN_OPAQUE_COLORS = 8
 MAX_PIXEL_SIMILARITY = 0.90
+ICON_SIZE = 16
 
 
 def _opaque_colors(path: str) -> int:
@@ -105,6 +106,38 @@ def gate_no_duplicates(root: str) -> list[str]:
     return errs
 
 
+def gate_dawnblade_art(root: str) -> list[str]:
+    errs = []
+    concept_b = os.path.join(root, "art", "dawnblade", "gen", "concept_b.png")
+    if not os.path.isfile(concept_b):
+        errs.append("missing art base art/dawnblade/gen/concept_b.png")
+    tex = os.path.join(root, ASSETS_ITEM, "dawnblade.png")
+    if not os.path.isfile(tex):
+        errs.append("missing installed dawnblade.png (run make_assets + generate_dawnblade_visual_assets)")
+        return errs
+    im = Image.open(tex).convert("RGBA")
+    if im.height < ICON_SIZE * 8:
+        errs.append("dawnblade.png must be 8-frame vertical strip (height >= 128)")
+    else:
+        digests = set()
+        for frame in range(8):
+            crop = im.crop((0, frame * ICON_SIZE, ICON_SIZE, (frame + 1) * ICON_SIZE))
+            if unique_colors(crop) < MIN_OPAQUE_COLORS:
+                errs.append(f"dawnblade frame {frame}: only {unique_colors(crop)} opaque colours")
+            d = hashlib.md5(crop.tobytes()).hexdigest()
+            if d in digests:
+                errs.append(f"dawnblade frame {frame}: duplicate frame md5")
+            digests.add(d)
+    contact = os.path.join(root, "art", "dawnblade_contact_sheet.png")
+    if not os.path.isfile(contact):
+        errs.append("missing art/dawnblade_contact_sheet.png")
+    return errs
+
+
+def unique_colors(im: Image.Image) -> int:
+    return len({px[:3] for px in im.getdata() if px[3] > 0})
+
+
 def gate_concept_md5(root: str) -> list[str]:
     errs = []
     for gen_dir in glob.glob(os.path.join(root, "art", "**", "gen"), recursive=True):
@@ -153,6 +186,7 @@ def run_all(root: str, *, check_vanilla: bool) -> int:
     errors: list[str] = []
     errors += gate_min_colors(root)
     errors += gate_no_duplicates(root)
+    errors += gate_dawnblade_art(root)
     errors += gate_concept_md5(root)
     if check_vanilla:
         errors += gate_vanilla_bases(root)

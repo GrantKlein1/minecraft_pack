@@ -1,5 +1,7 @@
 package com.voidarsenal;
 
+import com.voidarsenal.dawnblade.DawnbladeServerBootstrap;
+import com.voidarsenal.effect.ModMobEffects;
 import com.voidarsenal.entity.ModEntityTypes;
 import com.voidarsenal.entity.ModSpawns;
 import com.voidarsenal.block.ModBlocks;
@@ -24,7 +26,9 @@ public class VoidArsenalMod implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		ModSounds.register();
+		ModMobEffects.register();
 		ModParticles.register();
+		DawnbladeServerBootstrap.init();
 		ModPayloads.register();
 		ModServerPayloads.register();
 		VoidArmorEffects.register();

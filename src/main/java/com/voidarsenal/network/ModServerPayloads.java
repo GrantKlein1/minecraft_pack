@@ -2,6 +2,7 @@ package com.voidarsenal.network;
 
 import com.voidarsenal.armor.VoidArmorSets;
 import com.voidarsenal.armor.VoidheartDashHandler;
+import com.voidarsenal.dawnblade.DawnbladeAbilities;
 import com.voidarsenal.sword.VoidSwordAbilities;
 import com.voidarsenal.sword.VoidSwordServerBootstrap;
 
@@ -17,7 +18,9 @@ public final class ModServerPayloads {
 		ServerPlayNetworking.registerGlobalReceiver(DashRequestC2SPayload.TYPE, (payload, context) -> {
 			context.server().execute(() -> {
 				ServerPlayer player = context.player();
-				if (VoidSwordAbilities.holdingVoidSword(player)) {
+				if (DawnbladeAbilities.holdingDawnblade(player)) {
+					DawnbladeAbilities.tryAegisFlare(player);
+				} else if (VoidSwordAbilities.holdingVoidSword(player)) {
 					VoidSwordAbilities.tryDash(player);
 				} else if (VoidArmorSets.fullSetWorn(player) == VoidArmorSets.VOIDHEART) {
 					VoidheartDashHandler.tryDash(player);

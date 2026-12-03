@@ -15,6 +15,8 @@ public final class ModSounds {
 	public static final SoundEvent HOLLOW_STALKER_ATTACK = register("entity.hollow_stalker.attack");
 	public static final SoundEvent VOID_DASH = register("entity.void_dash");
 	public static final SoundEvent VOID_SWORD_PROC = register("item.void_sword.proc");
+	public static final SoundEvent DAWNBLADE_SUNBURST = register("item.dawnblade.sunburst");
+	public static final SoundEvent DAWNBLADE_AEGIS = register("item.dawnblade.aegis");
 	public static final SoundEvent EQUIP_VOIDSTEEL = register("item.armor.equip_voidsteel");
 	public static final SoundEvent EQUIP_VOIDHEART = register("item.armor.equip_voidheart");
 	public static final SoundEvent VOIDSTEEL_EFFECT = register("item.armor.voidsteel_effect");

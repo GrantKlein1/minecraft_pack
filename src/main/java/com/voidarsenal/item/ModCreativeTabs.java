@@ -33,6 +33,7 @@ public final class ModCreativeTabs {
 				.icon(() -> new ItemStack(ModItems.VOID_SWORD))
 				.displayItems((context, entries) -> {
 					entries.accept(ModItems.VOID_SWORD);
+					entries.accept(ModItems.DAWNBLADE);
 					entries.accept(ModItems.VOID_SHARD);
 					entries.accept(ModItems.VOIDSTEEL_INGOT);
 					entries.accept(ModItems.VOIDSTEEL_HELMET);

@@ -29,6 +29,18 @@
     ],
     "subtitle": "subtitles.voidarsenal.entity.void_dash"
   },
+  "item.dawnblade.sunburst": {
+    "sounds": [
+      "voidarsenal:item/void_sword/proc"
+    ],
+    "subtitle": "subtitles.voidarsenal.item.dawnblade.sunburst"
+  },
+  "item.dawnblade.aegis": {
+    "sounds": [
+      "voidarsenal:item/void_sword/proc"
+    ],
+    "subtitle": "subtitles.voidarsenal.item.dawnblade.aegis"
+  },
   "item.void_sword.proc": {
     "sounds": [
       "voidarsenal:item/void_sword/proc"
