@@ -24,3 +24,5 @@ Add a row only after checking Fabric docs, Fabric API source, or `.\gradlew.bat 
 | GeckoLib (5.5.7 Fabric 26.3) | `software.bernie.geckolib` Maven coords, `AnimationController.ControllerRegistrar` | `com.geckolib:geckolib-fabric-26.3:5.5.7` (Cloudsmith), `AnimatableManager.ControllerRegistrar` | CI resolve + geckolib sources |
 | Spawn placement (26.3) | `SpawnPlacementType.ON_GROUND` | `SpawnPlacementTypes.ON_GROUND` | `compileJava` 26.3 |
 | Entity loot on builder | `EntityType.Builder.lootTable(...)` | Datapack `data/<modid>/loot_table/entities/<mob>.json` (vanilla entity loot path) | `compileJava` 26.3 |
+| Attack swing (item) | `swing_animation` NBT / old single component | `DataComponents.ATTACK_ANIMATION` + `net.minecraft.world.item.component.SwingAnimation` + `SwingAnimationType` (`WHACK`, `STAB`, `NONE`) | Minecraft wiki / 26.3 snapshot |
+| First-person held item | `MultiBufferSource` in `ItemInHandRenderer.renderArmWithItem` (pre-26.x samples) | `SubmitNodeCollector` arg on `renderArmWithItem` / `renderHandsWithItems` (26.x) | Trainguy9512/locomotion `MixinItemInHandRenderer.java` |

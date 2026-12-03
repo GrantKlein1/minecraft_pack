@@ -18,7 +18,7 @@ public class VoidSwordItem extends Item {
 	public static final int USE_DURATION = 72000;
 
 	public VoidSwordItem(Item.Properties properties) {
-		super(properties);
+		super(VoidSwordItemProperties.apply(properties));
 	}
 
 	@Override
