@@ -16,15 +16,21 @@ import math
 from PIL import ImageDraw
 
 import mob_build  # noqa: E402
-from mclib import load_yaml, parse_hex, shade  # noqa: E402
+from mclib import load_yaml  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SPEC = os.path.join(ROOT, "content/specs/mobs/halo_sentinel.yaml")
 OUT = os.path.join(ROOT, "build-art/halo_sentinel")
 
-SKY_BLUE = (126, 200, 232)
-HIGHLIGHT = (240, 250, 255)
-GOLD = (212, 175, 55)
+IVORY = (242, 232, 216)
+FEATHER = (232, 223, 208)
+GOLD_LO = (212, 175, 55)
+GOLD_HI = (240, 205, 90)
+SKY_LO = (120, 200, 255)
+SKY_HI = (180, 230, 255)
+CORE_HI = (240, 250, 255)  # albedo highlight only (not in glowmask)
+
+FACE_BRIGHT = {"up": 1.08, "down": 0.92, "north": 1.0, "south": 0.96, "east": 0.98, "west": 0.98}
 
 
 def require_art_bases(spec: dict, root: str) -> dict[str, str]:
@@ -44,99 +50,93 @@ def _opaque_colors(im: Image.Image) -> set[tuple[int, int, int]]:
     return {px[:3] for px in im.convert("RGBA").getdata() if px[3] > 64}
 
 
-def is_glow_pixel(rgb: tuple[int, int, int]) -> bool:
+def _lerp(a: tuple[int, int, int], b: tuple[int, int, int], t: float) -> tuple[int, int, int]:
+    return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
+
+
+def _clamp_rgb(rgb: tuple[int, int, int]) -> tuple[int, int, int]:
+    return tuple(min(255, max(1, int(c))) for c in rgb)
+
+
+def _luminance(rgb: tuple[int, int, int]) -> float:
     r, g, b = rgb
-    return b > 145 and g > 140 and (b - r) > 20
+    return 0.299 * r + 0.587 * g + 0.114 * b
 
 
-def glow_uv_regions(bones) -> list[tuple[int, int, int, int]]:
-    rects: list[tuple[int, int, int, int]] = []
-    for b in bones:
-        for c in b.cubes:
-            if c.material != "glow":
-                continue
-            for u, v, w, h in c.uv_rects().values():
-                rects.append((u, v, u + w, v + h))
-    return rects
+def _detail_color(name: str) -> tuple[int, int, int]:
+    if name == "gold":
+        return GOLD_LO
+    if name == "highlight":
+        return CORE_HI
+    if name == "glow":
+        return SKY_HI
+    return IVORY
 
 
-def paint_glow_uv(tex: Image.Image, bones, spec: dict) -> Image.Image:
-    """Core emissive: entire glow-material UV nets are sky-blue (game + contact sheet)."""
-    m = spec["model"]
-    pal = {k: parse_hex(v) for k, v in m["palette"].items()}
-    glow = pal.get("glow", SKY_BLUE)
-    hi = pal.get("highlight", HIGHLIGHT)
-    out = tex.copy()
-    px = out.load()
-    for u0, v0, u1, v1 in glow_uv_regions(bones):
-        for y in range(v0, v1):
-            for x in range(u0, u1):
-                t = ((x - u0) + (y - v0)) % 7 / 14.0
-                base = shade(glow, t * 0.22 - 0.08)
-                if (x - u0) in (1, 2) and (y - v0) in (1, 2):
-                    base = hi
-                px[x, y] = base + (255,)
-    return out
+def _apply_detail(px, det, face: str, rect: tuple[int, int, int, int]) -> None:
+    if det.get("face", "north") != face:
+        return
+    u, v, w, h = rect
+    col = _detail_color(str(det.get("color", "glow")))
+    k = det.get("kind")
+    if k != "rect":
+        return
+    x0, y0, rw, rh = det["rect"]
+    for yy in range(y0, min(h, y0 + rh)):
+        for xx in range(x0, min(w, x0 + rw)):
+            px[u + xx, v + yy] = col + (255,)
 
 
-def refine_painted_texture(tex: Image.Image, spec: dict, bones) -> Image.Image:
-    """Nudge mob_build box UV output toward concept colors without per-texel scatter."""
-    m = spec["model"]
-    pal = {k: parse_hex(v) for k, v in m["palette"].items()}
-    glow = pal.get("glow", SKY_BLUE)
-    hi = pal.get("highlight", HIGHLIGHT)
-    gold = pal.get("gold", GOLD)
-    ivory = pal.get("ivory", (242, 232, 216))
-    tex = paint_glow_uv(tex, bones, spec)
-    glow_rects = {(a, b, c, d) for a, b, c, d in glow_uv_regions(bones)}
-    out = tex.copy()
-    px = out.load()
-    for y in range(tex.height):
-        for x in range(tex.width):
-            r, g, b, a = px[x, y]
-            if a < 16:
-                continue
-            in_glow = any(u0 <= x < u1 and v0 <= y < v1 for u0, v0, u1, v1 in glow_rects)
-            if in_glow:
-                continue
-            if is_glow_pixel((r, g, b)):
-                t = ((x + y) % 7) / 14.0
-                base = shade(glow, t * 0.35 - 0.12)
-                if (x % 11 == 0 and y % 13 == 0) or (x + y) % 19 == 0:
-                    base = hi
-                px[x, y] = base + (255,)
-            elif (
-                (int(r) - gold[0]) ** 2 + (int(g) - gold[1]) ** 2 + (int(b) - gold[2]) ** 2
-            ) ** 0.5 < 70:
-                px[x, y] = shade(gold, ((x % 5) - 2) * 0.04) + (255,)
-            elif r > 180 and g > 170:
-                px[x, y] = shade(ivory, ((y % 5) - 2) * 0.05) + (255,)
-            elif r > 150 and g > 140 and b > 120:
-                px[x, y] = shade(pal.get("feather", ivory), ((x % 7) - 3) * 0.04) + (255,)
-    return out
+def paint_halo_sentinel_texture(bones, tw: int, th: int) -> Image.Image:
+    """Paint every box-UV face the geo references (no mob_build ramp / black fill)."""
+    img = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
+    px = img.load()
+    for bone in bones:
+        for cube in bone.cubes:
+            material = cube.material
+            for face, (u, v, w, h) in cube.uv_rects().items():
+                if w <= 0 or h <= 0:
+                    continue
+                face_mul = FACE_BRIGHT.get(face, 1.0)
+                for yy in range(h):
+                    row_mul = 1.0 + ((yy / max(1, h - 1)) - 0.5) * 0.16
+                    for xx in range(w):
+                        if material == "glow":
+                            t = (xx + yy) / max(1, w + h - 2)
+                            rgb = _lerp(SKY_LO, SKY_HI, t)
+                        elif material == "gold":
+                            t = xx / max(1, w - 1)
+                            rgb = _lerp(GOLD_LO, GOLD_HI, t)
+                        elif material == "feather":
+                            base = FEATHER
+                            rgb = _clamp_rgb(tuple(int(c * face_mul * row_mul) for c in base))
+                        else:
+                            rgb = _clamp_rgb(tuple(int(c * face_mul * row_mul) for c in IVORY))
+                        px[u + xx, v + yy] = rgb + (255,)
+                for det in cube.details:
+                    _apply_detail(px, det, face, (u, v, w, h))
+    return img
 
 
 def build_emissive(tex: Image.Image, bones) -> Image.Image:
+    """Glowmask: core (glow material) UV only; sky-blue, no white highlight."""
     glow = Image.new("RGBA", tex.size, (0, 0, 0, 0))
     src = tex.load()
     dst = glow.load()
-    glow_rects = glow_uv_regions(bones)
-    for u0, v0, u1, v1 in glow_rects:
-        for y in range(v0, v1):
-            for x in range(u0, u1):
-                r, g, b, a = src[x, y]
-                if a < 16:
-                    continue
-                dst[x, y] = (r, g, b, 255)
-    for y in range(tex.height):
-        for x in range(tex.width):
-            if any(u0 <= x < u1 and v0 <= y < v1 for u0, v0, u1, v1 in glow_rects):
+    for bone in bones:
+        for cube in bone.cubes:
+            if cube.material != "glow":
                 continue
-            r, g, b, a = src[x, y]
-            if a < 16:
-                continue
-            if is_glow_pixel((r, g, b)):
-                dst[x, y] = (r, g, b, 255)
+            for u, v, w, h in cube.uv_rects().values():
+                for y in range(v, v + h):
+                    for x in range(u, u + w):
+                        r, g, b, a = src[x, y]
+                        if a < 16:
+                            continue
+                        if r > 235 and g > 245 and b > 250:
+                            dst[x, y] = SKY_HI + (255,)
+                        else:
+                            dst[x, y] = (r, g, b, 255)
     return glow
 
 
@@ -321,8 +321,16 @@ def install_file(src: str, rel_dst: str, root: str) -> None:
 
 
 def gate_texture(tex_path: str, stalker_path: str) -> None:
-    im = Image.open(tex_path)
-    colors = _opaque_colors(im)
+    im = Image.open(tex_path).convert("RGBA")
+    opaque_rgb = [px[:3] for px in im.getdata() if px[3] > 64]
+    if not opaque_rgb:
+        raise SystemExit("halo_sentinel texture has no opaque pixels")
+    colors = set(opaque_rgb)
+    if (0, 0, 0) in colors:
+        raise SystemExit("halo_sentinel texture contains pure black (0,0,0)")
+    dark = sum(1 for rgb in opaque_rgb if _luminance(rgb) < 60)
+    if dark / len(opaque_rgb) >= 0.05:
+        raise SystemExit(f"halo_sentinel texture: {100 * dark / len(opaque_rgb):.1f}% pixels under luminance 60 (need <5%)")
     if len(colors) < 16:
         raise SystemExit(f"halo_sentinel texture only has {len(colors)} opaque colors (need >= 16)")
     if os.path.isfile(stalker_path):
@@ -344,12 +352,11 @@ def main(argv=None) -> int:
     out = os.path.join(root, OUT)
     os.makedirs(out, exist_ok=True)
 
-    mob_build.main([spec_path, "--out", out])
+    mob_build.main([spec_path, "--out", out, "--no-preview"])
 
     bones, by, tw, th = mob_build.load_model(spec)
     tex_path = os.path.join(out, "halo_sentinel.png")
-    tex = Image.open(tex_path).convert("RGBA")
-    tex = refine_painted_texture(tex, spec, bones)
+    tex = paint_halo_sentinel_texture(bones, tw, th)
     glow = build_emissive(tex, bones)
     tex.save(tex_path)
     glow.save(os.path.join(out, "halo_sentinel_glowmask.png"))
@@ -366,9 +373,7 @@ def main(argv=None) -> int:
         assets = spec["assets"]
         install_file(tex_path, assets["texture"], root)
         install_file(os.path.join(out, "halo_sentinel_glowmask.png"), assets["emissive_texture"], root)
-        install_file(os.path.join(out, "halo_sentinel.geo.json"), assets["geo"], root)
-        install_file(os.path.join(out, "halo_sentinel.animation.json"), assets["animation_file"], root)
-        print("installed halo_sentinel mob assets")
+        print("installed halo_sentinel texture + glowmask (geo/animations unchanged)")
 
     digest = hashlib.md5(open(tex_path, "rb").read()).hexdigest()[:8]
     print(f"halo_sentinel: texture colors={len(_opaque_colors(tex))} md5={digest} contact={contact}")
