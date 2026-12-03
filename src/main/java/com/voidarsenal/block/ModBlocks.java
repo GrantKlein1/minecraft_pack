@@ -22,6 +22,7 @@ public final class ModBlocks {
 			ModBlockIds.DAWNSTONE_ORE,
 			new Block(
 				BlockBehaviour.Properties.of()
+					.setId(ModBlockIds.DAWNSTONE_ORE)
 					.mapColor(MapColor.GOLD)
 					.strength(3.0F, 3.0F)
 					.requiresCorrectToolForDrops()
