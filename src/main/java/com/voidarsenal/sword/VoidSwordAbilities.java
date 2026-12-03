@@ -96,6 +96,7 @@ public final class VoidSwordAbilities {
 		}
 		Vec3 motion = new Vec3(look.x / horiz * DASH_SPEED, 0.12D, look.z / horiz * DASH_SPEED);
 		player.setDeltaMovement(motion);
+		player.syncVelocity = true;
 		player.fallDistance = 0.0F;
 
 		player.getCooldowns().addCooldown(COOLDOWN_MARKER, DASH_COOLDOWN_TICKS);

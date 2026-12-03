@@ -1,17 +1,30 @@
 package com.voidarsenal.particle;
 
+import net.minecraft.util.RandomSource;
+
 /**
- * Dawnforged / Void particle spawn counts scaled to 60% (40% reduction), minimum 1.
+ * Dawnforged / Void particle spawn counts scaled to 20% of authored counts.
  */
 public final class ParticleCounts {
+	private static final double MULTIPLIER = 0.2D;
+
 	private ParticleCounts() {
 	}
 
 	public static int scaled(int count) {
-		return Math.max(1, (int) Math.round(count * 0.6D));
+		return (int) Math.round(count * MULTIPLIER);
 	}
 
 	public static int scaledLoopIterations(int iterations) {
-		return Math.max(1, (int) Math.round(iterations * 0.6D));
+		return (int) Math.round(iterations * MULTIPLIER);
+	}
+
+	/** When scaled count is below 1, spawn with probability {@code count * 0.2} instead of forcing one. */
+	public static boolean roll(int count, RandomSource random) {
+		double scaled = count * MULTIPLIER;
+		if (scaled >= 1.0D) {
+			return true;
+		}
+		return random.nextDouble() < scaled;
 	}
 }

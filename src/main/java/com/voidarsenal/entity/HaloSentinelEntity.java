@@ -98,8 +98,7 @@ public class HaloSentinelEntity extends PathfinderMob implements GeoEntity {
 		if (!level.dimensionType().hasSkyLight()) {
 			return false;
 		}
-		long dayTime = level.getGameTime() % 24000L;
-		return dayTime < 13000L;
+		return level.getOverworldClockTime() < 13000L;
 	}
 
 	public int getBeamCooldown() {

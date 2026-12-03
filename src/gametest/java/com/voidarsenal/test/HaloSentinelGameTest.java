@@ -10,9 +10,13 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 public class HaloSentinelGameTest {
@@ -52,6 +56,55 @@ public class HaloSentinelGameTest {
 			return;
 		}
 		helper.succeed();
+	}
+
+	@GameTest
+	public void haloSentinelAttacksPlayerRepeatedly(GameTestHelper helper) {
+		helper.setDayTime(1000);
+		helper.setDifficulty(Difficulty.NORMAL);
+		BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 2));
+		ServerLevel level = helper.getLevel();
+
+		HaloSentinelEntity sentinel = ModEntityTypes.HALO_SENTINEL.create(
+			level,
+			null,
+			origin,
+			EntitySpawnReason.STRUCTURE,
+			false,
+			false
+		);
+		if (sentinel == null) {
+			helper.fail(Component.literal("Failed to create Halo Sentinel"), origin);
+			return;
+		}
+		sentinel.setPos(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5);
+		level.addFreshEntity(sentinel);
+
+		Player player = helper.makeMockServerPlayerInLevel();
+		player.setPos(origin.getX() + 2.5, origin.getY(), origin.getZ() + 0.5);
+		player.setHealth(player.getMaxHealth());
+		player.getInventory().setItem(39, new ItemStack(Items.DIAMOND_HELMET));
+		level.addFreshEntity(player);
+
+		sentinel.hurt(level.damageSources().playerAttack(player), 0.01F);
+		final float startHealth = player.getHealth();
+
+		helper.runAfterDelay(200, () -> {
+			if (!sentinel.canFightNow()) {
+				helper.fail(Component.literal("Sentinel should fight during day"), origin);
+				return;
+			}
+			if (sentinel.getTarget() != player && sentinel.getLastHurtByMob() != player) {
+				helper.fail(Component.literal("Sentinel lost aggro during day"), origin);
+				return;
+			}
+			float damageTaken = startHealth - player.getHealth();
+			if (damageTaken < 8.0F) {
+				helper.fail(Component.literal("Expected sentinel to damage player more than once, took=" + damageTaken), origin);
+				return;
+			}
+			helper.succeed();
+		});
 	}
 
 	@GameTest
