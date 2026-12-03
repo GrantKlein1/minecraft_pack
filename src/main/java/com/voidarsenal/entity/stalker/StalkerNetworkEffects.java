@@ -22,9 +22,7 @@ public final class StalkerNetworkEffects {
 			return;
 		}
 		StalkerSynchedData.setLunging(stalker, true);
-		stalker.getEntityData().set(StalkerSynchedData.LUNGE_TARGET_ID, target.getId());
-		int seq = stalker.getEntityData().get(StalkerSynchedData.LUNGE_VFX_SEQ) + 1;
-		stalker.getEntityData().set(StalkerSynchedData.LUNGE_VFX_SEQ, seq);
+		int seq = stalker.nextLungeVfxSequence();
 		level.playSound(
 			null,
 			stalker.blockPosition(),
@@ -33,7 +31,7 @@ public final class StalkerNetworkEffects {
 			1.0F,
 			0.85F + stalker.getRandom().nextFloat() * 0.3F
 		);
-		StalkerVfxS2CPayload payload = new StalkerVfxS2CPayload(stalker.getId());
+		StalkerVfxS2CPayload payload = new StalkerVfxS2CPayload(stalker.getId(), target.getId(), seq);
 		for (ServerPlayer player : PlayerLookup.tracking(stalker)) {
 			ServerPlayNetworking.send(player, payload);
 		}

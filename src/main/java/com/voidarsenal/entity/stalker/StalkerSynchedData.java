@@ -1,43 +1,27 @@
 package com.voidarsenal.entity.stalker;
 
-import com.voidarsenal.entity.HollowStalkerEntity;
+import com.voidarsenal.mixin.MobMobFlagsAccessor;
 
 import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 
+/**
+ * Hollow stalker state packed into spare bits of vanilla {@link Mob#DATA_MOB_FLAGS_ID},
+ * because 26.3 allows at most 16 entity data slots and monster subclasses have no free slots left.
+ */
 public final class StalkerSynchedData {
-	private static final byte FLAG_FROZEN_BY_LOOK = 1;
-	private static final byte FLAG_CREEPING = 2;
-	private static final byte FLAG_LUNGING = 4;
-	private static final byte FLAG_DYING = 8;
-
-	public static final EntityDataAccessor<Byte> STALKER_FLAGS = SynchedEntityData.defineId(
-		HollowStalkerEntity.class,
-		EntityDataSerializers.BYTE
-	);
-	public static final EntityDataAccessor<Byte> HURT_ANIM_TICKS = SynchedEntityData.defineId(
-		HollowStalkerEntity.class,
-		EntityDataSerializers.BYTE
-	);
-	public static final EntityDataAccessor<Integer> LUNGE_TARGET_ID = SynchedEntityData.defineId(
-		HollowStalkerEntity.class,
-		EntityDataSerializers.INT
-	);
-	public static final EntityDataAccessor<Integer> LUNGE_VFX_SEQ = SynchedEntityData.defineId(
-		HollowStalkerEntity.class,
-		EntityDataSerializers.INT
-	);
+	private static final int FLAG_FROZEN_BY_LOOK = 8;
+	private static final int FLAG_CREEPING = 16;
+	private static final int FLAG_LUNGING = 32;
+	private static final int FLAG_DYING = 64;
 
 	private StalkerSynchedData() {
 	}
 
 	public static void define(SynchedEntityData.Builder builder) {
-		builder.define(STALKER_FLAGS, (byte) 0);
-		builder.define(HURT_ANIM_TICKS, (byte) 0);
-		builder.define(LUNGE_TARGET_ID, 0);
-		builder.define(LUNGE_VFX_SEQ, 0);
+		// All stalker sync uses repurposed mob-flag bits; nothing to register here.
 	}
 
 	public static boolean isFrozenByLook(Entity entity) {
@@ -72,25 +56,36 @@ public final class StalkerSynchedData {
 		setFlag(entity, FLAG_DYING, value);
 	}
 
-	public static int getHurtAnimTicks(Entity entity) {
-		return entity.getEntityData().get(HURT_ANIM_TICKS) & 0xFF;
+	private static EntityDataAccessor<Byte> mobFlags() {
+		return MobMobFlagsAccessor.stalkerMobFlags();
 	}
 
-	public static void setHurtAnimTicks(Entity entity, int ticks) {
-		entity.getEntityData().set(HURT_ANIM_TICKS, (byte) Math.clamp(ticks, 0, 255));
+	private static boolean hasFlag(Entity entity, int flag) {
+		return (getMobFlags(entity) & flag) != 0;
 	}
 
-	private static boolean hasFlag(Entity entity, byte flag) {
-		return (entity.getEntityData().get(STALKER_FLAGS) & flag) != 0;
-	}
-
-	private static void setFlag(Entity entity, byte flag, boolean value) {
-		byte flags = entity.getEntityData().get(STALKER_FLAGS);
+	private static void setFlag(Entity entity, int flag, boolean value) {
+		byte flags = getMobFlags(entity);
 		if (value) {
 			flags = (byte) (flags | flag);
 		} else {
 			flags = (byte) (flags & ~flag);
 		}
-		entity.getEntityData().set(STALKER_FLAGS, flags);
+		setMobFlags(entity, flags);
+	}
+
+	private static byte getMobFlags(Entity entity) {
+		return mob(entity).getEntityData().get(mobFlags());
+	}
+
+	private static void setMobFlags(Entity entity, byte flags) {
+		mob(entity).getEntityData().set(mobFlags(), flags);
+	}
+
+	private static Mob mob(Entity entity) {
+		if (!(entity instanceof Mob mob)) {
+			throw new IllegalStateException("Expected mob entity for stalker sync state");
+		}
+		return mob;
 	}
 }

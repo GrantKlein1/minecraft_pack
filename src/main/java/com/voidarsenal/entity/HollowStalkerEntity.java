@@ -25,12 +25,11 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 
 public class HollowStalkerEntity extends Monster implements GeoEntity {
-	private static final int HURT_ANIM_TICKS = 10;
-
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 	private boolean dying;
 	private int deathAnimTicks;
 	private int lungeVisualTicks;
+	private int lungeVfxSequence;
 	private DamageSource pendingDeathSource;
 
 	public HollowStalkerEntity(EntityType<? extends Monster> type, Level level) {
@@ -80,9 +79,6 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 	@Override
 	public void tick() {
 		super.tick();
-		if (this.getHurtAnimTicksRemaining() > 0) {
-			StalkerSynchedData.setHurtAnimTicks(this, this.getHurtAnimTicksRemaining() - 1);
-		}
 		StalkerDeathHandler.tickDeath(this);
 		StalkerCombat.tickLungeVisuals(this);
 		StalkerLowLightAmbience.tick(this);
@@ -97,6 +93,10 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 		return this.lungeVisualTicks;
 	}
 
+	public int nextLungeVfxSequence() {
+		return ++this.lungeVfxSequence;
+	}
+
 	public void setLungeVisualTicks(int lungeVisualTicks) {
 		this.lungeVisualTicks = lungeVisualTicks;
 	}
@@ -109,11 +109,7 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 		if (StalkerDeathHandler.tryAbsorbFatalDamage(this, amount, source)) {
 			return true;
 		}
-		boolean hurt = super.hurtServer(level, source, amount);
-		if (hurt && this.isAlive()) {
-			StalkerSynchedData.setHurtAnimTicks(this, HURT_ANIM_TICKS);
-		}
-		return hurt;
+		return super.hurtServer(level, source, amount);
 	}
 
 	public void beginDying(DamageSource source) {
@@ -146,7 +142,7 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 	}
 
 	public int getHurtAnimTicksRemaining() {
-		return StalkerSynchedData.getHurtAnimTicks(this);
+		return this.hurtTime;
 	}
 
 	public boolean isFrozenByLook() {

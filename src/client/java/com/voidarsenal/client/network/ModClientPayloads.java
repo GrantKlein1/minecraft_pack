@@ -1,6 +1,7 @@
 package com.voidarsenal.client.network;
 
 import com.voidarsenal.client.armor.VoidArmorEmissivePulse;
+import com.voidarsenal.client.entity.stalker.StalkerLungeVfxTracker;
 import com.voidarsenal.client.sword.VoidSwordClientBootstrap;
 import com.voidarsenal.client.sword.VoidSwordClientVfx;
 import com.voidarsenal.network.ArmorVfxS2CPayload;
@@ -17,7 +18,7 @@ public final class ModClientPayloads {
 	public static void register() {
 		VoidSwordClientBootstrap.init();
 		ClientPlayNetworking.registerGlobalReceiver(StalkerVfxS2CPayload.TYPE, (payload, context) -> {
-			// Effect logic arrives in a later PR.
+			context.client().execute(() -> StalkerLungeVfxTracker.onLungeVfx(payload));
 		});
 		ClientPlayNetworking.registerGlobalReceiver(ArmorVfxS2CPayload.TYPE, (payload, context) -> {
 			context.client().execute(() -> VoidArmorEmissivePulse.triggerBoost(payload.entityId(), payload.material()));
