@@ -9,6 +9,7 @@ import net.minecraft.world.entity.MobCategory;
 
 public final class ModEntityTypes {
 	public static EntityType<HollowStalkerEntity> HOLLOW_STALKER;
+	public static EntityType<HaloSentinelEntity> HALO_SENTINEL;
 
 	private ModEntityTypes() {
 	}
@@ -24,5 +25,16 @@ public final class ModEntityTypes {
 		);
 
 		FabricDefaultAttributeRegistry.register(HOLLOW_STALKER, HollowStalkerEntity.createAttributes());
+
+		HALO_SENTINEL = Registry.register(
+			BuiltInRegistries.ENTITY_TYPE,
+			ModEntityTypeIds.HALO_SENTINEL,
+			EntityType.Builder.of(HaloSentinelEntity::new, MobCategory.MONSTER)
+				.sized(0.7F, 2.2F)
+				.clientTrackingRange(8)
+				.fireImmune()
+				.build(ModEntityTypeIds.HALO_SENTINEL)
+		);
+		FabricDefaultAttributeRegistry.register(HALO_SENTINEL, HaloSentinelEntity.createAttributes());
 	}
 }

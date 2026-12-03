@@ -1,8 +1,10 @@
 package com.voidarsenal.dawnblade;
 
 import com.voidarsenal.effect.ModMobEffects;
+import com.voidarsenal.entity.HollowStalkerEntity;
 import com.voidarsenal.item.ModItems;
 import com.voidarsenal.sound.ModSounds;
+import com.voidarsenal.sword.VoidRiftEntity;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -73,7 +75,12 @@ public final class DawnbladeAbilities {
 				attacker.heal(1.0F);
 			}
 		}
-		if (isUndead(target)) {
+		if (target instanceof HollowStalkerEntity stalker) {
+			float extra = (float) attacker.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+			if (extra > 0.01F) {
+				stalker.hurtServer(level, level.damageSources().playerAttack(attacker), extra);
+			}
+		} else if (isUndead(target)) {
 			target.hurtServer(level, level.damageSources().playerAttack(attacker), 4.0F);
 		}
 		DawnbladeNetworking.broadcastRadianceProc(level, target, attacker.getId());
@@ -149,6 +156,23 @@ public final class DawnbladeAbilities {
 	private static void affectSunburstArea(ServerLevel level, ServerPlayer source, Vec3 center) {
 		double knockRadius = 4.0D;
 		AABB box = AABB.ofSize(center, knockRadius * 2, knockRadius * 2, knockRadius * 2);
+		for (VoidRiftEntity rift : level.getEntitiesOfClass(VoidRiftEntity.class, box, Entity::isAlive)) {
+			if (rift.position().distanceTo(center) <= knockRadius) {
+				rift.discard();
+				level.sendParticles(
+					ParticleTypes.ELECTRIC_SPARK,
+					rift.getX(),
+					rift.getY() + 0.5D,
+					rift.getZ(),
+					12,
+					0.3D,
+					0.3D,
+					0.3D,
+					0.04D
+				);
+				level.sendParticles(ParticleTypes.END_ROD, rift.getX(), rift.getY() + 0.5D, rift.getZ(), 8, 0.2D, 0.2D, 0.2D, 0.02D);
+			}
+		}
 		for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, box, Entity::isAlive)) {
 			if (living == source) {
 				continue;

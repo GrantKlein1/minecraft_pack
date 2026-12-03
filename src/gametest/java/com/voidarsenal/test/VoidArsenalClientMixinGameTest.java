@@ -2,6 +2,7 @@ package com.voidarsenal.test;
 
 import com.voidarsenal.client.dawnblade.DawnbladeClientVfx;
 import com.voidarsenal.client.sword.VoidSwordClientVfx;
+import com.voidarsenal.entity.HaloSentinelEntity;
 import com.voidarsenal.entity.HollowStalkerEntity;
 import com.voidarsenal.entity.ModEntityTypes;
 import com.voidarsenal.item.ModItems;
@@ -33,6 +34,7 @@ import org.spongepowered.asm.mixin.MixinEnvironment;
 public final class VoidArsenalClientMixinGameTest implements FabricClientGameTest {
 	public static final String TITLE_SCREEN_MARKER = "voidarsenal: client gametest reached title screen";
 	public static final String RIFT_RENDER_MARKER = "voidarsenal: client gametest void rift render step";
+	public static final String HALO_SENTINEL_RENDER_MARKER = "voidarsenal: client gametest halo sentinel render step";
 	private static final Logger LOGGER = LoggerFactory.getLogger(VoidArsenalClientMixinGameTest.class);
 	private static final int RENDER_FRAME_TICKS = 8;
 
@@ -67,12 +69,30 @@ public final class VoidArsenalClientMixinGameTest implements FabricClientGameTes
 				stalker.setPos(spawnPos.getX() + 1.5, spawnPos.getY(), spawnPos.getZ() + 0.5);
 				level.addFreshEntity(stalker);
 
+				HaloSentinelEntity sentinel = ModEntityTypes.HALO_SENTINEL.create(
+					level,
+					null,
+					spawnPos,
+					EntitySpawnReason.COMMAND,
+					false,
+					false
+				);
+				if (sentinel == null) {
+					throw new IllegalStateException("Failed to spawn Halo Sentinel in client gametest");
+				}
+				sentinel.setPos(spawnPos.getX() - 1.5, spawnPos.getY(), spawnPos.getZ() + 0.5);
+				level.addFreshEntity(sentinel);
+
 				Vec3 riftCenter = player.position().add(2.0, 0.0, 0.0);
 				VoidRiftEntity rift = new VoidRiftEntity(level, player, riftCenter, player.getLookAngle());
 				level.addFreshEntity(rift);
 			});
 
-			connection.waitForClientboundEntityUpdates(ModEntityTypes.HOLLOW_STALKER, VoidRiftRegistration.VOID_RIFT);
+			connection.waitForClientboundEntityUpdates(
+				ModEntityTypes.HOLLOW_STALKER,
+				ModEntityTypes.HALO_SENTINEL,
+				VoidRiftRegistration.VOID_RIFT
+			);
 			connection.waitForChunksRender();
 			context.waitTicks(RENDER_FRAME_TICKS);
 			context.takeScreenshot("voidarsenal-mod-entities");
@@ -94,6 +114,7 @@ public final class VoidArsenalClientMixinGameTest implements FabricClientGameTes
 			});
 
 			LOGGER.info(RIFT_RENDER_MARKER);
+			LOGGER.info(HALO_SENTINEL_RENDER_MARKER);
 
 			runOnServerUnchecked(server, minecraftServer -> {
 				ServerPlayer player = connection.getServerPlayer();
@@ -141,6 +162,7 @@ public final class VoidArsenalClientMixinGameTest implements FabricClientGameTes
 
 	private static boolean isModEntity(Entity entity) {
 		return entity.getType() == ModEntityTypes.HOLLOW_STALKER
+			|| entity.getType() == ModEntityTypes.HALO_SENTINEL
 			|| entity.getType() == VoidRiftRegistration.VOID_RIFT;
 	}
 }

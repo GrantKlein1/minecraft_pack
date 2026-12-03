@@ -23,8 +23,10 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		translationBuilder.add(ModItems.VOID_SWORD, "Void Sword");
 		translationBuilder.add(ModItems.DAWNBLADE, "Dawnblade");
 		translationBuilder.add("item.voidarsenal.dawnblade.lore.radiance", "Radiance: 25% on hit (4s) — extra damage; heal on radiant foes");
-		translationBuilder.add("item.voidarsenal.dawnblade.lore.sunburst", "Sunburst: hold 1s, release — sky pillar + knockback");
 		translationBuilder.add("item.voidarsenal.dawnblade.lore.aegis", "Aegis Flare (R): golden dome deflects projectiles");
+		translationBuilder.add("item.voidarsenal.dawnblade.lore.stalker", "Deals double damage to Hollow Stalkers");
+		translationBuilder.add("item.voidarsenal.void_sword.lore.sentinel", "Deals double damage to Halo Sentinels");
+		translationBuilder.add("item.voidarsenal.dawnblade.lore.sunburst", "Sunburst: hold 1s — sky pillar; purges void rifts in 4 blocks");
 		translationBuilder.add("effect.voidarsenal.radiance", "Radiance");
 		translationBuilder.add(ModItems.VOID_SHARD, "Void Shard");
 		translationBuilder.add(ModItems.VOIDSTEEL_INGOT, "Voidsteel Ingot");
@@ -38,7 +40,9 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		translationBuilder.add(ModItems.VOIDHEART_LEGGINGS, "Voidheart Leggings");
 		translationBuilder.add(ModItems.VOIDHEART_BOOTS, "Voidheart Boots");
 		translationBuilder.add(ModEntityTypes.HOLLOW_STALKER, "Hollow Stalker");
+		translationBuilder.add(ModEntityTypes.HALO_SENTINEL, "Halo Sentinel");
 		translationBuilder.add(ModItems.HOLLOW_STALKER_SPAWN_EGG, "Hollow Stalker Spawn Egg");
+		translationBuilder.add(ModItems.HALO_SENTINEL_SPAWN_EGG, "Halo Sentinel Spawn Egg");
 		translationBuilder.add(ModBlocks.DAWNSTONE_ORE, "Dawnstone Ore");
 		translationBuilder.add(ModItems.SUN_SHARD, "Sun Shard");
 		translationBuilder.add(ModItems.DAWNSTEEL_INGOT, "Dawnsteel Ingot");

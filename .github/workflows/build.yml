@@ -33,6 +33,8 @@ jobs:
         env:
           ART_STRICT_VANILLA: "1"
         run: python3 pipeline/tools/armor_texture.py --publish-dawnforged-p1 --root .
+      - name: halo sentinel mob assets
+        run: python3 pipeline/tools/generate_halo_sentinel_mob_assets.py --install --root .
       - name: dawnforged art quality gates
         env:
           ART_STRICT_VANILLA: "1"

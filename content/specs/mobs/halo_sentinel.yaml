@@ -1,0 +1,185 @@
+schema: 1
+kind: mob
+id: halo_sentinel
+display_name: Halo Sentinel
+lore:
+  - "Daylit mountain warden of ivory plate and gold trim."
+  - "Sky-blue chest lantern; floating halo above a pyramid helm."
+category: monster
+base_class: PathfinderMob
+tier: diamond
+
+hitbox: {width: 0.7, height: 2.2}
+attributes:
+  max_health: 30
+  attack_damage: 5
+  armor: 4
+  movement_speed: 0.27
+  follow_range: 24
+  knockback_resistance: 0.1
+xp_reward: 8
+
+behavior:
+  hostile_to: []
+  goals:
+    - [0, FloatGoal]
+    - [3, MeleeAttackGoal, {speed: 1.0, follow_without_seeing: false}]
+    - [5, WaterAvoidingRandomStrollGoal, {speed: 0.75}]
+    - [6, LookAtPlayerGoal, {range: 10}]
+    - [7, RandomLookAroundGoal]
+  targets:
+    - [1, HurtByTargetGoal]
+  special: neutral_day; ranged_light_beam
+
+spawn:
+  natural: true
+  biomes: "#minecraft:is_mountain"
+  weight: 4
+  group: [1, 2]
+  placement: on_ground
+  rule: daytime_surface_high
+  extra: "y >= 120, sky visible, never underground"
+
+loot:
+  - {item: voidarsenal:sun_shard, count: [1, 3], looting_bonus: 1, killed_by_player: true}
+
+sounds:
+  ambient: voidarsenal:entity.hollow_stalker.ambient
+  hurt: voidarsenal:entity.hollow_stalker.hurt
+  death: voidarsenal:entity.hollow_stalker.death
+spawn_egg: true
+
+vanilla_compare:
+  iron_golem: {hp: 100, dmg: 15, armor: 0, speed: 0.25}
+  pillager: {hp: 24, dmg: 5, armor: 0, speed: 0.35}
+
+assets:
+  animation_system: geckolib
+  build_dir: build-art/halo_sentinel
+  geo: src/main/resources/assets/voidarsenal/geckolib/models/halo_sentinel.geo.json
+  animation_file: src/main/resources/assets/voidarsenal/geckolib/animations/halo_sentinel.animation.json
+  texture: src/main/resources/assets/voidarsenal/textures/entity/halo_sentinel.png
+  emissive_texture: src/main/resources/assets/voidarsenal/textures/entity/halo_sentinel_glowmask.png
+  spawn_egg_texture: src/main/resources/assets/voidarsenal/textures/item/halo_sentinel_spawn_egg.png
+  shadow_radius: 0.5
+  concept_dir: art/halo_sentinel/
+  art_base:
+    shape: art/halo_sentinel/gen/turnaround_ref.png
+    palette: art/halo_sentinel/gen/texture_ref.png
+    concept: art/halo_sentinel/gen/concept_c.png
+    fx_beam: art/halo_sentinel/gen/fx_light_beam.png
+
+model:
+  texture_size: [64, 96]
+  palette:
+    ivory: "#F2E8D8"
+    gold: "#D4AF37"
+    shadow: "#8A7355"
+    plate: "#C9B89A"
+    glow: "#7EC8E8"
+    seam: "#E8C547"
+  bones:
+    - name: halo
+      pivot: [0, 34.5, 0]
+      cubes:
+        - {from: [-4.5, 34, -1.5], size: [2, 1, 1], material: gold, pattern: none}
+        - {from: [2.5, 34, -1.5], size: [2, 1, 1], material: gold, pattern: none}
+        - {from: [-4.5, 34, 0.5], size: [2, 1, 1], material: gold, pattern: none}
+        - {from: [2.5, 34, 0.5], size: [2, 1, 1], material: gold, pattern: none}
+        - {from: [-4.5, 34, -1], size: [1, 1, 2], material: gold, pattern: none}
+        - {from: [3.5, 34, -1], size: [1, 1, 2], material: gold, pattern: none}
+    - name: body
+      pivot: [0, 12, 0]
+      cubes:
+        - {from: [-3.5, 10, -2], size: [7, 14, 4], material: ivory, pattern: plates}
+        - name: lantern
+          from: [-1.5, 17, -2.5]
+          size: [3, 4, 1]
+          material: glow
+          pattern: none
+          details:
+            - {face: north, kind: rect, rect: [0, 0, 3, 4], color: glow}
+    - name: head
+      parent: body
+      pivot: [0, 24, 0]
+      rotation: [0, 0, 0]
+      cubes:
+        - {from: [-3.5, 24, -3], size: [7, 5, 6], material: ivory, pattern: plates}
+        - {from: [-3, 28, -2.5], size: [6, 3, 5], material: ivory, pattern: plates}
+        - {from: [-2.5, 30, -2], size: [5, 2, 4], material: ivory, pattern: plates}
+        - {from: [-1.5, 31.5, -1.5], size: [3, 2, 3], material: gold, pattern: none}
+        - {from: [-3.5, 24, -3.25], size: [7, 1, 6], material: gold, pattern: none}
+    - name: right_arm
+      parent: body
+      pivot: [4.5, 22, 0]
+      cubes:
+        - {from: [3.5, 14, -1.5], size: [2.5, 10, 3], material: ivory, pattern: plates}
+        - name: right_gauntlet
+          from: [3.5, 10, -1.5]
+          size: [2.5, 4, 3]
+          material: gold
+          pattern: stripes
+          details:
+            - {face: north, kind: rect, rect: [0, 1, 2, 2], color: glow}
+    - name: left_arm
+      parent: body
+      pivot: [-4.5, 22, 0]
+      cubes:
+        - {from: [-6, 14, -1.5], size: [2.5, 10, 3], material: ivory, pattern: plates}
+        - name: left_gauntlet
+          from: [-6, 10, -1.5]
+          size: [2.5, 4, 3]
+          material: gold
+          pattern: stripes
+          details:
+            - {face: north, kind: rect, rect: [0, 1, 2, 2], color: glow}
+    - name: right_leg
+      pivot: [2, 10, 0]
+      cubes:
+        - {from: [0.5, 0, -1.5], size: [3, 10, 3], material: gold, pattern: plates}
+    - name: left_leg
+      pivot: [-2, 10, 0]
+      cubes:
+        - {from: [-3.5, 0, -1.5], size: [3, 10, 3], material: gold, pattern: plates}
+
+animations:
+  - {name: idle, preset: idle, length: 2.0, loop: true, trigger: "halo bobs and spins slowly"}
+  - {name: walk, preset: walk, length: 1.0, loop: true, amp: 0.85, trigger: "steady pillar stride"}
+  - name: beam_cast
+    length: 1.2
+    loop: false
+    hit_time: 0.85
+    keys:
+      right_arm:
+        rotation:
+          "0": [0, 0, 0]
+          "0.35": [-45, -20, 10]
+          "0.85": [-85, -10, 5]
+          "1.2": [0, 0, 0]
+      left_arm:
+        rotation:
+          "0": [0, 0, 0]
+          "0.35": [-40, 20, -10]
+          "0.85": [-80, 10, -5]
+          "1.2": [0, 0, 0]
+      halo:
+        rotation:
+          "0": [0, 0, 0]
+          "0.6": [0, 180, 0]
+          "1.2": [0, 360, 0]
+        position:
+          "0": [0, 0, 0]
+          "0.6": [0, 0.4, 0]
+          "1.2": [0, 0, 0]
+      body:
+        rotation:
+          "0": [0, 0, 0]
+          "0.5": [-6, 0, 0]
+          "1.2": [0, 0, 0]
+
+tests:
+  - "attributes: health 30, damage 5, armor 4, speed 0.27, follow 24, kb 0.1"
+  - "/summon voidarsenal:halo_sentinel works; renders with 64x64 texture + glow layer"
+  - "spawn rejects night and y < 120; accepts mountain biomes daytime"
+  - "loot table voidarsenal:entities/halo_sentinel drops 1-3 sun_shard"
+notes: "Neutral until provoked; double damage from Void Sword; fire immune."
