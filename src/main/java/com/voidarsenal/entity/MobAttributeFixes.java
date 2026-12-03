@@ -9,6 +9,10 @@ public final class MobAttributeFixes {
 	}
 
 	public static void pinFollowRange(LivingEntity mob, double blocks) {
+		var scale = mob.getAttribute(Attributes.SCALE);
+		if (scale != null) {
+			scale.setBaseValue(1.0D);
+		}
 		var instance = mob.getAttribute(Attributes.FOLLOW_RANGE);
 		if (instance != null) {
 			instance.setBaseValue(blocks);

@@ -14,23 +14,17 @@ import com.voidarsenal.sound.ModSounds;
 
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerLevelAccessor;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-
-import org.jetbrains.annotations.Nullable;
 
 public class HaloSentinelEntity extends PathfinderMob implements GeoEntity {
 	private static final double DESIGN_FOLLOW_RANGE = 24.0D;
@@ -53,16 +47,9 @@ public class HaloSentinelEntity extends PathfinderMob implements GeoEntity {
 	}
 
 	@Override
-	@Nullable
-	public SpawnGroupData finalizeSpawn(
-		ServerLevelAccessor level,
-		Difficulty difficulty,
-		EntitySpawnReason spawnReason,
-		@Nullable SpawnGroupData groupData
-	) {
-		SpawnGroupData result = super.finalizeSpawn(level, difficulty, spawnReason, groupData);
+	public void onAddedToLevel() {
+		super.onAddedToLevel();
 		MobAttributeFixes.pinFollowRange(this, DESIGN_FOLLOW_RANGE);
-		return result;
 	}
 
 	@Override
