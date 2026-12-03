@@ -7,7 +7,6 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 
 import com.geckolib.renderer.GeoEntityRenderer;
-import com.mojang.blaze3d.vertex.PoseStack;
 
 public class HollowStalkerGeoRenderer extends GeoEntityRenderer<HollowStalkerEntity, LivingEntityRenderState> {
 	static {
@@ -21,14 +20,8 @@ public class HollowStalkerGeoRenderer extends GeoEntityRenderer<HollowStalkerEnt
 	}
 
 	@Override
-	public void render(LivingEntityRenderState renderState, PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector submitter, net.minecraft.client.renderer.CameraRenderState cameraState) {
-		float opacity = StalkerRenderEffects.readOpacity(renderState);
-		if (opacity < 0.999F) {
-			com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, opacity);
-		}
-		super.render(renderState, poseStack, submitter, cameraState);
-		if (opacity < 0.999F) {
-			com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-		}
+	public void extractRenderState(HollowStalkerEntity entity, LivingEntityRenderState state, float partialTick) {
+		super.extractRenderState(entity, state, partialTick);
+		state.scale = StalkerRenderEffects.computeOpacity(entity);
 	}
 }
