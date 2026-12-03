@@ -12,5 +12,6 @@ public final class VoidSwordClientBootstrap {
 		}
 		initialized = true;
 		VoidSwordClientInput.register();
+		VoidSwordClientVfx.registerClientEffects();
 	}
 }
