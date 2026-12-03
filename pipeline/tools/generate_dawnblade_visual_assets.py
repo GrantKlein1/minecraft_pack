@@ -21,6 +21,10 @@ IVORY = (255, 240, 235, 255)
 GOLD_MID = (219, 162, 21, 255)
 GOLD_BRIGHT = (249, 212, 61, 255)
 GOLD_SPARK = (255, 230, 120, 255)
+DAWN_GOLD = (212, 175, 55, 255)  # #D4AF37
+AMBER = (201, 162, 39, 255)  # #C9A227
+DARK_GOLD = (184, 134, 11, 255)  # #B8860B
+GOLD_TRIM = (139, 90, 43, 255)
 SKY_CORE = (184, 228, 240, 255)
 SKY_BRIGHT = (135, 206, 235, 255)
 HANDLE = (101, 67, 33, 255)
@@ -35,6 +39,58 @@ def opaque_pixels(im: Image.Image) -> set[tuple[int, int]]:
 
 def is_blade(x: int, y: int) -> bool:
     return y <= 10 and 5 <= x <= 12
+
+
+def is_guard_or_sun(x: int, y: int) -> bool:
+    return y >= 9 and 2 <= x <= 12
+
+
+def is_lime_pixel(r: int, g: int, b: int) -> bool:
+    return g > 150 and g > r + 18 and b < 120
+
+
+# Eight compass points around the bar guard sun (readable 8-point star)
+SUN_RAY_OFFSETS = (
+    (0, -1),
+    (1, -1),
+    (1, 0),
+    (1, 1),
+    (0, 1),
+    (-1, 1),
+    (-1, 0),
+    (-1, -1),
+)
+SUN_HUB = (8, 11)
+
+
+def remap_lime_to_gold(im: Image.Image) -> None:
+    for y in range(SIZE):
+        for x in range(SIZE):
+            r, g, b, a = im.getpixel((x, y))
+            if a == 0 or not is_guard_or_sun(x, y):
+                continue
+            if is_lime_pixel(r, g, b):
+                im.putpixel((x, y), DAWN_GOLD)
+
+
+def pulse_sun_guard(im: Image.Image, frame: int, opa: set[tuple[int, int]]) -> None:
+    strength = halo_strength(frame)
+    hub_bright = GOLD_BRIGHT if strength > 0.75 else DAWN_GOLD if strength > 0.5 else AMBER
+    for i, (dx, dy) in enumerate(SUN_RAY_OFFSETS):
+        x, y = SUN_HUB[0] + dx, SUN_HUB[1] + dy
+        if not (0 <= x < SIZE and 0 <= y < SIZE):
+            continue
+        if (x, y) not in opa:
+            continue
+        phase = (i + frame) % 8
+        if phase in (0, 4):
+            im.putpixel((x, y), hub_bright)
+        elif phase in (2, 6):
+            im.putpixel((x, y), DARK_GOLD)
+        else:
+            im.putpixel((x, y), AMBER)
+    if SUN_HUB in opa:
+        im.putpixel(SUN_HUB, DAWN_GOLD)
 
 
 def halo_strength(frame: int) -> float:
@@ -85,16 +141,11 @@ def dawnblade_frame(base: Image.Image, frame: int) -> Image.Image:
     opa = opaque_pixels(im)
     enhance_core(im, frame, opa)
     for x, y in spark_points(frame, opa):
+        if is_guard_or_sun(x, y):
+            continue
         im.putpixel((x, y), GOLD_SPARK if frame % 2 == 0 else GOLD_BRIGHT)
-    # pulsing halo pixels around guard (y 11-13)
-    guard_ring = {(6, 11), (7, 12), (8, 13), (11, 11), (12, 12), (13, 13), (9, 12), (10, 12)}
-    strength = halo_strength(frame)
-    for x, y in guard_ring:
-        if (x, y) in opa:
-            base_c = im.getpixel((x, y))
-            if base_c[3] > 0:
-                g = int(GOLD_BRIGHT[1] * strength + base_c[1] * (1 - strength * 0.5))
-                im.putpixel((x, y), (min(255, base_c[0] + 20), min(255, g), base_c[2], base_c[3]))
+    pulse_sun_guard(im, frame, opaque_pixels(im))
+    remap_lime_to_gold(im)
     return im
 
 
