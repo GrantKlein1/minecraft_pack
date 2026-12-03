@@ -3,6 +3,7 @@ package com.voidarsenal.dawnblade;
 import com.voidarsenal.effect.ModMobEffects;
 import com.voidarsenal.entity.HollowStalkerEntity;
 import com.voidarsenal.item.ModItems;
+import com.voidarsenal.particle.ParticleCounts;
 import com.voidarsenal.sound.ModSounds;
 import com.voidarsenal.sword.VoidRiftEntity;
 
@@ -119,7 +120,7 @@ public final class DawnbladeAbilities {
 				center.x,
 				center.y + 1.0D,
 				center.z,
-				8,
+				ParticleCounts.scaled(8),
 				0.6D,
 				0.4D,
 				0.6D,
@@ -143,13 +144,14 @@ public final class DawnbladeAbilities {
 	}
 
 	private static void spawnSunburstPillar(ServerLevel level, Vec3 base) {
-		for (int y = 0; y <= 16; y++) {
-			double yy = base.y + y;
-			level.sendParticles(ParticleTypes.END_ROD, base.x, yy, base.z, 2, 0.05D, 0.05D, 0.05D, 0.0D);
+		int pillarSteps = ParticleCounts.scaledLoopIterations(17);
+		for (int y = 0; y < pillarSteps; y++) {
+			double yy = base.y + (y * 16.0D / Math.max(1, pillarSteps - 1));
+			level.sendParticles(ParticleTypes.END_ROD, base.x, yy, base.z, ParticleCounts.scaled(2), 0.05D, 0.05D, 0.05D, 0.0D);
 			if (y % 4 == 0) {
-				level.sendParticles(ParticleTypes.ELECTRIC_SPARK, base.x, yy, base.z, 2, 0.02D, 0.15D, 0.02D, 0.01D);
+				level.sendParticles(ParticleTypes.ELECTRIC_SPARK, base.x, yy, base.z, ParticleCounts.scaled(2), 0.02D, 0.15D, 0.02D, 0.01D);
 			}
-			level.sendParticles(ParticleTypes.FLAME, base.x, yy, base.z, 1, 0.15D, 0.15D, 0.15D, 0.01D);
+			level.sendParticles(ParticleTypes.FLAME, base.x, yy, base.z, ParticleCounts.scaled(1), 0.15D, 0.15D, 0.15D, 0.01D);
 		}
 	}
 
@@ -164,13 +166,13 @@ public final class DawnbladeAbilities {
 					rift.getX(),
 					rift.getY() + 0.5D,
 					rift.getZ(),
-					12,
+					ParticleCounts.scaled(12),
 					0.3D,
 					0.3D,
 					0.3D,
 					0.04D
 				);
-				level.sendParticles(ParticleTypes.END_ROD, rift.getX(), rift.getY() + 0.5D, rift.getZ(), 8, 0.2D, 0.2D, 0.2D, 0.02D);
+				level.sendParticles(ParticleTypes.END_ROD, rift.getX(), rift.getY() + 0.5D, rift.getZ(), ParticleCounts.scaled(8), 0.2D, 0.2D, 0.2D, 0.02D);
 			}
 		}
 		for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, box, Entity::isAlive)) {
@@ -201,7 +203,7 @@ public final class DawnbladeAbilities {
 
 	private static void spawnAegisBurst(ServerLevel level, ServerPlayer player) {
 		Vec3 pos = player.position();
-		level.sendParticles(ParticleTypes.FLAME, pos.x, pos.y + 1.0D, pos.z, 24, 0.8D, 0.5D, 0.8D, 0.04D);
-		level.sendParticles(ParticleTypes.END_ROD, pos.x, pos.y + 1.5D, pos.z, 16, 0.5D, 0.5D, 0.5D, 0.02D);
+		level.sendParticles(ParticleTypes.FLAME, pos.x, pos.y + 1.0D, pos.z, ParticleCounts.scaled(24), 0.8D, 0.5D, 0.8D, 0.04D);
+		level.sendParticles(ParticleTypes.END_ROD, pos.x, pos.y + 1.5D, pos.z, ParticleCounts.scaled(16), 0.5D, 0.5D, 0.5D, 0.02D);
 	}
 }

@@ -1,6 +1,7 @@
 package com.voidarsenal.client.dawnblade;
 
 import com.voidarsenal.dawnblade.DawnbladeAbilities;
+import com.voidarsenal.particle.ParticleCounts;
 import com.voidarsenal.item.ModItems;
 import com.voidarsenal.network.AegisVfxS2CPayload;
 import com.voidarsenal.network.RadianceProcS2CPayload;
@@ -86,8 +87,10 @@ public final class DawnbladeClientVfx {
 			return;
 		}
 		Vec3 at = new Vec3(payload.x(), payload.y(), payload.z());
-		for (int y = 0; y <= 16; y++) {
-			level.addParticle(ParticleTypes.END_ROD, at.x, at.y + y, at.z, 0.0D, 0.02D, 0.0D);
+		int steps = ParticleCounts.scaledLoopIterations(17);
+		for (int y = 0; y < steps; y++) {
+			double yy = y * 16.0D / Math.max(1, steps - 1);
+			level.addParticle(ParticleTypes.END_ROD, at.x, at.y + yy, at.z, 0.0D, 0.02D, 0.0D);
 		}
 		level.playLocalSound(at.x, at.y, at.z, ModSounds.DAWNBLADE_SUNBURST, SoundSource.PLAYERS, 0.85F, 1.0F, false);
 	}
@@ -108,7 +111,7 @@ public final class DawnbladeClientVfx {
 			return;
 		}
 		Vec3 at = new Vec3(payload.x(), payload.y() + 0.5D, payload.z());
-		for (int i = 0; i < 8; i++) {
+		for (int i = 0; i < ParticleCounts.scaledLoopIterations(8); i++) {
 			level.addParticle(
 				ParticleTypes.END_ROD,
 				at.x,
@@ -138,7 +141,7 @@ public final class DawnbladeClientVfx {
 		Vec3 eye = entity.getEyePosition();
 		Vec3 look = entity.getLookAngle().scale(0.8D);
 		Vec3 at = eye.add(look);
-		int count = (int) (4 + charge * 8);
+		int count = ParticleCounts.scaled((int) (4 + charge * 8));
 		var random = entity.getRandom();
 		for (int i = 0; i < count; i++) {
 			level.addParticle(

@@ -30,7 +30,7 @@ public final class ModEntityTypes {
 			BuiltInRegistries.ENTITY_TYPE,
 			ModEntityTypeIds.HALO_SENTINEL,
 			EntityType.Builder.of(HaloSentinelEntity::new, MobCategory.MONSTER)
-				.sized(0.7F, 2.2F)
+				.sized(1.2F, 1.6F)
 				.clientTrackingRange(8)
 				.fireImmune()
 				.build(ModEntityTypeIds.HALO_SENTINEL)

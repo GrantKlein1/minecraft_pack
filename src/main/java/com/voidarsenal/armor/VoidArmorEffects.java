@@ -1,6 +1,7 @@
 package com.voidarsenal.armor;
 
 import com.voidarsenal.particle.ModParticles;
+import com.voidarsenal.particle.ParticleCounts;
 import com.voidarsenal.sound.ModSounds;
 
 import net.minecraft.server.level.ServerLevel;
@@ -83,7 +84,7 @@ public final class VoidArmorEffects {
 		double x = player.getX();
 		double y = player.getY() + player.getBbHeight() * 0.5;
 		double z = player.getZ();
-		level.sendParticles(ModParticles.VOID_MOTE, x, y, z, 2, 0.35, 0.45, 0.35, 0.01);
+		level.sendParticles(ModParticles.VOID_MOTE, x, y, z, ParticleCounts.scaled(2), 0.35, 0.45, 0.35, 0.01);
 
 		if (tick % (AMBIENT_PARTICLE_INTERVAL * 3L) == 0) {
 			level.playSound(null, x, y, z, set == VoidArmorSets.VOIDSTEEL ? ModSounds.VOIDSTEEL_EFFECT : ModSounds.VOIDHEART_EFFECT, SoundSource.PLAYERS, 0.35F, 1.0F);
@@ -117,7 +118,7 @@ public final class VoidArmorEffects {
 
 		ServerLevel level = (ServerLevel) player.level();
 		VoidArmorVfx.broadcastArmorPulse(player, set);
-		level.sendParticles(ModParticles.VOID_MOTE, player.getX(), player.getY() + 1.0, player.getZ(), 10, 0.45, 0.55, 0.45, 0.04);
+		level.sendParticles(ModParticles.VOID_MOTE, player.getX(), player.getY() + 1.0, player.getZ(), ParticleCounts.scaled(10), 0.45, 0.55, 0.45, 0.04);
 		level.playSound(
 			null,
 			player.getX(),

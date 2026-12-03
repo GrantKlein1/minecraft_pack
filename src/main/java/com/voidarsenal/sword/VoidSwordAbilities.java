@@ -2,6 +2,7 @@ package com.voidarsenal.sword;
 
 import com.voidarsenal.item.ModItems;
 import com.voidarsenal.particle.ModParticles;
+import com.voidarsenal.particle.ParticleCounts;
 import com.voidarsenal.sound.ModSounds;
 
 import net.minecraft.core.particles.ParticleOptions;
@@ -71,7 +72,7 @@ public final class VoidSwordAbilities {
 			center.x,
 			center.y,
 			center.z,
-			24,
+			ParticleCounts.scaled(24),
 			0.8D,
 			0.5D,
 			0.8D,
@@ -104,6 +105,6 @@ public final class VoidSwordAbilities {
 		VoidSwordNetworking.broadcastDashVfx(level, pos, player.getId(), pos.x, pos.y, pos.z);
 
 		ParticleOptions particle = ModParticles.VOID_MOTE;
-		level.sendParticles(particle, pos.x, pos.y + 0.5D, pos.z, 12, 0.25D, 0.25D, 0.25D, 0.08D);
+		level.sendParticles(particle, pos.x, pos.y + 0.5D, pos.z, ParticleCounts.scaled(12), 0.25D, 0.25D, 0.25D, 0.08D);
 	}
 }

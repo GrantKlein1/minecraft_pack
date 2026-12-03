@@ -3,13 +3,13 @@ kind: mob
 id: halo_sentinel
 display_name: Halo Sentinel
 lore:
-  - "Daylit mountain warden of ivory plate and gold trim."
-  - "Sky-blue chest lantern; floating halo above a pyramid helm."
+  - "Floating seraph of ivory lattice and sky-blue ember."
+  - "Four wing-plates orbit a ring halo above the alpine peaks."
 category: monster
 base_class: PathfinderMob
 tier: diamond
 
-hitbox: {width: 0.7, height: 2.2}
+hitbox: {width: 1.2, height: 1.6}
 attributes:
   max_health: 30
   attack_damage: 5
@@ -61,107 +61,256 @@ assets:
   texture: src/main/resources/assets/voidarsenal/textures/entity/halo_sentinel.png
   emissive_texture: src/main/resources/assets/voidarsenal/textures/entity/halo_sentinel_glowmask.png
   spawn_egg_texture: src/main/resources/assets/voidarsenal/textures/item/halo_sentinel_spawn_egg.png
-  shadow_radius: 0.5
-  concept_dir: art/halo_sentinel/
+  shadow_radius: 0.45
+  concept_dir: art/halo_sentinel_v2/
   art_base:
-    shape: art/halo_sentinel/gen/turnaround_ref.png
-    palette: art/halo_sentinel/gen/texture_ref.png
-    concept: art/halo_sentinel/gen/concept_c.png
-    fx_beam: art/halo_sentinel/gen/fx_light_beam.png
+    shape: art/halo_sentinel_v2/gen/turnaround_ref.png
+    concept: art/halo_sentinel_v2/gen/concept_a.png
+    palette: art/halo_sentinel_v2/gen/concept_a.png
 
 model:
-  texture_size: [64, 96]
+  texture_size: [128, 128]
   palette:
     ivory: "#F2E8D8"
     gold: "#D4AF37"
     shadow: "#8A7355"
     plate: "#C9B89A"
     glow: "#7EC8E8"
+    highlight: "#F0FAFF"
     seam: "#E8C547"
+    feather: "#E8DFD0"
   bones:
-    - name: halo
-      pivot: [0, 34.5, 0]
-      cubes:
-        - {from: [-4.5, 34, -1.5], size: [2, 1, 1], material: gold, pattern: none}
-        - {from: [2.5, 34, -1.5], size: [2, 1, 1], material: gold, pattern: none}
-        - {from: [-4.5, 34, 0.5], size: [2, 1, 1], material: gold, pattern: none}
-        - {from: [2.5, 34, 0.5], size: [2, 1, 1], material: gold, pattern: none}
-        - {from: [-4.5, 34, -1], size: [1, 1, 2], material: gold, pattern: none}
-        - {from: [3.5, 34, -1], size: [1, 1, 2], material: gold, pattern: none}
-    - name: body
-      pivot: [0, 12, 0]
-      cubes:
-        - {from: [-3.5, 10, -2], size: [7, 14, 4], material: ivory, pattern: plates}
-        - name: lantern
-          from: [-1.5, 17, -2.5]
-          size: [3, 4, 1]
-          material: glow
-          pattern: none
-          details:
-            - {face: north, kind: rect, rect: [0, 0, 3, 4], color: glow}
-    - name: head
-      parent: body
-      pivot: [0, 24, 0]
-      rotation: [0, 0, 0]
-      cubes:
-        - {from: [-3.5, 24, -3], size: [7, 5, 6], material: ivory, pattern: plates}
-        - {from: [-3, 28, -2.5], size: [6, 3, 5], material: ivory, pattern: plates}
-        - {from: [-2.5, 30, -2], size: [5, 2, 4], material: ivory, pattern: plates}
-        - {from: [-1.5, 31.5, -1.5], size: [3, 2, 3], material: gold, pattern: none}
-        - {from: [-3.5, 24, -3.25], size: [7, 1, 6], material: gold, pattern: none}
-    - name: right_arm
-      parent: body
-      pivot: [4.5, 22, 0]
-      cubes:
-        - {from: [3.5, 14, -1.5], size: [2.5, 10, 3], material: ivory, pattern: plates}
-        - name: right_gauntlet
-          from: [3.5, 10, -1.5]
-          size: [2.5, 4, 3]
-          material: gold
-          pattern: stripes
-          details:
-            - {face: north, kind: rect, rect: [0, 1, 2, 2], color: glow}
-    - name: left_arm
-      parent: body
-      pivot: [-4.5, 22, 0]
-      cubes:
-        - {from: [-6, 14, -1.5], size: [2.5, 10, 3], material: ivory, pattern: plates}
-        - name: left_gauntlet
-          from: [-6, 10, -1.5]
-          size: [2.5, 4, 3]
-          material: gold
-          pattern: stripes
-          details:
-            - {face: north, kind: rect, rect: [0, 1, 2, 2], color: glow}
-    - name: right_leg
-      pivot: [2, 10, 0]
-      cubes:
-        - {from: [0.5, 0, -1.5], size: [3, 10, 3], material: gold, pattern: plates}
-    - name: left_leg
-      pivot: [-2, 10, 0]
-      cubes:
-        - {from: [-3.5, 0, -1.5], size: [3, 10, 3], material: gold, pattern: plates}
-
+  - name: root
+    pivot: [0, 24, 0]
+    cubes: []
+  - name: core
+    parent: root
+    pivot: [0, 24, 0]
+    cubes:
+      - name: ember
+        from: [-3, 20, -3]
+        size: [6, 8, 6]
+        material: glow
+        pattern: none
+        details:
+          - {face: north, kind: rect, rect: [0, 0, 6, 8], color: glow}
+          - {face: south, kind: rect, rect: [0, 0, 6, 8], color: glow}
+          - {face: east, kind: rect, rect: [0, 0, 6, 8], color: glow}
+          - {face: west, kind: rect, rect: [0, 0, 6, 8], color: glow}
+          - {face: north, kind: rect, rect: [2, 2, 2, 2], color: highlight}
+  - name: cage
+    parent: root
+    pivot: [0, 24, 0]
+    cubes:
+      - name: top_cap
+        from: [-5, 28, -5]
+        size: [10, 2, 10]
+        material: ivory
+        pattern: plates
+        details:
+          - {face: up, kind: rect, rect: [0, 0, 10, 1], color: gold}
+          - {face: up, kind: rect, rect: [0, 9, 10, 1], color: gold}
+          - {face: up, kind: rect, rect: [0, 0, 1, 10], color: gold}
+          - {face: up, kind: rect, rect: [9, 0, 1, 10], color: gold}
+      - name: bottom_cap
+        from: [-4, 18, -4]
+        size: [8, 2, 8]
+        material: ivory
+        pattern: plates
+      - {from: [4, 20, 4], size: [2, 10, 2], material: gold, pattern: stripes}
+      - {from: [4, 20, -6], size: [2, 10, 2], material: gold, pattern: stripes}
+      - {from: [-6, 20, 4], size: [2, 10, 2], material: gold, pattern: stripes}
+      - {from: [-6, 20, -6], size: [2, 10, 2], material: gold, pattern: stripes}
+  - name: halo
+    parent: root
+    pivot: [0, 36, 0]
+    cubes:
+      - {from: [5.0, 35.5, -0.5], size: [2, 1, 1], material: gold, pattern: none}
+      - {from: [4.5, 35.5, 1.8], size: [2, 1, 1], material: gold, pattern: none}
+      - {from: [3.2, 35.5, 3.7], size: [2, 1, 1], material: gold, pattern: none}
+      - {from: [1.3, 35.5, 5.0], size: [2, 1, 1], material: gold, pattern: none}
+      - {from: [-1.0, 35.5, 5.5], size: [2, 1, 1], material: gold, pattern: none}
+      - {from: [-3.3, 35.5, 5.0], size: [2, 1, 1], material: gold, pattern: none}
+      - {from: [-5.2, 35.5, 3.7], size: [2, 1, 1], material: gold, pattern: none}
+      - {from: [-6.5, 35.5, 1.8], size: [2, 1, 1], material: gold, pattern: none}
+      - {from: [-7.0, 35.5, -0.5], size: [2, 1, 1], material: gold, pattern: none}
+      - {from: [-6.5, 35.5, -2.8], size: [2, 1, 1], material: gold, pattern: none}
+      - {from: [-5.2, 35.5, -4.7], size: [2, 1, 1], material: gold, pattern: none}
+      - {from: [-3.3, 35.5, -6.0], size: [2, 1, 1], material: gold, pattern: none}
+      - {from: [-1.0, 35.5, -6.5], size: [2, 1, 1], material: gold, pattern: none}
+      - {from: [1.3, 35.5, -6.0], size: [2, 1, 1], material: gold, pattern: none}
+      - {from: [3.2, 35.5, -4.7], size: [2, 1, 1], material: gold, pattern: none}
+      - {from: [4.5, 35.5, -2.8], size: [2, 1, 1], material: gold, pattern: none}
+  - name: wing_ur
+    parent: root
+    pivot: [7, 27, 0]
+    rotation: [-25, 0, 0]
+    cubes:
+      - {from: [7, 25, -1], size: [7, 4, 2], material: ivory, pattern: plates, details: [{face: east, kind: rect, rect: [6, 0, 1, 4], color: gold}]}
+      - {from: [12, 27, -1], size: [6, 3, 2], material: ivory, pattern: plates, details: [{face: east, kind: rect, rect: [5, 0, 1, 3], color: gold}]}
+      - {from: [17, 29, -1], size: [4, 2, 2], material: feather, pattern: plates}
+  - name: wing_ul
+    parent: root
+    pivot: [-7, 27, 0]
+    rotation: [-25, 0, 0]
+    cubes:
+      - {from: [-14, 25, -1], size: [7, 4, 2], material: ivory, pattern: plates, details: [{face: west, kind: rect, rect: [0, 0, 1, 4], color: gold}]}
+      - {from: [-18, 27, -1], size: [6, 3, 2], material: ivory, pattern: plates, details: [{face: west, kind: rect, rect: [0, 0, 1, 3], color: gold}]}
+      - {from: [-21, 29, -1], size: [4, 2, 2], material: feather, pattern: plates}
+  - name: wing_lr
+    parent: root
+    pivot: [7, 22, 0]
+    rotation: [20, 0, 0]
+    cubes:
+      - {from: [7, 20, -1], size: [5, 3, 2], material: ivory, pattern: plates, details: [{face: east, kind: rect, rect: [4, 0, 1, 3], color: gold}]}
+      - {from: [11, 21, -1], size: [4, 2, 2], material: ivory, pattern: plates}
+      - {from: [14, 22, -1], size: [3, 2, 2], material: feather, pattern: plates}
+  - name: wing_ll
+    parent: root
+    pivot: [-7, 22, 0]
+    rotation: [20, 0, 0]
+    cubes:
+      - {from: [-12, 20, -1], size: [5, 3, 2], material: ivory, pattern: plates, details: [{face: west, kind: rect, rect: [0, 0, 1, 3], color: gold}]}
+      - {from: [-15, 21, -1], size: [4, 2, 2], material: ivory, pattern: plates}
+      - {from: [-17, 22, -1], size: [3, 2, 2], material: feather, pattern: plates}
 animations:
-  - {name: idle, preset: idle, length: 2.0, loop: true, trigger: "halo bobs and spins slowly"}
-  - {name: walk, preset: walk, length: 1.0, loop: true, amp: 0.85, trigger: "steady pillar stride"}
+  - name: idle
+    length: 2.0
+    loop: true
+    trigger: "hover bob; core pulse; halo spin"
+    keys:
+      root:
+        position:
+          "0": [0, 0, 0]
+          "1.0": [0, 1.5, 0]
+          "2.0": [0, 0, 0]
+      core:
+        scale:
+          "0": [1, 1, 1]
+          "1.0": [1.08, 1.08, 1.08]
+          "2.0": [1, 1, 1]
+      halo:
+        rotation:
+          "0": [0, 0, 0]
+          "2.0": [0, 360, 0]
+        position:
+          "0": [0, 0, 0]
+          "1.0": [0, 0.5, 0]
+          "2.0": [0, 0, 0]
+      wing_ur:
+        rotation:
+          "0": [-25, 0, 6]
+          "1.0": [-25, 0, -4]
+          "2.0": [-25, 0, 6]
+      wing_ul:
+        rotation:
+          "0": [-25, 0, -6]
+          "1.0": [-25, 0, 4]
+          "2.0": [-25, 0, -6]
+      wing_lr:
+        rotation:
+          "0": [20, 0, -5]
+          "1.0": [20, 0, 5]
+          "2.0": [20, 0, -5]
+      wing_ll:
+        rotation:
+          "0": [20, 0, 5]
+          "1.0": [20, 0, -5]
+          "2.0": [20, 0, 5]
+  - name: walk
+    length: 1.0
+    loop: true
+    trigger: "hover drift"
+    keys:
+      root:
+        position:
+          "0": [0, 0, 0]
+          "0.5": [0, 1.0, 0]
+          "1.0": [0, 0, 0]
+      wing_ur:
+        rotation:
+          "0": [-25, 0, 12]
+          "0.5": [-25, 0, -8]
+          "1.0": [-25, 0, 12]
+      wing_ul:
+        rotation:
+          "0": [-25, 0, -12]
+          "0.5": [-25, 0, 8]
+          "1.0": [-25, 0, -12]
+      wing_lr:
+        rotation:
+          "0": [20, 0, -10]
+          "0.5": [20, 0, 8]
+          "1.0": [20, 0, -10]
+      wing_ll:
+        rotation:
+          "0": [20, 0, 10]
+          "0.5": [20, 0, -8]
+          "1.0": [20, 0, 10]
+      halo:
+        rotation:
+          "0": [0, 0, 0]
+          "1.0": [0, 180, 0]
+  - name: attack
+    length: 0.55
+    loop: false
+    hit_time: 0.25
+    trigger: "wing plates flare outward"
+    keys:
+      wing_ur:
+        rotation:
+          "0": [-25, 0, 0]
+          "0.25": [-25, 35, 55]
+          "0.55": [-25, 0, 0]
+      wing_ul:
+        rotation:
+          "0": [-25, 0, 0]
+          "0.25": [-25, -35, -55]
+          "0.55": [-25, 0, 0]
+      wing_lr:
+        rotation:
+          "0": [20, 0, 0]
+          "0.25": [20, -30, 40]
+          "0.55": [20, 0, 0]
+      wing_ll:
+        rotation:
+          "0": [20, 0, 0]
+          "0.25": [20, 30, -40]
+          "0.55": [20, 0, 0]
+      core:
+        scale:
+          "0": [1, 1, 1]
+          "0.25": [1.12, 1.12, 1.12]
+          "0.55": [1, 1, 1]
   - name: beam_cast
     length: 1.2
     loop: false
     hit_time: 0.85
     keys:
-      right_arm:
+      wing_ur:
         rotation:
-          "0": [0, 0, 0]
-          "0.35": [-45, -20, 10]
-          "0.85": [-85, -10, 5]
-          "1.2": [0, 0, 0]
-      left_arm:
+          "0": [-25, 0, 0]
+          "0.35": [-25, 40, 65]
+          "0.85": [-25, 50, 75]
+          "1.2": [-25, 0, 0]
+      wing_ul:
         rotation:
-          "0": [0, 0, 0]
-          "0.35": [-40, 20, -10]
-          "0.85": [-80, 10, -5]
-          "1.2": [0, 0, 0]
+          "0": [-25, 0, 0]
+          "0.35": [-25, -40, -65]
+          "0.85": [-25, -50, -75]
+          "1.2": [-25, 0, 0]
+      wing_lr:
+        rotation:
+          "0": [20, 0, 0]
+          "0.35": [20, -35, 50]
+          "0.85": [20, -45, 55]
+          "1.2": [20, 0, 0]
+      wing_ll:
+        rotation:
+          "0": [20, 0, 0]
+          "0.35": [20, 35, -50]
+          "0.85": [20, 45, -55]
+          "1.2": [20, 0, 0]
       halo:
         rotation:
           "0": [0, 0, 0]
@@ -169,17 +318,22 @@ animations:
           "1.2": [0, 360, 0]
         position:
           "0": [0, 0, 0]
-          "0.6": [0, 0.4, 0]
+          "0.6": [0, 0.5, 0]
           "1.2": [0, 0, 0]
-      body:
+      core:
+        scale:
+          "0": [1, 1, 1]
+          "0.5": [1.15, 1.15, 1.15]
+          "1.2": [1, 1, 1]
+      root:
         rotation:
           "0": [0, 0, 0]
-          "0.5": [-6, 0, 0]
+          "0.5": [-4, 0, 0]
           "1.2": [0, 0, 0]
 
 tests:
   - "attributes: health 30, damage 5, armor 4, speed 0.27, follow 24, kb 0.1"
-  - "/summon voidarsenal:halo_sentinel works; renders with 64x64 texture + glow layer"
+  - "/summon voidarsenal:halo_sentinel works; renders with 96x96 texture + glow layer"
   - "spawn rejects night and y < 120; accepts mountain biomes daytime"
   - "loot table voidarsenal:entities/halo_sentinel drops 1-3 sun_shard"
-notes: "Neutral until provoked; double damage from Void Sword; fire immune."
+notes: "Neutral until provoked; double damage from Void Sword; fire immune; floating seraph (concept A)."

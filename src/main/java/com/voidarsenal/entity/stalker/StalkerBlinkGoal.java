@@ -1,6 +1,7 @@
 package com.voidarsenal.entity.stalker;
 
 import com.voidarsenal.entity.HollowStalkerEntity;
+import com.voidarsenal.particle.ParticleCounts;
 import com.voidarsenal.particle.ModParticles;
 
 import net.minecraft.server.level.ServerLevel;
@@ -58,13 +59,13 @@ public class StalkerBlinkGoal extends Goal {
 		}
 		Vec3 behind = player.position().subtract(player.getViewVector(1.0F).scale(2.2D));
 		if (this.stalker.level() instanceof ServerLevel level) {
-			StalkerNetworkEffects.spawnVoidCrumble(this.stalker, level, 8);
+			StalkerNetworkEffects.spawnVoidCrumble(this.stalker, level, ParticleCounts.scaled(8));
 			level.sendParticles(
 				ModParticles.VOID_MOTE,
 				this.stalker.getX(),
 				this.stalker.getY() + this.stalker.getBbHeight() * 0.5D,
 				this.stalker.getZ(),
-				12,
+				ParticleCounts.scaled(12),
 				0.2D,
 				0.6D,
 				0.2D,
