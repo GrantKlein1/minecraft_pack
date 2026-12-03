@@ -10,6 +10,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 
 public final class ModEntityTypeIds {
 	public static final ResourceKey<EntityType<?>> HOLLOW_STALKER = entity("hollow_stalker");
+	public static final ResourceKey<EntityType<?>> VOID_RIFT = entity("void_rift");
 	public static final ResourceKey<LootTable> HOLLOW_STALKER_LOOT = lootTable("entities/hollow_stalker");
 
 	private ModEntityTypeIds() {

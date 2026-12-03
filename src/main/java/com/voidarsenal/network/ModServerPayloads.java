@@ -1,5 +1,8 @@
 package com.voidarsenal.network;
 
+import com.voidarsenal.sword.VoidSwordAbilities;
+import com.voidarsenal.sword.VoidSwordServerBootstrap;
+
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 public final class ModServerPayloads {
@@ -7,8 +10,9 @@ public final class ModServerPayloads {
 	}
 
 	public static void register() {
+		VoidSwordServerBootstrap.init();
 		ServerPlayNetworking.registerGlobalReceiver(DashRequestC2SPayload.TYPE, (payload, context) -> {
-			// Effect logic arrives in a later PR.
+			context.server().execute(() -> VoidSwordAbilities.tryDash(context.player()));
 		});
 	}
 }
