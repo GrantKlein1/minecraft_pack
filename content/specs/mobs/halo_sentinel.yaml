@@ -59,7 +59,7 @@ assets:
   geo: src/main/resources/assets/voidarsenal/geckolib/models/halo_sentinel.geo.json
   animation_file: src/main/resources/assets/voidarsenal/geckolib/animations/halo_sentinel.animation.json
   texture: src/main/resources/assets/voidarsenal/textures/entity/halo_sentinel.png
-  emissive_texture: src/main/resources/assets/voidarsenal/textures/entity/halo_sentinel_glow.png
+  emissive_texture: src/main/resources/assets/voidarsenal/textures/entity/halo_sentinel_glowmask.png
   spawn_egg_texture: src/main/resources/assets/voidarsenal/textures/item/halo_sentinel_spawn_egg.png
   shadow_radius: 0.5
   concept_dir: art/halo_sentinel/

@@ -222,7 +222,7 @@ def main(argv=None) -> int:
     tex = stylize_from_art(tex, concept, texture_ref, spec)
     glow = build_emissive(tex)
     tex.save(tex_path)
-    glow.save(os.path.join(out, "halo_sentinel_glow.png"))
+    glow.save(os.path.join(out, "halo_sentinel_glowmask.png"))
 
     anim_path = os.path.join(out, "halo_sentinel.animation.json")
     patch_idle_halo_spin(anim_path)
@@ -237,7 +237,7 @@ def main(argv=None) -> int:
     if args.install:
         assets = spec["assets"]
         install_file(tex_path, assets["texture"], root)
-        install_file(os.path.join(out, "halo_sentinel_glow.png"), assets["emissive_texture"], root)
+        install_file(os.path.join(out, "halo_sentinel_glowmask.png"), assets["emissive_texture"], root)
         install_file(os.path.join(out, "halo_sentinel.geo.json"), assets["geo"], root)
         install_file(os.path.join(out, "halo_sentinel.animation.json"), assets["animation_file"], root)
         print("installed halo_sentinel mob assets")
