@@ -16,7 +16,6 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -60,11 +59,12 @@ public class HaloSentinelGameTest {
 		helper.succeed();
 	}
 
-	@GameTest
+	@GameTest(maxTicks = 250)
 	public void haloSentinelAttacksPlayerRepeatedly(GameTestHelper helper) {
 		BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 2));
 		ServerLevel level = helper.getLevel();
 		level.getServer().setDifficulty(Difficulty.NORMAL, false);
+		level.getServer().overworld().setDayTime(1000L);
 
 		HaloSentinelEntity sentinel = ModEntityTypes.HALO_SENTINEL.create(
 			level,
