@@ -33,7 +33,6 @@ public class HaloSentinelEntity extends PathfinderMob implements GeoEntity {
 	public static Boolean forceDaytimeForTests;
 
 	private static final double DESIGN_FOLLOW_RANGE = 24.0D;
-	@Nullable
 	private UUID daytimeProvoker;
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 	private int beamCooldown;
@@ -106,7 +105,6 @@ public class HaloSentinelEntity extends PathfinderMob implements GeoEntity {
 		return hurt;
 	}
 
-	@Nullable
 	UUID getDaytimeProvoker() {
 		return this.daytimeProvoker;
 	}
