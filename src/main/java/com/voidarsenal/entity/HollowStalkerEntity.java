@@ -49,6 +49,12 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 	}
 
 	@Override
+	public void refreshDimensions() {
+		super.refreshDimensions();
+		MobAttributeFixes.pinFollowRange(this, DESIGN_FOLLOW_RANGE);
+	}
+
+	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		StalkerSynchedData.define(builder);

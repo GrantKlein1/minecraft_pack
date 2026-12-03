@@ -99,14 +99,20 @@ public class HaloSentinelEntity extends PathfinderMob implements GeoEntity {
 	}
 
 	public boolean canFightNow() {
+		if (forceDaytimeForTests != null) {
+			return forceDaytimeForTests;
+		}
 		Level level = this.level();
 		if (!level.dimensionType().hasSkyLight()) {
 			return false;
 		}
-		if (forceDaytimeForTests != null) {
-			return forceDaytimeForTests;
-		}
 		return level.getOverworldClockTime() < 13000L;
+	}
+
+	@Override
+	public void refreshDimensions() {
+		super.refreshDimensions();
+		MobAttributeFixes.pinFollowRange(this, DESIGN_FOLLOW_RANGE);
 	}
 
 	public int getBeamCooldown() {
