@@ -62,7 +62,7 @@ public class HaloSentinelGameTest {
 	public void haloSentinelAttacksPlayerRepeatedly(GameTestHelper helper) {
 		BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 2));
 		ServerLevel level = helper.getLevel();
-		level.setDayTime(1000L);
+		level.getLevelData().setDayTime(1000L);
 		level.getServer().setDifficulty(Difficulty.NORMAL, false);
 
 		HaloSentinelEntity sentinel = ModEntityTypes.HALO_SENTINEL.create(
