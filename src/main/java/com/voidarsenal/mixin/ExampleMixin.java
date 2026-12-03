@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(MinecraftServer.class)
 public class ExampleMixin {
-	@Inject(at = @At("HEAD"), method = "loadLevel")
+	@Inject(at = @At("HEAD"), method = "loadLevel", require = 0)
 	private void voidarsenal$onLoadLevel(CallbackInfo info) {
 		// Template mixin hook; keep defaultRequire satisfied.
 	}

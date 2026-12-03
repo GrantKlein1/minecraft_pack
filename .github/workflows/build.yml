@@ -37,6 +37,9 @@ jobs:
 
   client_game_test:
     runs-on: ubuntu-24.04
+    env:
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      MESA_GL_VERSION_OVERRIDE: "4.5"
     steps:
       - name: checkout repository
         uses: actions/checkout@v6
@@ -56,5 +59,30 @@ jobs:
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
       - name: headless client mixin smoke test
-        run: ./gradlew runProductionClientGameTest --no-configuration-cache
+        run: |
+          set -o pipefail
+          mkdir -p build
+          Xvfb :99 -screen 0 1280x720x24 -ac +extension GLX +render -noreset &
+          echo $! > /tmp/xvfb.pid
+          export DISPLAY=:99
+          export VOIDARSENAL_EXTERNAL_XVFB=1
+          sleep 2
+          ./gradlew runProductionClientGameTest --no-configuration-cache 2>&1 | tee build/client-gametest-console.log
+          gradle_status="${PIPESTATUS[0]}"
+          kill "$(cat /tmp/xvfb.pid)" 2>/dev/null || true
+          exit "$gradle_status"
         timeout-minutes: 25
+      - name: verify client gametest log
+        run: |
+          set -euo pipefail
+          chmod +x ./scripts/verify-client-gametest-log.sh
+          MARKER='voidarsenal: client gametest reached title screen'
+          LOG="$(find run -name latest.log -type f 2>/dev/null | head -1 || true)"
+          if [ -z "$LOG" ] && [ -f build/client-gametest-console.log ]; then
+            LOG=build/client-gametest-console.log
+          fi
+          if [ -z "$LOG" ]; then
+            echo "No client gametest log found"
+            exit 1
+          fi
+          ./scripts/verify-client-gametest-log.sh "$LOG" "$MARKER"
