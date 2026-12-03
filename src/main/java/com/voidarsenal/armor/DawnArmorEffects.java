@@ -43,10 +43,10 @@ public final class DawnArmorEffects {
 
 	private static void tickDawnsteel(ServerPlayer player) {
 		ServerLevel level = (ServerLevel) player.level();
-		if (!isOverworldDaytime(level)) {
+		if (!level.dimensionType().hasSkyLight() || !level.canSeeSky(player.blockPosition())) {
 			return;
 		}
-		if (!level.canSeeSky(player.blockPosition())) {
+		if (level.getMaxLocalRawBrightness(player.blockPosition()) < 12) {
 			return;
 		}
 		long tick = level.getGameTime();
@@ -87,8 +87,4 @@ public final class DawnArmorEffects {
 		}
 	}
 
-	private static boolean isOverworldDaytime(ServerLevel level) {
-		long time = level.getLevelData().getDayTime() % 24000L;
-		return time < 13000L || time >= 23000L;
-	}
 }
