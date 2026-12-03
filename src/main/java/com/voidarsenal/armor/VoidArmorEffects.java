@@ -80,7 +80,7 @@ public final class VoidArmorEffects {
 			return;
 		}
 
-		ServerLevel level = player.serverLevel();
+		ServerLevel level = (ServerLevel) player.level();
 		double x = player.getX();
 		double y = player.getY() + player.getBbHeight() * 0.5;
 		double z = player.getZ();
@@ -91,8 +91,14 @@ public final class VoidArmorEffects {
 		}
 	}
 
-	private static void afterDamage(LivingEntity entity, net.minecraft.world.damagesource.DamageSource source, float amount) {
-		if (!(entity instanceof ServerPlayer player) || amount <= 0.0F) {
+	private static void afterDamage(
+		LivingEntity entity,
+		net.minecraft.world.damagesource.DamageSource source,
+		float amount,
+		float originalAmount,
+		boolean blocked
+	) {
+		if (!(entity instanceof ServerPlayer player) || amount <= 0.0F || blocked) {
 			return;
 		}
 
@@ -107,13 +113,13 @@ public final class VoidArmorEffects {
 			if (away.lengthSqr() > 1.0E-4) {
 				away = away.normalize();
 				attacker.push(away.x * KNOCKBACK_BURST_STRENGTH, 0.35, away.z * KNOCKBACK_BURST_STRENGTH);
-				attacker.hurtMarked = true;
 			}
 		}
 
+		ServerLevel level = (ServerLevel) player.level();
 		VoidArmorVfx.broadcastArmorPulse(player, set);
-		player.serverLevel().sendParticles(ModParticles.VOID_MOTE, player.getX(), player.getY() + 1.0, player.getZ(), 10, 0.45, 0.55, 0.45, 0.04);
-		player.serverLevel().playSound(
+		level.sendParticles(ModParticles.VOID_MOTE, player.getX(), player.getY() + 1.0, player.getZ(), 10, 0.45, 0.55, 0.45, 0.04);
+		level.playSound(
 			null,
 			player.getX(),
 			player.getY(),

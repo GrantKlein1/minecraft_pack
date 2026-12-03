@@ -6,6 +6,7 @@ import com.voidarsenal.sound.ModSounds;
 import com.voidarsenal.network.DashRequestC2SPayload;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
@@ -33,11 +34,10 @@ public final class VoidheartDashHandler {
 			Vec3 look = player.getLookAngle().normalize();
 			player.push(look.x * DASH_IMPULSE, Math.max(look.y * DASH_IMPULSE, 0.15), look.z * DASH_IMPULSE);
 			player.resetFallDistance();
-			player.hurtMarked = true;
-			player.hasImpulse = true;
 
-			player.serverLevel().playSound(null, player, ModSounds.VOID_DASH, SoundSource.PLAYERS, 0.9F, 1.0F);
-			player.serverLevel().sendParticles(
+			ServerLevel level = (ServerLevel) player.level();
+			level.playSound(null, player, ModSounds.VOID_DASH, SoundSource.PLAYERS, 0.9F, 1.0F);
+			level.sendParticles(
 				ModParticles.VOID_MOTE,
 				player.getX(),
 				player.getY() + player.getBbHeight() * 0.5,
