@@ -56,7 +56,8 @@ dependencies {
 tasks.register("runProductionClientGameTest", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
 	jvmArgs.add("-Dfabric.client.gametest")
 	jvmArgs.add("-Dfabric.client.gametest.disableNetworkSynchronizer=true")
-	useXVFB = true
+	// CI starts Xvfb with -screen 0 1280x720x24 and sets VOIDARSENAL_EXTERNAL_XVFB=1
+	useXVFB = System.getenv("VOIDARSENAL_EXTERNAL_XVFB") == null
 	dependsOn tasks.named("build")
 
 	doLast {
@@ -69,7 +70,7 @@ tasks.register("runProductionClientGameTest", net.fabricmc.loom.task.prod.Client
 }
 
 def resolveClientGametestLogFile() {
-	def consoleLog = layout.buildDirectory.file("client-gametest-console.log").asFile
+	def consoleLog = layout.buildDirectory.file("client-gametest-console.log").get().asFile
 	def logFiles = [] as Set
 	logFiles.addAll(fileTree(layout.projectDirectory).matching { include "run/**/latest.log" }.files)
 	logFiles.addAll(fileTree(layout.buildDirectory).matching { include "run/**/latest.log" }.files)

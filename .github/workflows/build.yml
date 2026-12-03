@@ -62,8 +62,15 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p build
+          Xvfb :99 -screen 0 1280x720x24 -ac +extension GLX +render -noreset &
+          echo $! > /tmp/xvfb.pid
+          export DISPLAY=:99
+          export VOIDARSENAL_EXTERNAL_XVFB=1
+          sleep 2
           ./gradlew runProductionClientGameTest --no-configuration-cache 2>&1 | tee build/client-gametest-console.log
-          exit "${PIPESTATUS[0]}"
+          gradle_status="${PIPESTATUS[0]}"
+          kill "$(cat /tmp/xvfb.pid)" 2>/dev/null || true
+          exit "$gradle_status"
         timeout-minutes: 25
       - name: verify client gametest log
         run: |
