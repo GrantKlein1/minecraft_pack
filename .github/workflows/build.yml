@@ -28,7 +28,7 @@ jobs:
       - name: setup python for art gates
         run: pip install pillow pyyaml
       - name: extract vanilla icon bases (Loom client jar)
-        run: ./gradlew compileJava --no-configuration-cache -q
+        run: ./gradlew downloadAssets compileJava --no-configuration-cache -q
       - name: rebuild dawnforged art from vanilla bases
         env:
           ART_STRICT_VANILLA: "1"

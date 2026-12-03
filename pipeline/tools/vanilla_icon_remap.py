@@ -36,27 +36,41 @@ def gradle_home() -> str:
     return os.environ.get("GRADLE_USER_HOME", os.path.expanduser("~/.gradle"))
 
 
+def _jar_has_item_textures(jar_path: str) -> bool:
+    probe = f"{JAR_ITEM_PREFIX}iron_ingot.png"
+    try:
+        with zipfile.ZipFile(jar_path, "r") as zf:
+            return probe in zf.namelist()
+    except (OSError, zipfile.BadZipFile):
+        return False
+
+
 def find_client_jar(root: str, mc_version: str) -> str | None:
     """Locate the merged/client Minecraft jar in the Fabric Loom Gradle cache."""
     gh = gradle_home()
     needles = (mc_version, mc_version.replace(".", "_"))
     patterns = [
         os.path.join(gh, "caches", "fabric-loom", "**", f"minecraft-{mc_version}-client.jar"),
+        os.path.join(gh, "caches", "fabric-loom", "**", f"minecraft-{mc_version}.jar"),
         os.path.join(gh, "caches", "fabric-loom", "**", f"*minecraft*{mc_version}*client*.jar"),
+        os.path.join(gh, "caches", "fabric-loom", "**", f"*minecraft*{mc_version}*.jar"),
         os.path.join(gh, "caches", "fabric-loom", "**", "minecraft-*-client.jar"),
-        os.path.join(gh, "caches", "modules-2", "files-2.1", "com.mojang", "minecraft", "**", "*client*.jar"),
+        os.path.join(gh, "caches", "modules-2", "files-2.1", "com.mojang", "minecraft", "**", "*.jar"),
+        os.path.join(root, ".gradle", "loom-cache", "**", "*.jar"),
+        os.path.join(root, "build", "loom-cache", "**", "*.jar"),
     ]
     hits: list[str] = []
     for pat in patterns:
         hits.extend(glob.glob(pat, recursive=True))
-    hits = [p for p in hits if os.path.isfile(p)]
+    hits = [p for p in hits if os.path.isfile(p) and _jar_has_item_textures(p)]
     if not hits:
         return None
 
-    def score(path: str) -> tuple[int, int]:
+    def score(path: str) -> tuple[int, int, int]:
         name = path.lower()
         ver = sum(1 for n in needles if n.lower() in name)
-        return (ver, -len(path))
+        clientish = 1 if "client" in name else 0
+        return (ver, clientish, -len(path))
 
     hits.sort(key=score, reverse=True)
     return hits[0]
