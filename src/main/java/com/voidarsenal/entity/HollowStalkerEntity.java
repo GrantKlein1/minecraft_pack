@@ -6,6 +6,7 @@ import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.util.GeckoLibUtil;
 
 import com.voidarsenal.entity.stalker.StalkerAnimationControllers;
+import com.voidarsenal.entity.stalker.StalkerCombat;
 import com.voidarsenal.entity.stalker.StalkerDeathHandler;
 import com.voidarsenal.entity.stalker.StalkerGoalRegistrar;
 import com.voidarsenal.entity.stalker.StalkerSynchedData;
@@ -16,6 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -28,6 +30,7 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 	private boolean dying;
 	private int deathAnimTicks;
+	private int lungeVisualTicks;
 	private DamageSource pendingDeathSource;
 
 	public HollowStalkerEntity(EntityType<? extends Monster> type, Level level) {
@@ -82,6 +85,29 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 			this.getEntityData().set(StalkerSynchedData.HURT_ANIM_TICKS, ticks);
 		}
 		StalkerDeathHandler.tickDeath(this);
+		StalkerCombat.tickLungeVisuals(this);
+	}
+
+	@Override
+	public boolean doHurtTarget(ServerLevel level, LivingEntity target) {
+		return StalkerCombat.performMeleeAttack(this, level, target);
+	}
+
+	public boolean superDoHurtTarget(ServerLevel level, LivingEntity target) {
+		return super.doHurtTarget(level, target);
+	}
+
+	public void beginLungeVisuals(int ticks) {
+		this.lungeVisualTicks = ticks;
+		this.getEntityData().set(StalkerSynchedData.LUNGING, true);
+	}
+
+	public int getLungeVisualTicks() {
+		return this.lungeVisualTicks;
+	}
+
+	public void setLungeVisualTicks(int lungeVisualTicks) {
+		this.lungeVisualTicks = lungeVisualTicks;
 	}
 
 	@Override

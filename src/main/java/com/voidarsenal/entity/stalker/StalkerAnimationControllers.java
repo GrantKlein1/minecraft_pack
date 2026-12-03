@@ -11,25 +11,25 @@ public final class StalkerAnimationControllers {
 	}
 
 	public static void register(HollowStalkerEntity stalker, AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(new AnimationController<>(stalker, "Death", 0, state -> {
+		controllers.add(new AnimationController<>("Death", state -> {
 			if (stalker.isDying()) {
 				return state.setAndContinue(StalkerAnimations.DEATH);
 			}
 			return PlayState.STOP;
 		}));
-		controllers.add(new AnimationController<>(stalker, "Hurt", 1, state -> {
+		controllers.add(new AnimationController<>("Hurt", state -> {
 			if (stalker.getHurtAnimTicksRemaining() > 0) {
 				return state.setAndContinue(StalkerAnimations.HURT);
 			}
 			return PlayState.STOP;
 		}));
-		controllers.add(new AnimationController<>(stalker, "Lunge", 2, state -> {
+		controllers.add(new AnimationController<>("Lunge", state -> {
 			if (stalker.getEntityData().get(StalkerSynchedData.LUNGING)) {
 				return state.setAndContinue(StalkerAnimations.LUNGE);
 			}
 			return PlayState.STOP;
 		}));
-		controllers.add(new AnimationController<>(stalker, "Move", 3, state -> {
+		controllers.add(new AnimationController<>("Move", state -> {
 			if (!stalker.isDying() && state.isMoving()) {
 				if (stalker.getEntityData().get(StalkerSynchedData.CREEPING)) {
 					return state.setAndContinue(StalkerAnimations.CREEP);
@@ -41,7 +41,7 @@ public final class StalkerAnimationControllers {
 			}
 			return PlayState.STOP;
 		}));
-		controllers.add(new AnimationController<>(stalker, "Attack", 4, state -> {
+		controllers.add(new AnimationController<>("Attack", state -> {
 			if (state.getDataOrDefault(com.geckolib.constant.DataTickets.SWINGING_ARM, false)) {
 				return state.setAndContinue(StalkerAnimations.LUNGE);
 			}
