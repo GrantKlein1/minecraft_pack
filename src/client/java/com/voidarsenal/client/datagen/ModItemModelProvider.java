@@ -10,7 +10,6 @@ import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.model.ModelTemplates;
-import net.minecraft.client.data.models.model.TexturedModel;
 
 public class ModItemModelProvider extends FabricModelProvider {
 	public ModItemModelProvider(FabricPackOutput output) {
@@ -19,7 +18,7 @@ public class ModItemModelProvider extends FabricModelProvider {
 
 	@Override
 	public void generateBlockStateModels(BlockModelGenerators blockStateModelGenerator) {
-		blockStateModelGenerator.createTrivialBlock(ModBlocks.DAWNSTONE_ORE, TexturedModel.CUBE_ALL);
+		blockStateModelGenerator.createTrivialCube(ModBlocks.DAWNSTONE_ORE);
 	}
 
 	@Override
