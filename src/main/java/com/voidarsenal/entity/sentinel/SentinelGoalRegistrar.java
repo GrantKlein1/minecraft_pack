@@ -27,7 +27,7 @@ public final class SentinelGoalRegistrar {
 		);
 		sentinel.addSentinelTargets(
 			new HurtByTargetGoal(sentinel),
-			new NearestAttackableTargetGoal<>(sentinel, Player.class, true)
+			new NearestAttackableTargetGoal<>(sentinel, Player.class, false)
 		);
 	}
 }

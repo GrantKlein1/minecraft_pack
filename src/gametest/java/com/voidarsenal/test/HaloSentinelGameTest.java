@@ -87,9 +87,8 @@ public class HaloSentinelGameTest {
 		player.setPos(origin.getX() + 2.5, origin.getY(), origin.getZ() + 0.5);
 		player.setHealth(player.getMaxHealth());
 		player.getInventory().setItem(39, new ItemStack(Items.DIAMOND_HELMET));
-		level.addFreshEntity(player);
 
-		sentinel.hurt(level.damageSources().playerAttack(player), 0.01F);
+		sentinel.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
 		final float startHealth = player.getHealth();
 
 		helper.runAfterDelay(200, () -> {
