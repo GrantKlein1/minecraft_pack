@@ -112,7 +112,7 @@ public class VoidRiftEntity extends Entity {
 				continue;
 			}
 			this.hitCooldown.add(id);
-			living.hurt(attack, RIFT_DAMAGE);
+			living.hurtServer(serverLevel, attack, RIFT_DAMAGE);
 			applyProcEffect(living, owner);
 			VoidSwordNetworking.broadcastProc(serverLevel, living.position(), owner.getId(), living.getId());
 		}
@@ -133,14 +133,19 @@ public class VoidRiftEntity extends Entity {
 	protected void addAdditionalSaveData(ValueOutput output) {
 		output.putInt("Life", this.life);
 		if (this.ownerId != null) {
-			output.store("Owner", UUID.CODEC, this.ownerId);
+			output.putString("Owner", this.ownerId.toString());
 		}
 	}
 
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
 		this.life = input.getIntOr("Life", MAX_LIFE);
-		this.ownerId = input.read("Owner", UUID.CODEC).orElse(null);
+		input.getString("Owner").ifPresent(value -> this.ownerId = UUID.fromString(value));
+	}
+
+	@Override
+	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+		return false;
 	}
 
 	static void applyProcEffect(LivingEntity target, ServerPlayer attacker) {

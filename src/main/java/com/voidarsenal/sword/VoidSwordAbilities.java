@@ -1,23 +1,19 @@
 package com.voidarsenal.sword;
 
-import com.voidarsenal.VoidArsenalMod;
 import com.voidarsenal.item.ModItems;
 import com.voidarsenal.particle.ModParticles;
 import com.voidarsenal.sound.ModSounds;
 
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 public final class VoidSwordAbilities {
-	private static final Identifier VOID_SWORD_COOLDOWN = Identifier.fromNamespaceAndPath(
-		VoidArsenalMod.MOD_ID,
-		"void_sword"
-	);
+	private static final ItemStack COOLDOWN_MARKER = new ItemStack(ModItems.VOID_SWORD);
 
 	public static final int MIN_RIFT_CHARGE_TICKS = 20;
 	public static final int TAP_DASH_MAX_TICKS = 8;
@@ -36,7 +32,7 @@ public final class VoidSwordAbilities {
 		if (!holdingVoidSword(player)) {
 			return;
 		}
-		if (player.getCooldowns().isOnCooldown(VOID_SWORD_COOLDOWN)) {
+		if (player.getCooldowns().isOnCooldown(COOLDOWN_MARKER)) {
 			return;
 		}
 		performDash(player);
@@ -57,7 +53,7 @@ public final class VoidSwordAbilities {
 	}
 
 	public static void spawnRift(ServerPlayer player, int chargeTicks) {
-		if (player.getCooldowns().isOnCooldown(VOID_SWORD_COOLDOWN)) {
+		if (player.getCooldowns().isOnCooldown(COOLDOWN_MARKER)) {
 			return;
 		}
 		ServerLevel level = (ServerLevel) player.level();
@@ -67,7 +63,7 @@ public final class VoidSwordAbilities {
 		VoidRiftEntity rift = new VoidRiftEntity(level, player, center, look);
 		level.addFreshEntity(rift);
 
-		player.getCooldowns().addCooldown(VOID_SWORD_COOLDOWN, DASH_COOLDOWN_TICKS + Math.min(chargeTicks, 40));
+		player.getCooldowns().addCooldown(COOLDOWN_MARKER, DASH_COOLDOWN_TICKS + Math.min(chargeTicks, 40));
 
 		ParticleOptions particle = ModParticles.VOID_MOTE;
 		level.sendParticles(
@@ -101,7 +97,7 @@ public final class VoidSwordAbilities {
 		player.setDeltaMovement(motion);
 		player.fallDistance = 0.0F;
 
-		player.getCooldowns().addCooldown(VOID_SWORD_COOLDOWN, DASH_COOLDOWN_TICKS);
+		player.getCooldowns().addCooldown(COOLDOWN_MARKER, DASH_COOLDOWN_TICKS);
 
 		Vec3 pos = player.position();
 		level.playSound(null, player.blockPosition(), ModSounds.VOID_DASH, SoundSource.PLAYERS, 1.0F, 1.0F);
