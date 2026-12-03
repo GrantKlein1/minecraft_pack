@@ -9,6 +9,7 @@ import com.voidarsenal.entity.stalker.StalkerAnimationControllers;
 import com.voidarsenal.entity.stalker.StalkerCombat;
 import com.voidarsenal.entity.stalker.StalkerDeathHandler;
 import com.voidarsenal.entity.stalker.StalkerGoalRegistrar;
+import com.voidarsenal.entity.stalker.StalkerLowLightAmbience;
 import com.voidarsenal.entity.stalker.StalkerSynchedData;
 import com.voidarsenal.sound.ModSounds;
 
@@ -85,6 +86,7 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 		}
 		StalkerDeathHandler.tickDeath(this);
 		StalkerCombat.tickLungeVisuals(this);
+		StalkerLowLightAmbience.tick(this);
 	}
 
 	public void beginLungeVisuals(int ticks) {
