@@ -32,6 +32,7 @@ public final class VoidSwordAbilities {
 	}
 
 	public static void tryDash(ServerPlayer player) {
+		VoidSwordServerBootstrap.init();
 		if (!holdingVoidSword(player)) {
 			return;
 		}
@@ -42,6 +43,7 @@ public final class VoidSwordAbilities {
 	}
 
 	public static void onReleaseUse(ServerPlayer player, int ticksUsing) {
+		VoidSwordServerBootstrap.init();
 		if (!holdingVoidSword(player)) {
 			return;
 		}

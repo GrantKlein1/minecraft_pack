@@ -8,11 +8,20 @@ import net.minecraft.world.entity.EntityType;
 
 public final class VoidRiftRegistration {
 	public static EntityType<VoidRiftEntity> VOID_RIFT;
+	private static boolean registered;
 
 	private VoidRiftRegistration() {
 	}
 
-	public static void register() {
+	public static void ensureRegistered() {
+		if (registered) {
+			return;
+		}
+		register();
+		registered = true;
+	}
+
+	private static void register() {
 		VOID_RIFT = Registry.register(
 			BuiltInRegistries.ENTITY_TYPE,
 			ModEntityTypeIds.VOID_RIFT,
