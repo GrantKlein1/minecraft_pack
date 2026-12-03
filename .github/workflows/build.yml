@@ -34,3 +34,27 @@ jobs:
         with:
           name: Artifacts
           path: build/libs/
+
+  client_game_test:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+      - name: validate gradle wrapper
+        uses: gradle/actions/wrapper-validation@v6
+      - name: setup jdk
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - name: setup gradle
+        uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: false
+      - name: install xvfb and mesa
+        run: sudo apt-get update && sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1
+      - name: make gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: headless client mixin smoke test
+        run: ./gradlew runProductionClientGameTest --no-configuration-cache -Dfabric.client.gametest.disableNetworkSynchronizer=true
+        timeout-minutes: 25

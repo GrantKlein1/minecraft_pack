@@ -33,6 +33,9 @@ loom {
 			vmArg("-XX:+UseG1GC")
 			vmArg("-XX:MaxGCPauseMillis=50")
 		}
+		client {
+			vmArg("-Dmixin.debug.verify=true")
+		}
 	}
 }
 
@@ -54,6 +57,7 @@ fabricApi {
 		createSourceSet = true
 		modId = "voidarsenal-test"
 		enableGameTests = true
+		enableClientGameTests = true
 		eula = true
 	}
 }

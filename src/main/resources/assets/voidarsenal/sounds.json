@@ -1,61 +1,61 @@
 {
   "entity.hollow_stalker.ambient": {
     "sounds": [
-      "entity/hollow_stalker/ambient"
+      "voidarsenal:entity/hollow_stalker/ambient"
     ],
     "subtitle": "subtitles.voidarsenal.entity.hollow_stalker.ambient"
   },
   "entity.hollow_stalker.hurt": {
     "sounds": [
-      "entity/hollow_stalker/hurt"
+      "voidarsenal:entity/hollow_stalker/hurt"
     ],
     "subtitle": "subtitles.voidarsenal.entity.hollow_stalker.hurt"
   },
   "entity.hollow_stalker.death": {
     "sounds": [
-      "entity/hollow_stalker/death"
+      "voidarsenal:entity/hollow_stalker/death"
     ],
     "subtitle": "subtitles.voidarsenal.entity.hollow_stalker.death"
   },
   "entity.hollow_stalker.attack": {
     "sounds": [
-      "entity/hollow_stalker/attack"
+      "voidarsenal:entity/hollow_stalker/attack"
     ],
     "subtitle": "subtitles.voidarsenal.entity.hollow_stalker.attack"
   },
   "entity.void_dash": {
     "sounds": [
-      "entity/void_dash"
+      "voidarsenal:entity/void_dash"
     ],
     "subtitle": "subtitles.voidarsenal.entity.void_dash"
   },
   "item.void_sword.proc": {
     "sounds": [
-      "item/void_sword/proc"
+      "voidarsenal:item/void_sword/proc"
     ],
     "subtitle": "subtitles.voidarsenal.item.void_sword.proc"
   },
   "item.armor.equip_voidsteel": {
     "sounds": [
-      "item/armor/equip_voidsteel"
+      "voidarsenal:item/armor/equip_voidsteel"
     ],
     "subtitle": "subtitles.voidarsenal.item.armor.equip_voidsteel"
   },
   "item.armor.equip_voidheart": {
     "sounds": [
-      "item/armor/equip_voidheart"
+      "voidarsenal:item/armor/equip_voidheart"
     ],
     "subtitle": "subtitles.voidarsenal.item.armor.equip_voidheart"
   },
   "item.armor.voidsteel_effect": {
     "sounds": [
-      "item/armor/voidsteel_effect"
+      "voidarsenal:item/armor/voidsteel_effect"
     ],
     "subtitle": "subtitles.voidarsenal.item.armor.voidsteel_effect"
   },
   "item.armor.voidheart_effect": {
     "sounds": [
-      "item/armor/voidheart_effect"
+      "voidarsenal:item/armor/voidheart_effect"
     ],
     "subtitle": "subtitles.voidarsenal.item.armor.voidheart_effect"
   }
