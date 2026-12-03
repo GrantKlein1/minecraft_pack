@@ -61,6 +61,7 @@ jobs:
       - name: headless client mixin smoke test
         run: |
           set -o pipefail
+          mkdir -p build
           ./gradlew runProductionClientGameTest --no-configuration-cache 2>&1 | tee build/client-gametest-console.log
           exit "${PIPESTATUS[0]}"
         timeout-minutes: 25

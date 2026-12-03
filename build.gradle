@@ -25,9 +25,6 @@ loom {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}
-		"voidarsenal-test" {
-			sourceSet sourceSets.gametest
-		}
 	}
 
 	runs {
@@ -66,7 +63,7 @@ tasks.register("runProductionClientGameTest", net.fabricmc.loom.task.prod.Client
 		def logFile = resolveClientGametestLogFile()
 		def verifyScript = layout.projectDirectory.file("scripts/verify-client-gametest-log.sh").asFile
 		exec {
-			commandLine "bash", verifyScript.absolutePath, logFile.absolutePath, com.voidarsenal.test.VoidArsenalClientMixinGameTest.TITLE_SCREEN_MARKER
+			commandLine "bash", verifyScript.absolutePath, logFile.absolutePath, "voidarsenal: client gametest reached title screen"
 		}
 	}
 }
