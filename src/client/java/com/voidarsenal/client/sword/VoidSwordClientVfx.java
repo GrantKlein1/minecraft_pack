@@ -5,6 +5,7 @@ import com.voidarsenal.item.ModItems;
 import com.voidarsenal.network.DashVfxS2CPayload;
 import com.voidarsenal.network.SwordProcS2CPayload;
 import com.voidarsenal.particle.ModParticles;
+import com.voidarsenal.particle.ParticleCounts;
 import com.voidarsenal.sound.ModSounds;
 import com.voidarsenal.sword.VoidRiftRegistration;
 import com.voidarsenal.sword.VoidSwordAbilities;
@@ -113,12 +114,12 @@ public final class VoidSwordClientVfx {
 		Entity target = level.getEntity(payload.targetId());
 		if (target != null) {
 			Vec3 at = target.position().add(0.0D, target.getBbHeight() * 0.6D, 0.0D);
-			spawnMotes(level, at, 14, 0.35D);
+			spawnMotes(level, at, ParticleCounts.scaled(14), 0.35D);
 			level.playLocalSound(at.x, at.y, at.z, ModSounds.VOID_SWORD_PROC, SoundSource.PLAYERS, 0.9F, 1.05F, false);
 		}
 		if (attacker != null) {
 			Vec3 at = attacker.position().add(0.0D, attacker.getBbHeight() * 0.5D, 0.0D);
-			spawnMotes(level, at, 6, 0.2D);
+			spawnMotes(level, at, ParticleCounts.scaled(6), 0.2D);
 		}
 	}
 
@@ -154,7 +155,7 @@ public final class VoidSwordClientVfx {
 	private static void spawnDashMoteTrail(ClientLevel level, Vec3 start, Vec3 motion) {
 		var random = level.getRandom();
 		Vec3 back = motion.lengthSqr() > 1.0E-5D ? motion.normalize().scale(-0.35D) : new Vec3(0.0D, 0.0D, -0.35D);
-		for (int i = 0; i < 18; i++) {
+		for (int i = 0; i < ParticleCounts.scaledLoopIterations(18); i++) {
 			double t = i / 17.0D;
 			Vec3 at = start.add(back.scale(t * 2.2D));
 			double ox = (random.nextDouble() - 0.5D) * 0.22D;
@@ -205,7 +206,7 @@ public final class VoidSwordClientVfx {
 	private static void spawnHeldWisps(ClientLevel level, LivingEntity holder, boolean localPlayer) {
 		Vec3 at = swordEffectOrigin(holder);
 		var random = level.getRandom();
-		int wisps = localPlayer ? 1 : 1;
+		int wisps = ParticleCounts.scaled(1);
 		for (int i = 0; i < wisps; i++) {
 			double ox = (random.nextDouble() - 0.5D) * 0.25D;
 			double oy = random.nextDouble() * 0.35D;
@@ -242,7 +243,7 @@ public final class VoidSwordClientVfx {
 
 		Vec3 blade = swordEffectOrigin(player).add(player.getLookAngle().scale(0.35D));
 		var random = level.getRandom();
-		for (int i = 0; i < 2; i++) {
+		for (int i = 0; i < ParticleCounts.scaledLoopIterations(2); i++) {
 			double radius = 0.65D + (1.0D - charge) * 0.55D;
 			double angle = random.nextDouble() * Math.PI * 2.0D;
 			Vec3 offset = new Vec3(Math.cos(angle) * radius, (random.nextDouble() - 0.2D) * 0.5D, Math.sin(angle) * radius);

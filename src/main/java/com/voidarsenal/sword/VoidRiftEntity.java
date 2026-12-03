@@ -2,6 +2,7 @@ package com.voidarsenal.sword;
 
 import com.voidarsenal.item.ModItems;
 import com.voidarsenal.particle.ModParticles;
+import com.voidarsenal.particle.ParticleCounts;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -83,7 +84,7 @@ public class VoidRiftEntity extends Entity {
 			center.x,
 			center.y,
 			center.z,
-			6,
+			ParticleCounts.scaled(6),
 			HALF_WIDTH * 0.5D,
 			HALF_HEIGHT * 0.4D,
 			HALF_DEPTH * 0.5D,

@@ -1,6 +1,7 @@
 package com.voidarsenal.entity.sentinel;
 
 import com.voidarsenal.entity.HaloSentinelEntity;
+import com.voidarsenal.particle.ParticleCounts;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -95,8 +96,8 @@ public class SentinelBeamAttackGoal extends Goal {
 		double y = this.sentinel.getY() + 1.6D;
 		double z = this.sentinel.getZ();
 		if (this.phaseTicks % 4 == 0) {
-			level.sendParticles(ParticleTypes.GLOW, x, y, z, 4, 0.25D, 0.2D, 0.25D, 0.01D);
-			level.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y, z, 3, 0.2D, 0.15D, 0.2D, 0.02D);
+			level.sendParticles(ParticleTypes.GLOW, x, y, z, ParticleCounts.scaled(4), 0.25D, 0.2D, 0.25D, 0.01D);
+			level.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y, z, ParticleCounts.scaled(3), 0.2D, 0.15D, 0.2D, 0.02D);
 		}
 	}
 
@@ -107,7 +108,7 @@ public class SentinelBeamAttackGoal extends Goal {
 		Vec3 from = this.sentinel.getEyePosition();
 		Vec3 to = target.getEyePosition();
 		Vec3 step = to.subtract(from).scale(0.2D);
-		for (int i = 0; i < 18; i++) {
+		for (int i = 0; i < ParticleCounts.scaledLoopIterations(18); i++) {
 			Vec3 p = from.add(step.scale(i));
 			level.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 1, 0, 0, 0, 0);
 		}

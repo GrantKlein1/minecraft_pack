@@ -1,6 +1,7 @@
 package com.voidarsenal.entity.stalker;
 
 import com.voidarsenal.entity.HollowStalkerEntity;
+import com.voidarsenal.particle.ParticleCounts;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -31,7 +32,7 @@ public final class StalkerDeathHandler {
 		stalker.setDeathAnimTicks(ticks);
 		if (stalker.level() instanceof ServerLevel level) {
 			if (ticks == 6 || ticks == 16 || ticks == 26) {
-				StalkerNetworkEffects.spawnVoidCrumble(stalker, level, 16);
+				StalkerNetworkEffects.spawnVoidCrumble(stalker, level, ParticleCounts.scaled(16));
 			}
 			if (ticks == DEATH_ANIM_TICKS) {
 				stalker.finishDying(level);

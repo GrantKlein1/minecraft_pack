@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build Halo Sentinel mob assets from YAML + AI art bases (concept_c, texture_ref, turnaround_ref)."""
+"""Build Halo Sentinel mob assets from YAML + v2 art bases (concept_a, turnaround_ref)."""
 from __future__ import annotations
 
 import argparse
@@ -27,9 +27,9 @@ def require_art_bases(spec: dict, root: str) -> dict[str, str]:
     assets = spec.get("assets", {})
     art = assets.get("art_base", {})
     paths = {
-        "concept": os.path.join(root, art.get("concept", "art/halo_sentinel/gen/concept_c.png")),
-        "palette": os.path.join(root, art.get("palette", "art/halo_sentinel/gen/texture_ref.png")),
-        "shape": os.path.join(root, art.get("shape", "art/halo_sentinel/gen/turnaround_ref.png")),
+        "concept": os.path.join(root, art.get("concept", "art/halo_sentinel_v2/gen/concept_a.png")),
+        "palette": os.path.join(root, art.get("palette", art.get("concept", "art/halo_sentinel_v2/gen/concept_a.png"))),
+        "shape": os.path.join(root, art.get("shape", "art/halo_sentinel_v2/gen/turnaround_ref.png")),
     }
     missing = [k + ": " + v for k, v in paths.items() if not os.path.isfile(v)]
     if missing:
@@ -52,7 +52,7 @@ def sample_ai_palette(concept: Image.Image, texture_ref: Image.Image, limit: int
             cols[key] = cols.get(key, 0) + 1
     ordered = sorted(cols.items(), key=lambda kv: -kv[1])
     palette = [c for c, _ in ordered[:limit]]
-    for fallback in (IVORY, GOLD, SKY_BLUE, (138, 115, 85), (201, 184, 154), (60, 55, 50)):
+    for fallback in (IVORY, GOLD, SKY_BLUE, (138, 115, 85), (201, 184, 154), (60, 55, 50), (232, 223, 208)):
         if fallback not in palette:
             palette.append(fallback)
     return palette[: max(limit, 8)]
@@ -83,7 +83,6 @@ def is_ivory(rgb: tuple[int, int, int], ivory: tuple[int, int, int] = IVORY) -> 
 
 
 def stylize_from_art(tex: Image.Image, concept: Image.Image, texture_ref: Image.Image, spec: dict) -> Image.Image:
-    """Nudge painted box-UV texels toward concept palette without atlas-position ref sampling (that mis-maps UVs)."""
     palette = sample_ai_palette(concept, texture_ref)
     m = spec["model"]
     pal = {k: parse_hex(v) for k, v in m["palette"].items()}
@@ -113,7 +112,10 @@ def stylize_from_art(tex: Image.Image, concept: Image.Image, texture_ref: Image.
                 jitter = ((x * 17 + y * 31) % 5) - 2 + tone
                 mapped = tuple(max(0, min(255, c + jitter * 2)) for c in mapped)
             else:
-                continue
+                shade_c = pal.get("shadow", (138, 115, 85))
+                mapped = nearest(shade_c, palette)
+                jitter = ((x * 13 + y * 19) % 3) - 1
+                mapped = tuple(max(0, min(255, c + jitter)) for c in mapped)
             px[x, y] = mapped + (255,)
     return out
 
@@ -133,9 +135,6 @@ def build_emissive(tex: Image.Image) -> Image.Image:
 
 
 def build_model_preview_sheet(spec: dict, tex: Image.Image, out_path: str) -> None:
-    """Front, 3/4, and side orthographic renders using mob_build's geo UVs + painted texture."""
-    from PIL import ImageDraw
-
     bones, by, tw, th = mob_build.load_model(spec)
     views = [("front", 0, 6), ("3/4", -35, 8), ("side", -90, 6)]
     tiles = [
@@ -151,62 +150,33 @@ def build_model_preview_sheet(spec: dict, tex: Image.Image, out_path: str) -> No
     sheet.save(out_path)
 
 
-def patch_idle_halo_spin(anim_path: str) -> None:
-    import json
-
-    with open(anim_path, encoding="utf-8") as f:
-        data = json.load(f)
-    anims = data.get("animations", data)
-    key = "animation.halo_sentinel.idle"
-    bone = anims.get(key, {}).get("bones", {})
-    bone.setdefault("halo", {})
-    bone["halo"].setdefault("rotation", {"0": [0, 0, 0], "2.0": [0, 360, 0]})
-    bone["halo"].setdefault("position", {"0": [0, 0, 0], "1.0": [0, 0.35, 0], "2.0": [0, 0, 0]})
-    anims[key]["bones"] = bone
-    if "animations" in data:
-        data["animations"] = anims
-    with open(anim_path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=1)
-
-
 def build_contact_sheet(
+    concept_path: str,
     tex: Image.Image,
-    stalker_tex_path: str,
     out_path: str,
     preview_views: str,
 ) -> None:
-    stalker_tex = Image.open(stalker_tex_path).convert("RGBA")
-    tex8 = tex.resize((tex.width * 8, tex.height * 8), Image.NEAREST)
-    stalker8 = stalker_tex.resize((stalker_tex.width * 8, stalker_tex.height * 8), Image.NEAREST)
-    views = Image.open(preview_views).convert("RGBA")
-    stalker_views = os.path.join(ROOT, "build-art/hollow_stalker/preview/hollow_stalker_views.png")
-    if not os.path.isfile(stalker_views):
-        stalker_views = os.path.join(ROOT, "pipeline/samples/mobs/hollow_stalker/preview/hollow_stalker_views.png")
-    stalker_render = Image.open(stalker_views).convert("RGBA") if os.path.isfile(stalker_views) else stalker8
-
-    pad = 12
-    row_h = max(tex8.height, stalker8.height) + 40
-    w = pad * 3 + tex8.width + stalker8.width
-    h = pad * 4 + row_h + views.height
-    sheet = Image.new("RGBA", (w, h), (32, 34, 38, 255))
     from PIL import ImageDraw
 
+    concept = Image.open(concept_path).convert("RGBA")
+    views = Image.open(preview_views).convert("RGBA")
+    concept_h = 420
+    concept_thumb = concept.copy()
+    cw, ch = concept_thumb.size
+    scale = concept_h / ch
+    concept_thumb = concept_thumb.resize((int(cw * scale), concept_h), Image.LANCZOS)
+
+    pad = 16
+    row_w = concept_thumb.width + pad + views.width
+    h = pad * 2 + max(concept_thumb.height, views.height) + 28
+    sheet = Image.new("RGBA", (row_w + pad * 2, h), (32, 34, 38, 255))
     draw = ImageDraw.Draw(sheet)
-    y = pad
-    draw.text((pad, y), "Halo Sentinel texture 8x (concept_c / ivory-gold-sky)", fill=(220, 225, 230))
-    y += 22
-    sheet.paste(tex8, (pad, y))
-    x2 = pad * 2 + tex8.width
-    draw.text((x2, pad), "Hollow Stalker texture 8x", fill=(220, 225, 230))
-    sheet.paste(stalker8, (x2, y))
-    y += row_h
-    draw.text((pad, y), "Halo Sentinel model (front / 3-4 / side, geo + texture)", fill=(220, 225, 230))
-    y += 22
-    sheet.paste(views, (pad, y))
-    y += views.height + pad
-    draw.text((pad, y), "Hollow Stalker model reference", fill=(220, 225, 230))
-    y += 22
-    sheet.paste(stalker_render, (pad, y))
+    y0 = pad + 20
+    draw.text((pad, pad), "Concept A (floating seraph reference)", fill=(220, 225, 230))
+    sheet.paste(concept_thumb, (pad, y0))
+    x2 = pad + concept_thumb.width + pad
+    draw.text((x2, pad), "Geo + texture: front / 3-4 / side", fill=(220, 225, 230))
+    sheet.paste(views, (x2, y0))
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     sheet.save(out_path)
 
@@ -234,7 +204,6 @@ def main(argv=None) -> int:
     ap.add_argument("--install", action="store_true")
     args = ap.parse_args(argv)
     root = args.root
-    spec = load_yaml(os.path.join(root, SPEC) if not os.path.isabs(SPEC) else SPEC)
     spec_path = os.path.join(root, "content/specs/mobs/halo_sentinel.yaml")
     if not os.path.isfile(spec_path):
         raise SystemExit(spec_path)
@@ -254,14 +223,11 @@ def main(argv=None) -> int:
     tex.save(tex_path)
     glow.save(os.path.join(out, "halo_sentinel_glowmask.png"))
 
-    anim_path = os.path.join(out, "halo_sentinel.animation.json")
-    patch_idle_halo_spin(anim_path)
-
     stalker_tex = os.path.join(root, "src/main/resources/assets/voidarsenal/textures/entity/hollow_stalker.png")
     preview = os.path.join(out, "preview/halo_sentinel_views.png")
     build_model_preview_sheet(spec, tex, preview)
     contact = os.path.join(root, "art/halo_sentinel_contact_sheet.png")
-    build_contact_sheet(tex, stalker_tex, contact, preview)
+    build_contact_sheet(arts["concept"], tex, contact, preview)
 
     gate_texture(tex_path, stalker_tex)
 

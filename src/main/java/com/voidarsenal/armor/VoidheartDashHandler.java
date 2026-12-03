@@ -1,6 +1,7 @@
 package com.voidarsenal.armor;
 
 import com.voidarsenal.particle.ModParticles;
+import com.voidarsenal.particle.ParticleCounts;
 import com.voidarsenal.sound.ModSounds;
 
 import net.minecraft.server.level.ServerLevel;
@@ -37,7 +38,7 @@ public final class VoidheartDashHandler {
 			player.getX(),
 			player.getY() + player.getBbHeight() * 0.5,
 			player.getZ(),
-			16,
+			ParticleCounts.scaled(16),
 			0.2,
 			0.2,
 			0.2,

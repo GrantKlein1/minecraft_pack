@@ -2,6 +2,7 @@ package com.voidarsenal.entity.stalker;
 
 import com.voidarsenal.entity.HollowStalkerEntity;
 import com.voidarsenal.particle.ModParticles;
+import com.voidarsenal.particle.ParticleCounts;
 
 import net.minecraft.server.level.ServerLevel;
 
@@ -22,7 +23,7 @@ public final class StalkerLowLightAmbience {
 			stalker.getX(),
 			stalker.getY() + stalker.getBbHeight() * 0.65D,
 			stalker.getZ(),
-			1,
+			ParticleCounts.scaled(1),
 			stalker.getBbWidth() * 0.2D,
 			stalker.getBbHeight() * 0.1D,
 			stalker.getBbWidth() * 0.2D,

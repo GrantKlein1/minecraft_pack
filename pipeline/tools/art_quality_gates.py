@@ -185,9 +185,8 @@ def gate_vanilla_bases(root: str) -> list[str]:
 def gate_halo_sentinel_art(root: str) -> list[str]:
     errs = []
     for rel in (
-        "art/halo_sentinel/gen/concept_c.png",
-        "art/halo_sentinel/gen/texture_ref.png",
-        "art/halo_sentinel/gen/turnaround_ref.png",
+        "art/halo_sentinel_v2/gen/concept_a.png",
+        "art/halo_sentinel_v2/gen/turnaround_ref.png",
     ):
         if not os.path.isfile(os.path.join(root, rel)):
             errs.append(f"missing art base {rel}")
