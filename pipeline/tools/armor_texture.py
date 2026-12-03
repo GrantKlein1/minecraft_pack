@@ -17,7 +17,10 @@ from __future__ import annotations
 
 import argparse
 import os
+import subprocess
 import sys
+from io import BytesIO
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw  # noqa: E402
@@ -40,23 +43,50 @@ def rects(box):
     }
 
 
+MATERIAL_ICON_RAMPS = {
+    "voidsteel": {
+        "outline": "#0A0618",
+        "shadow": "#140D2E",
+        "mid": "#412265",
+        "light": "#553080",
+        "spec": "#7050A5",
+    },
+    "voidheart": {
+        "outline": "#0A0618",
+        "shadow": "#140D2E",
+        "mid": "#2D1045",
+        "light": "#3E1862",
+        "spec": "#55287E",
+    },
+}
+
+
 class Painter:
-    def __init__(self, style, seed):
+    def __init__(self, style, seed, material_id: str = "voidsteel"):
+        self.material_id = material_id
         self.base = ramp(style.get("base", "#7A7A82"))
+        if style.get("depth_ramp", True):
+            ramp_def = MATERIAL_ICON_RAMPS.get(material_id, MATERIAL_ICON_RAMPS["voidsteel"])
+            self.base = [parse_hex(ramp_def[k]) for k in ("outline", "shadow", "mid", "light", "spec")]
         self.trim = parse_hex(style.get("trim", "#1B1426"))
+        self.rim = parse_hex(style.get("rim", "#000000")) if style.get("rim") else shade(self.base[-1], 1.12)
         self.accent = parse_hex(style.get("accent", "#F9D43D"))
         self.pattern = style.get("pattern", "plates")
         self.every = int(style.get("plate_every", 4))
         self.rivets = bool(style.get("rivets", True))
         self.noise = float(style.get("noise", 0.1))
+        if style.get("depth_ramp", True):
+            self.noise = min(self.noise, 0.05)
+        self.void_cracks = bool(style.get("void_cracks", False))
         self.seed = seed
 
     def face(self, px, rect, face, part, rows=None, from_bottom=False, open_rows=None):
         """Paint one face. rows: number of covered rows (None = all). open_rows: transparent rows (visor)."""
         u, v, w, h = rect
         rnd = rng_for(self.seed, part, face)
-        tone = {"up": 2, "north": 1, "south": 1, "east": 1, "west": 1, "down": 0}[face]
-        side_dark = face in ("east", "west")
+        tone = {"up": 4, "north": 3, "south": 1, "east": 0, "west": 2, "down": 0}[face]
+        side_dark = face in ("east", "south")
+        rim_face = face in ("north", "west", "up")
         y_range = range(h)
         if rows is not None and face not in ("up", "down"):
             y_range = range(h - rows, h) if from_bottom else range(0, rows)
@@ -70,27 +100,39 @@ class Painter:
                 if side_dark and t > 0 and (x + y) % 7 == 0:
                     t -= 1
                 if face not in ("up", "down"):
-                    if y == y0 and h > 3:
-                        t = min(3, t + 1)  # lit top edge
+                    if y == y0:
+                        t = min(4, t + 1)
+                    if x == 0 and face in ("north", "west"):
+                        t = min(4, t + 1)
+                    if x == w - 1 or y == y1:
+                        t = max(0, t - 1)
+                    if x == w - 1 and y == y1:
+                        t = 0
+                    if rim_face and x == 0 and y == y0:
+                        t = 4
                     if self.pattern in ("plates", "ridges") and (y - y0) % self.every == self.every - 1:
-                        t = 0  # seam
-                    if self.pattern == "ridges" and (y - y0) % self.every == 0:
+                        t = 0
+                    if self.pattern in ("plates", "ridges") and (y - y0) % self.every == 0:
                         t = 3
                 n = rnd.random()
                 if n < self.noise:
                     t = max(0, t - 1)
                 elif n > 1 - self.noise * 0.6:
-                    t = min(3, t + 1)
-                col = self.base[t]
+                    t = min(len(self.base) - 1, t + 1)
+                col = self.base[min(t, len(self.base) - 1)]
                 # trim on the edges of the covered region
-                edge = face not in ("up", "down") and (y == y1 or (x in (0, w - 1) and face in ("north", "south") and w >= 6))
-                if face not in ("up", "down") and rows is not None and not from_bottom and y == y1:
-                    edge = True
-                if face not in ("up", "down") and rows is not None and from_bottom and y == y0:
-                    edge = True
+                edge = face not in ("up", "down") and (
+                    y == y1 or y == y0 or x == 0 or x == w - 1
+                )
                 if edge:
-                    col = self.trim
+                    col = self.base[0]
+                elif face == "north" and part == "body" and w >= 5 and abs(x - w // 2) <= 0:
+                    col = self.base[4]
                 px[u + x, v + y] = col + (255,)
+        if self.rivets and face == "north" and w >= 4 and len(ys) >= 5:
+            for rx in (1, w - 2):
+                px[u + rx, v + ys[2]] = shade(self.accent, 1.2) + (255,)
+                px[u + rx, v + ys[-3]] = shade(self.accent, 1.05) + (255,)
         if face == "north" and self.pattern == "glow_lines" and part in ("body", "head", "leg") and w >= 4:
             cx = w // 2
             for y in ys[1:-1]:
@@ -106,9 +148,6 @@ class Painter:
                     x = max(0, min(w - 1, x + rnd.choice((-1, 1))))
                 if rnd.random() < 0.55:
                     px[u + x, v + y] = shade(self.accent, 0.75) + (255,)
-        if self.rivets and face in ("north", "south") and w >= 4 and len(ys) >= 4:
-            for x in (1, w - 2):
-                px[u + x, v + ys[1]] = shade(self.accent, 1.15) + (255,)
         if open_rows:
             for y in open_rows:
                 for x in range(1, w - 1):
@@ -119,7 +158,7 @@ def paint(spec):
     st = spec.get("style", {})
     cov = st.get("coverage", {})
     seed = st.get("seed", spec["id"])
-    P = Painter(st, seed)
+    P = Painter(st, seed, material_id=spec.get("id", "voidsteel"))
     hum = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
     leg = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
     hp, lp = hum.load(), leg.load()
@@ -154,7 +193,36 @@ def paint(spec):
         if f == "down":
             continue
         P.face(lp, r, f, "leg", rows=int(cov.get("leggings_rows", 9)))
+    if st.get("void_cracks"):
+        _apply_void_cracks(hum, leg, seed)
     return hum, leg
+
+
+def _apply_void_cracks(hum, leg, seed):
+    """Subtle emissive void cracks on north-facing armor panels (Voidheart only)."""
+    rnd = rng_for(seed, "void_cracks")
+    targets = (
+        (hum, rects(HEAD)["north"]),
+        (hum, rects(BODY)["north"]),
+        (hum, rects(ARM)["north"]),
+        (leg, rects(LEG)["north"]),
+    )
+    crack = parse_hex("#E83A8C")
+    dim = shade(crack, 0.55)
+    for layer, (u, v, w, h) in targets:
+        px = layer.load()
+        for y in range(2, h - 2):
+            if rnd.random() > 0.42:
+                continue
+            x = rnd.randrange(1, w - 1)
+            length = rnd.randint(2, min(5, h - y - 1))
+            for dy in range(length):
+                yy = y + dy
+                if rnd.random() < 0.25:
+                    x = max(1, min(w - 2, x + rnd.choice((-1, 0, 1))))
+                col = shade(crack, 1.35) if dy == length // 2 else dim
+                if px[u + x, v + yy][3] > 0:
+                    px[u + x, v + yy] = col + (255,)
 
 
 def preview(hum, leg, out_png):
@@ -197,6 +265,421 @@ def preview(hum, leg, out_png):
     sheet.save(out_png)
 
 
+# --- 16x16 item icon depth (silhouette-preserving) ---------------------------------
+
+TEAL_MID = parse_hex("#10D4C6")
+TEAL_BRIGHT = parse_hex("#5CE8DC")
+TEAL_RIVET = parse_hex("#20E8D8")
+MAGENTA = parse_hex("#E83A8C")
+MAGENTA_CORE = parse_hex("#FF6BB8")
+MAGENTA_DIM = parse_hex("#8E2458")
+INGOT_TOP = parse_hex("#7050A5")
+INGOT_FRONT = parse_hex("#412265")
+INGOT_SIDE = parse_hex("#140D2E")
+INGOT_OUTLINE = parse_hex("#0A0618")
+INGOT_EDGE = parse_hex("#8868C0")
+
+
+def _opaque_pixels(im: Image.Image) -> set[tuple[int, int]]:
+    return {(x, y) for y in range(im.height) for x in range(im.width) if im.getpixel((x, y))[3] > 0}
+
+
+def _bbox(opa: set[tuple[int, int]]) -> tuple[int, int, int, int]:
+    xs = [x for x, _ in opa]
+    ys = [y for _, y in opa]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def _four_neighbor_outside(opa: set[tuple[int, int]], x: int, y: int) -> bool:
+    for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+        nx, ny = x + dx, y + dy
+        if nx < 0 or ny < 0 or nx > 15 or ny > 15 or (nx, ny) not in opa:
+            return True
+    return False
+
+
+def _accent_mask_from_main(base: Image.Image, opa: set[tuple[int, int]]) -> set[tuple[int, int]]:
+    tealish = set()
+    for x, y in opa:
+        r, g, b = base.getpixel((x, y))[:3]
+        if g > 120 and b > 100 and r < 80:
+            tealish.add((x, y))
+        if r > 160 and g < 100 and b > 80:
+            tealish.add((x, y))
+    return tealish
+
+
+def _ramp_dict(material_id: str) -> dict[str, tuple[int, int, int]]:
+    d = MATERIAL_ICON_RAMPS[material_id]
+    return {k: parse_hex(v) for k, v in d.items()}
+
+
+def _classify_icon_pixel(
+    x: int, y: int, opa: set[tuple[int, int]], bx0: int, by0: int, bx1: int, by1: int
+) -> str:
+    if _four_neighbor_outside(opa, x, y):
+        return "outline"
+    if ((x, y - 1) in opa and (x - 1, y) in opa) and ((x + 1, y) not in opa or (x, y + 1) not in opa):
+        return "spec"
+    if (x, y + 1) not in opa and (x + 1, y) not in opa and (x, y - 1) in opa:
+        return "bevel"
+    nx = (x - bx0) / max(1, bx1 - bx0)
+    ny = (y - by0) / max(1, by1 - by0)
+    if nx > 0.62 and ny > 0.55:
+        return "shadow"
+    if nx < 0.35 and ny < 0.4:
+        return "light"
+    if nx < 0.22 and ny < 0.28:
+        return "spec"
+    return "mid"
+
+
+def _crack_map(piece: str, opa: set[tuple[int, int]]) -> dict[tuple[int, int], str]:
+    """Crack pixel -> 'core' | 'wing'."""
+    rnd = rng_for(piece, "void_icon_cracks_v2")
+    out: dict[tuple[int, int], str] = {}
+    bx0, by0, bx1, by1 = _bbox(opa)
+    starts = [
+        (bx0 + (bx1 - bx0) // 3, by0 + 2),
+        (bx0 + 2 * (bx1 - bx0) // 3, by0 + 3),
+        ((bx0 + bx1) // 2, by1 - 2),
+    ]
+    for sx, sy in starts:
+        if (sx, sy) not in opa:
+            continue
+        x, y = sx, sy
+        length = rnd.randint(4, 8)
+        for i in range(length):
+            if (x, y) not in opa:
+                break
+            out[(x, y)] = "core" if i == length // 2 else "wing"
+            y += 1
+            if rnd.random() < 0.35:
+                x += rnd.choice((-1, 1))
+                x = max(bx0 + 1, min(bx1 - 1, x))
+    return out
+
+
+def paint_item_icon(
+    base: Image.Image,
+    *,
+    material_id: str,
+    piece: str,
+    void_cracks: bool = False,
+) -> Image.Image:
+    opa = _opaque_pixels(base)
+    bx0, by0, bx1, by1 = _bbox(opa)
+    ramp = _ramp_dict(material_id)
+    out = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    teal_slots = _accent_mask_from_main(base, opa)
+    cracks = _crack_map(piece, opa) if void_cracks else {}
+
+    for x, y in opa:
+        kind = _classify_icon_pixel(x, y, opa, bx0, by0, bx1, by1)
+        out.putpixel((x, y), ramp[kind if kind != "bevel" else "shadow"] + (255,))
+
+    # chestplate center ridge
+    if piece == "chestplate":
+        cx = (bx0 + bx1) // 2
+        for y in range(by0 + 2, by1 - 1):
+            if (cx, y) in opa:
+                out.putpixel((cx, y), ramp["light"] + (255,))
+            if (cx + 1, y) in opa and piece == "chestplate" and cx + 1 <= bx1:
+                out.putpixel((cx + 1, y), ramp["mid"] + (255,))
+
+    # plate bevel: lighten top-left interior edge one pixel in from outline
+    for x, y in opa:
+        if (x, y - 1) not in opa and (x - 1, y) not in opa and (x, y) in opa:
+            if _classify_icon_pixel(x, y, opa, bx0, by0, bx1, by1) not in ("outline",):
+                if (x + 1, y) in opa and (x, y + 1) in opa:
+                    out.putpixel((x, y), ramp["light"] + (255,))
+
+    # rivets / seam accents
+    rnd = rng_for(piece, "icon_rivets")
+    interior = [(x, y) for x, y in opa if not _four_neighbor_outside(opa, x, y)]
+    for _ in range(2):
+        if not interior:
+            break
+        rx, ry = interior[rnd.randrange(len(interior))]
+        out.putpixel((rx, ry), TEAL_RIVET + (255,))
+
+    # restore visor / glow slots from main
+    for pt in teal_slots:
+        out.putpixel(pt, TEAL_BRIGHT + (255,))
+
+    # voidheart emissive cracks (bright core)
+    for pt, role in cracks.items():
+        col = MAGENTA_CORE if role == "core" else MAGENTA_DIM
+        out.putpixel(pt, col + (255,))
+
+    return out
+
+
+def paint_ingot_icon(base: Image.Image) -> Image.Image:
+    opa = _opaque_pixels(base)
+    bx0, by0, bx1, by1 = _bbox(opa)
+    cx = (bx0 + bx1) // 2
+    top_end = by0 + max(2, (by1 - by0) // 4)
+    out = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for x, y in opa:
+        if _four_neighbor_outside(opa, x, y):
+            out.putpixel((x, y), INGOT_OUTLINE + (255,))
+            continue
+        if y <= top_end:
+            col = INGOT_TOP
+            if y == by0 and (x, y - 1) not in opa:
+                col = INGOT_EDGE
+        elif x < cx - 1:
+            col = INGOT_SIDE
+        else:
+            col = INGOT_FRONT
+        if y == by0 and (x, y - 1) not in opa:
+            col = INGOT_EDGE
+        out.putpixel((x, y), col + (255,))
+    # teal stamp from main positions only
+    for x, y in opa:
+        r, g, b = base.getpixel((x, y))[:3]
+        if g > 100 and b > 90 and r < 90:
+            out.putpixel((x, y), TEAL_BRIGHT + (255,))
+    return out
+
+
+def silhouette_ok(before: Image.Image, after: Image.Image) -> bool:
+    return _opaque_pixels(before) == _opaque_pixels(after)
+
+
+def _color_dist(c1: tuple[int, int, int], c2: tuple[int, int, int]) -> int:
+    return abs(c1[0] - c2[0]) + abs(c1[1] - c2[1]) + abs(c1[2] - c2[2])
+
+
+def emissive_mask_from_layer(layer: Image.Image, accents: list[tuple[int, int, int]], threshold: int = 72) -> Image.Image:
+    src = layer.convert("RGBA")
+    out = Image.new("RGBA", src.size, (0, 0, 0, 0))
+    sp, dp = src.load(), out.load()
+    for y in range(src.height):
+        for x in range(src.width):
+            r, g, b, a = sp[x, y]
+            if a < 16:
+                continue
+            if min(_color_dist((r, g, b), acc) for acc in accents) <= threshold:
+                dp[x, y] = (r, g, b, 225)
+    return out
+
+
+def load_git_texture(root: Path, rel: str, ref: str = "origin/main") -> Image.Image:
+    data = subprocess.check_output(["git", "show", f"{ref}:{rel}"], cwd=root)
+    return Image.open(BytesIO(data)).convert("RGBA")
+
+
+def _pixel_lum(c: tuple[int, ...]) -> float:
+    return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+
+
+def _is_worn_accent(c: tuple[int, int, int]) -> bool:
+    if c[1] > 115 and c[2] > 95 and c[0] < 100:
+        return True
+    if c[0] > 155 and c[1] < 110 and c[2] > 75:
+        return True
+    return False
+
+
+def _locate_uv_face(x: int, y: int) -> tuple[str, str, int, int, int, int, int, int] | None:
+    for part, box in (("head", HEAD), ("body", BODY), ("arm", ARM), ("leg", LEG), ("boot", LEG)):
+        for fname, (u, v, w, h) in rects(box).items():
+            if u <= x < u + w and v <= y < v + h:
+                return fname, part, u, v, w, h, x - u, y - v
+    return None
+
+
+def _face_luminance_stats(main: Image.Image) -> dict[tuple[str, str, int, int, int, int], tuple[float, float]]:
+    buckets: dict[tuple, list[float]] = {}
+    for y in range(main.height):
+        for x in range(main.width):
+            r, g, b, a = main.getpixel((x, y))
+            if a < 16:
+                continue
+            loc = _locate_uv_face(x, y)
+            if not loc:
+                continue
+            key = loc[:6]
+            buckets.setdefault(key, []).append(_pixel_lum((r, g, b)))
+    return {k: (min(v), max(v)) for k, v in buckets.items()}
+
+
+def _add_worn_plate_rivets(im: Image.Image, main: Image.Image) -> None:
+    px = im.load()
+    mp = main.load()
+    accent = TEAL_RIVET
+    for part, box in (("head", HEAD), ("body", BODY), ("arm", ARM), ("leg", LEG)):
+        u, v, w, h = rects(box)["north"]
+        if w < 3 or h < 4:
+            continue
+        for rx in (1, w - 2):
+            if w > 3:
+                for ly in (min(2, h // 3), max(h - 3, h // 2)):
+                    gx, gy = u + rx, v + ly
+                    if mp[gx, gy][3] > 16:
+                        px[gx, gy] = accent + (255,)
+
+
+def _apply_worn_icon_cracks(im: Image.Image, main: Image.Image, material_id: str) -> None:
+    """Match Voidheart item icon crack style on north-facing UV panels."""
+    px = im.load()
+    mp = main.load()
+    for part, box in (("head", HEAD), ("body", BODY), ("arm", ARM), ("leg", LEG)):
+        u, v, w, h = rects(box)["north"]
+        opa = {
+            (x, y)
+            for y in range(h)
+            for x in range(w)
+            if mp[u + x, v + y][3] > 16 and px[u + x, v + y][3] > 16
+        }
+        if not opa:
+            continue
+        cracks = _crack_map(f"{material_id}_{part}", opa)
+        for (lx, ly), role in cracks.items():
+            col = MAGENTA_CORE if role == "core" else MAGENTA_DIM
+            px[u + lx, v + ly] = col + (255,)
+
+
+def enhance_worn_layer(
+    main: Image.Image,
+    material_id: str,
+    *,
+    void_cracks: bool = False,
+    plate_every: int = 3,
+) -> Image.Image:
+    """Remap main's speckled metal onto the icon material ramp without losing per-pixel variation."""
+    ramp = [parse_hex(MATERIAL_ICON_RAMPS[material_id][k]) for k in ("outline", "shadow", "mid", "light", "spec")]
+    stats = _face_luminance_stats(main)
+    out = Image.new("RGBA", main.size, (0, 0, 0, 0))
+    for y in range(main.height):
+        for x in range(main.width):
+            r, g, b, a = main.getpixel((x, y))
+            if a < 16:
+                continue
+            if _is_worn_accent((r, g, b)):
+                out.putpixel((x, y), (r, g, b, a))
+                continue
+            loc = _locate_uv_face(x, y)
+            lmain = _pixel_lum((r, g, b))
+            if loc:
+                fname, _part, u, v, w, h, lx, ly = loc
+                key = loc[:6]
+                lmin, lmax = stats.get(key, (lmain, lmain))
+                span = max(4.0, lmax - lmin)
+                t = (lmain - lmin) / span
+                if ly == 0:
+                    t = min(1.0, t + 0.18)
+                if ly == h - 1:
+                    t = max(0.0, t - 0.18)
+                if fname in ("north", "west", "up") and lx == 0:
+                    t = min(1.0, t + 0.12)
+                if fname in ("south", "east") and lx == w - 1:
+                    t = max(0.0, t - 0.12)
+                if plate_every > 0 and h > 2:
+                    if ly > 0 and (ly % plate_every) == plate_every - 1:
+                        t = 0.0
+                    elif (ly % plate_every) == 0:
+                        t = min(1.0, t + 0.1)
+                t = max(0.0, min(1.0, t))
+                idx = t * 4.0
+                i0 = max(0, min(4, int(idx)))
+                i1 = min(4, i0 + 1)
+                frac = idx - i0
+                col = tuple(
+                    int(ramp[i0][c] * (1.0 - frac) + ramp[i1][c] * frac) for c in range(3)
+                )
+            else:
+                t = max(0.0, min(1.0, lmain / max(lmain, 80)))
+                idx = t * 4.0
+                i0, i1 = min(4, int(idx)), min(4, int(idx) + 1)
+                frac = idx - int(idx)
+                col = tuple(int(ramp[i0][c] * (1 - frac) + ramp[i1][c] * frac) for c in range(3))
+            out.putpixel((x, y), col + (a,))
+    _add_worn_plate_rivets(out, main)
+    if void_cracks:
+        _apply_worn_icon_cracks(out, main, material_id)
+    return out
+
+
+def alpha_mask_ok(before: Image.Image, after: Image.Image) -> bool:
+    for y in range(before.height):
+        for x in range(before.width):
+            if (before.getpixel((x, y))[3] > 0) != (after.getpixel((x, y))[3] > 0):
+                return False
+    return True
+
+
+def publish_void_arsenal_depth(root: Path) -> Path:
+    """Enhance worn equipment layers from main; leaves item icons and ingot unchanged."""
+    worn_sets = [
+        ("voidsteel", False),
+        ("voidheart", True),
+    ]
+    emissive_cfg = {
+        "voidsteel": [(0x10, 0xD4, 0xC6), (0x41, 0x22, 0x65)],
+        "voidheart": [(0xFF, 0x6B, 0xB8), (0xE8, 0x3A, 0x8C), (0x10, 0xD4, 0xC6), (0x8E, 0x24, 0x58)],
+    }
+    rows: list[tuple[str, Image.Image, Image.Image, int]] = []
+    base = "src/main/resources/assets/voidarsenal/textures/entity/equipment"
+
+    for set_id, void_cracks in worn_sets:
+        display = "Voidheart" if void_cracks else "Voidsteel"
+        for kind, label in (("humanoid", "body"), ("humanoid_leggings", "leggings")):
+            rel = f"{base}/{kind}/{set_id}.png"
+            old = load_git_texture(root, rel)
+            new = enhance_worn_layer(old, set_id, void_cracks=void_cracks)
+            if not alpha_mask_ok(old, new):
+                raise SystemExit(f"alpha layout changed for {rel}")
+            dest = root / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            new.save(dest)
+            rows.append((f"{display} {label}", old, new, 4))
+            em = emissive_mask_from_layer(new, emissive_cfg[set_id])
+            em_rel = f"{base}/{kind}/{set_id}_emissive.png"
+            em.save(root / em_rel)
+            print(f"wrote {rel}")
+
+    contact = root / "art/void_armor_depth_contact_sheet.png"
+    _depth_contact_sheet(rows, contact)
+    print(f"wrote contact sheet -> {contact}")
+    return contact
+
+
+def _depth_contact_sheet(rows: list[tuple[str, Image.Image, Image.Image, int]], out: Path) -> None:
+    pad, label_h, gap = 12, 18, 8
+    icon_scale, worn_scale = 16, 4
+
+    def cell(label: str, before: Image.Image, after: Image.Image, scale: int) -> Image.Image:
+        w, h = before.size
+        tw, th = w * scale, h * scale
+        cw, ch = tw * 2 + gap + pad * 2, th + pad * 2 + label_h
+        cell_im = Image.new("RGBA", (cw, ch), (24, 18, 36, 255))
+        d = ImageDraw.Draw(cell_im)
+        d.text((pad, 4), label, fill=(230, 224, 210, 255))
+        d.text((pad, th + pad + 2), "main", fill=(180, 170, 160, 255))
+        d.text((pad + tw + gap, th + pad + 2), "new", fill=(140, 220, 170, 255))
+        for i, src in enumerate((before, after)):
+            up = src.resize((tw, th), Image.NEAREST)
+            cell_im.paste(up, (pad + i * (tw + gap), pad + label_h), up)
+        return cell_im
+
+    cells = [cell(*r) for r in rows]
+    max_w = max(c.size[0] for c in cells)
+    y = 8
+    sheet_w = max_w + 16
+    sheet_h = sum(c.size[1] + 8 for c in cells) + 16
+    sheet = Image.new("RGBA", (sheet_w, sheet_h), (16, 12, 28, 255))
+    ImageDraw.Draw(sheet).text((12, 4), "Void arsenal armor depth pass (main | new)", fill=(245, 230, 200, 255))
+    y = 28
+    for c in cells:
+        sheet.paste(c, ((sheet_w - c.size[0]) // 2, y), c)
+        y += c.size[1] + 8
+    out.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out)
+
+
 def layers_sheet(hum, leg, out_png):
     s = 8
     sheet = Image.new("RGBA", (64 * s * 2 + 16, 32 * s + 20), (40, 40, 46, 255))
@@ -221,10 +704,22 @@ def layers_sheet(hum, leg, out_png):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Paint 64x32 worn-armor textures from an armor spec's style: section")
-    ap.add_argument("spec")
-    ap.add_argument("--out", required=True)
+    ap.add_argument("spec", nargs="?")
+    ap.add_argument("--out")
     ap.add_argument("--no-preview", action="store_true")
+    ap.add_argument(
+        "--publish-void-arsenal-depth",
+        action="store_true",
+        help="Repaint voidsteel/voidheart worn + item icons, emissive masks, and art/void_armor_depth_contact_sheet.png",
+    )
+    ap.add_argument("--root", default=".", help="Repo root for --publish-void-arsenal-depth")
     a = ap.parse_args(argv)
+    if a.publish_void_arsenal_depth:
+        root = Path(a.root).resolve()
+        publish_void_arsenal_depth(root)
+        return 0
+    if not a.spec or not a.out:
+        ap.error("spec and --out are required unless using --publish-void-arsenal-depth")
     spec = load_yaml(a.spec)
     if "style" not in spec:
         print("WARN: no style: section; using grey defaults")
