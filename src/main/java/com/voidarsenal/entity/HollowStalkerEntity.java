@@ -3,11 +3,9 @@ package com.voidarsenal.entity;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
-import com.geckolib.animation.AnimationController;
-import com.geckolib.animation.object.PlayState;
 import com.geckolib.util.GeckoLibUtil;
 
-import com.voidarsenal.entity.stalker.StalkerAnimations;
+import com.voidarsenal.entity.stalker.StalkerAnimationControllers;
 import com.voidarsenal.entity.stalker.StalkerDeathHandler;
 import com.voidarsenal.entity.stalker.StalkerGoalRegistrar;
 import com.voidarsenal.entity.stalker.StalkerSynchedData;
@@ -73,46 +71,7 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(new AnimationController<>("Death", state -> {
-			HollowStalkerEntity stalker = (HollowStalkerEntity) state.getAnimatable();
-			if (stalker.isDying()) {
-				return state.setAndContinue(StalkerAnimations.DEATH);
-			}
-			return PlayState.STOP;
-		}));
-		controllers.add(new AnimationController<>("Hurt", state -> {
-			HollowStalkerEntity stalker = (HollowStalkerEntity) state.getAnimatable();
-			if (stalker.getHurtAnimTicksRemaining() > 0) {
-				return state.setAndContinue(StalkerAnimations.HURT);
-			}
-			return PlayState.STOP;
-		}));
-		controllers.add(new AnimationController<>("Lunge", state -> {
-			HollowStalkerEntity stalker = (HollowStalkerEntity) state.getAnimatable();
-			if (stalker.getEntityData().get(StalkerSynchedData.LUNGING)) {
-				return state.setAndContinue(StalkerAnimations.LUNGE);
-			}
-			return PlayState.STOP;
-		}));
-		controllers.add(new AnimationController<>("Move", state -> {
-			HollowStalkerEntity stalker = (HollowStalkerEntity) state.getAnimatable();
-			if (!stalker.isDying() && state.isMoving()) {
-				if (stalker.getEntityData().get(StalkerSynchedData.CREEPING)) {
-					return state.setAndContinue(StalkerAnimations.CREEP);
-				}
-				return state.setAndContinue(StalkerAnimations.WALK);
-			}
-			if (!stalker.isDying()) {
-				return state.setAndContinue(StalkerAnimations.IDLE);
-			}
-			return PlayState.STOP;
-		}));
-		controllers.add(new AnimationController<>("Attack", state -> {
-			if (state.getDataOrDefault(com.geckolib.constant.DataTickets.SWINGING_ARM, false)) {
-				return state.setAndContinue(StalkerAnimations.LUNGE);
-			}
-			return PlayState.STOP;
-		}));
+		StalkerAnimationControllers.register(this, controllers);
 	}
 
 	@Override
@@ -146,7 +105,6 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 		this.pendingDeathSource = source;
 		this.getEntityData().set(StalkerSynchedData.DYING, true);
 		this.setHealth(0.5F);
-		this.invulnerableTime = 40;
 		this.getNavigation().stop();
 		this.playSound(this.getDeathSound(), this.getSoundVolume(), this.getVoicePitch());
 	}

@@ -49,7 +49,7 @@ public class StalkerBlinkGoal extends Goal {
 
 	@Override
 	public void start() {
-		if (this.stalker.level().isClientSide) {
+		if (this.stalker.level().isClientSide()) {
 			return;
 		}
 		LivingEntity target = this.stalker.getTarget();

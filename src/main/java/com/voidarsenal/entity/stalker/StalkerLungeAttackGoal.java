@@ -2,11 +2,14 @@ package com.voidarsenal.entity.stalker;
 
 import com.voidarsenal.entity.HollowStalkerEntity;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.SwingAnimation;
 import net.minecraft.world.phys.Vec3;
 
 public class StalkerLungeAttackGoal extends MeleeAttackGoal {
@@ -43,19 +46,18 @@ public class StalkerLungeAttackGoal extends MeleeAttackGoal {
 	}
 
 	@Override
-	protected void checkAndPerformAttack(LivingEntity target) {
-		double reach = this.getAttackReachSqr(target);
-		if (this.mob.distanceToSqr(target) <= reach && this.isTimeToAttack()) {
+	protected void checkAndPerformAttack(LivingEntity target, double distanceToTarget) {
+		if (distanceToTarget <= this.getAttackReachSqr() && this.isTimeToAttack()) {
 			this.resetAttackCooldown();
-			this.mob.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+			this.mob.swing(InteractionHand.MAIN_HAND);
 			if (!this.lungedThisSwing) {
 				this.beginLunge(target);
 				this.lungedThisSwing = true;
 			}
-			if (this.mob.doHurtTarget(this.mob.level(), target)) {
+			if (this.mob.level() instanceof ServerLevel serverLevel && this.mob.doHurtTarget(serverLevel, target)) {
 				target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SLOWNESS_TICKS, 0, false, true, true));
 			}
-		} else if (this.mob.distanceToSqr(target) > reach) {
+		} else if (distanceToTarget > this.getAttackReachSqr()) {
 			this.lungedThisSwing = false;
 		}
 	}

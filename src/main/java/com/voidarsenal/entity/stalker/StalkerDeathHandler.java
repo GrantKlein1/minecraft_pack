@@ -12,7 +12,7 @@ public final class StalkerDeathHandler {
 	}
 
 	public static boolean tryAbsorbFatalDamage(HollowStalkerEntity stalker, float damage, DamageSource source) {
-		if (stalker.isDying() || stalker.level().isClientSide) {
+		if (stalker.isDying() || stalker.level().isClientSide()) {
 			return false;
 		}
 		if (stalker.getHealth() > damage) {
