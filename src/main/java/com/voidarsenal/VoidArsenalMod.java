@@ -3,6 +3,7 @@ package com.voidarsenal;
 import com.voidarsenal.entity.ModEntityTypes;
 import com.voidarsenal.entity.ModSpawns;
 import com.voidarsenal.item.ModItems;
+import com.voidarsenal.armor.VoidArmorEffects;
 import com.voidarsenal.network.ModPayloads;
 import com.voidarsenal.network.ModServerPayloads;
 import com.voidarsenal.particle.ModParticles;
@@ -23,6 +24,7 @@ public class VoidArsenalMod implements ModInitializer {
 		ModParticles.register();
 		ModPayloads.register();
 		ModServerPayloads.register();
+		VoidArmorEffects.register();
 		ModEntityTypes.register();
 		ModSpawns.register();
 		ModItems.register(); // also registers creative tab

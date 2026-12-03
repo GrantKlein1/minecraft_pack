@@ -1,6 +1,7 @@
 package com.voidarsenal.client;
 
 import com.voidarsenal.client.entity.renderer.HollowStalkerRenderer;
+import com.voidarsenal.client.armor.VoidArmorEmissivePulse;
 import com.voidarsenal.client.network.ModClientPayloads;
 import com.voidarsenal.client.particle.ModParticleFactories;
 import com.voidarsenal.entity.ModEntityTypes;
@@ -14,6 +15,7 @@ public class VoidArsenalClient implements ClientModInitializer {
 		ModKeyMappings.register();
 		ModParticleFactories.register();
 		ModClientPayloads.register();
+		VoidArmorEmissivePulse.register();
 		EntityRendererRegistry.register(ModEntityTypes.HOLLOW_STALKER, HollowStalkerRenderer::new);
 	}
 }
