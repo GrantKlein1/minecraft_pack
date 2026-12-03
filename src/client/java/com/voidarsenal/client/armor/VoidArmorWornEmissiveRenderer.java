@@ -9,7 +9,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
@@ -82,7 +81,7 @@ public final class VoidArmorWornEmissiveRenderer {
 			stack,
 			poseStack,
 			collector,
-			LightTexture.FULL_BRIGHT,
+			0xF000F0,
 			0,
 			tint
 		);

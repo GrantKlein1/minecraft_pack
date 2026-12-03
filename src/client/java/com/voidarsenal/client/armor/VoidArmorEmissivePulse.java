@@ -71,6 +71,13 @@ public final class VoidArmorEmissivePulse {
 		}
 	}
 
-	private record Boost(String material, int remaining) {
+	private static final class Boost {
+		private final String material;
+		private int remaining;
+
+		private Boost(String material, int remaining) {
+			this.material = material;
+			this.remaining = remaining;
+		}
 	}
 }

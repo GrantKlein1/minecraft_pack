@@ -37,16 +37,19 @@ public final class VoidArmorClientNetworking {
 		if (client.level == null) {
 			return;
 		}
+		var random = client.level.getRandom();
 		for (int i = 0; i < 8; i++) {
-			Vec3 offset = client.level.random.triangle(0.0, 0.25);
+			double ox = (random.nextDouble() - 0.5) * 0.5;
+			double oy = (random.nextDouble() - 0.5) * 0.5;
+			double oz = (random.nextDouble() - 0.5) * 0.5;
 			client.level.addParticle(
 				ModParticles.VOID_MOTE,
-				x + offset.x,
-				y + 0.5 + offset.y,
-				z + offset.z,
-				offset.x * 0.1,
-				offset.y * 0.05,
-				offset.z * 0.1
+				x + ox,
+				y + 0.5 + oy,
+				z + oz,
+				ox * 0.1,
+				oy * 0.05,
+				oz * 0.1
 			);
 		}
 	}
