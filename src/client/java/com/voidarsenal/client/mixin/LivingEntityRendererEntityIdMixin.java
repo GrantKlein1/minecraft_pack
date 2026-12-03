@@ -1,6 +1,7 @@
 package com.voidarsenal.client.mixin;
 
 import com.voidarsenal.client.armor.VoidArmorEmissivePulse;
+import com.voidarsenal.client.dawnblade.DawnbladeAegisDomeRenderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
@@ -39,6 +40,10 @@ public abstract class LivingEntityRendererEntityIdMixin<T extends LivingEntity, 
 		CameraRenderState camera,
 		CallbackInfo ci
 	) {
+		Integer entityId = VoidArmorEmissivePulse.CURRENT_ENTITY_ID.get();
+		if (entityId != null) {
+			DawnbladeAegisDomeRenderer.submitDome(entityId, poseStack, collector, camera);
+		}
 		VoidArmorEmissivePulse.CURRENT_ENTITY_ID.remove();
 	}
 }
