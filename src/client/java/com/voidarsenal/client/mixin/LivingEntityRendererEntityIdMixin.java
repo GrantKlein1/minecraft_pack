@@ -14,12 +14,20 @@ import net.minecraft.world.entity.LivingEntity;
 
 @Mixin(LivingEntityRenderer.class)
 public abstract class LivingEntityRendererEntityIdMixin<T extends LivingEntity, S extends LivingEntityRenderState, M extends EntityModel<? super S>> {
-	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V", at = @At("HEAD"))
+	@Inject(
+		method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V",
+		at = @At("HEAD"),
+		require = 0
+	)
 	private void voidarsenal$beginEntityId(T entity, S state, float partialTick, CallbackInfo ci) {
 		VoidArmorEmissivePulse.CURRENT_ENTITY_ID.set(entity.getId());
 	}
 
-	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V", at = @At("RETURN"))
+	@Inject(
+		method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V",
+		at = @At("RETURN"),
+		require = 0
+	)
 	private void voidarsenal$endEntityId(T entity, S state, float partialTick, CallbackInfo ci) {
 		VoidArmorEmissivePulse.CURRENT_ENTITY_ID.remove();
 	}

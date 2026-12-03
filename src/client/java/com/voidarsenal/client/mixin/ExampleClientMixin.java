@@ -24,7 +24,8 @@ public class ExampleClientMixin {
 			value = "INVOKE",
 			target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V",
 			shift = At.Shift.AFTER
-		)
+		),
+		require = 0
 	)
 	private void voidarsenal$voidSwordExtraSwing(
 		PlayerRenderState playerState,
