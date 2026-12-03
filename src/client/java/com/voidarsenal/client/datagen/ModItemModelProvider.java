@@ -33,6 +33,7 @@ public class ModItemModelProvider extends FabricModelProvider {
 		itemModelGenerator.generateFlatItem(ModItems.VOIDHEART_CHESTPLATE, ModelTemplates.FLAT_ITEM);
 		itemModelGenerator.generateFlatItem(ModItems.VOIDHEART_LEGGINGS, ModelTemplates.FLAT_ITEM);
 		itemModelGenerator.generateFlatItem(ModItems.VOIDHEART_BOOTS, ModelTemplates.FLAT_ITEM);
+		itemModelGenerator.generateFlatItem(ModItems.HOLLOW_STALKER_SPAWN_EGG, ModelTemplates.FLAT_ITEM);
 	}
 
 	@Override

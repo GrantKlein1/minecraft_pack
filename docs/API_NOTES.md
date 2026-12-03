@@ -17,3 +17,6 @@ Add a row only after checking Fabric docs, Fabric API source, or `.\gradlew.bat 
 | Fuel / compost / brewing | `FuelRegistry`, `CompostingChanceRegistry`, `FabricPotionBrewingBuilder` | `DataComponents.COOKING_FUEL`, `COMPOSTABLE`, `BREWING_FUEL`; brewing recipes in data | https://fabricmc.net/2026/09/15/263.html |
 | Mod dependency id | `"fabric"` | `"fabric-api"` | Fabric 26.1 blog |
 | Networking | Custom raw byte packets / old register APIs | `CustomPacketPayload` + `StreamCodec` + `PayloadTypeRegistry` | https://docs.fabricmc.net/develop/networking |
+| GeckoLib (5.5.7 Fabric 26.3) | `software.bernie.geckolib` Maven coords, `AnimationController.ControllerRegistrar` | `com.geckolib:geckolib-fabric-26.3:5.5.7` (Cloudsmith), `AnimatableManager.ControllerRegistrar` | CI resolve + geckolib sources |
+| Spawn placement (26.3) | `SpawnPlacementType.ON_GROUND` | `SpawnPlacementTypes.ON_GROUND` | `compileJava` 26.3 |
+| Entity loot on builder | `EntityType.Builder.lootTable(...)` | Datapack `data/<modid>/loot_table/entities/<mob>.json` (vanilla entity loot path) | `compileJava` 26.3 |
