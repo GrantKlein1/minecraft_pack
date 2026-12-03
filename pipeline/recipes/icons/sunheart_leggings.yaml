@@ -1,5 +1,5 @@
 id: sunheart_leggings
-vanilla: diamond_leggings.png
+vanilla: netherite_leggings.png
 palette: pipeline/palettes/dawnforged.gpl
 remap_subset:
   - "#412D1C"

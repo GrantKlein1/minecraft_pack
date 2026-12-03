@@ -58,6 +58,20 @@ MATERIAL_ICON_RAMPS = {
         "light": "#3E1862",
         "spec": "#55287E",
     },
+    "dawnsteel": {
+        "outline": "#412D1C",
+        "shadow": "#8B5A2B",
+        "mid": "#B8860B",
+        "light": "#D4AF37",
+        "spec": "#FFF0F0",
+    },
+    "sunheart": {
+        "outline": "#412D1C",
+        "shadow": "#8B5A2B",
+        "mid": "#C9A227",
+        "light": "#F5EBDC",
+        "spec": "#FFF0F0",
+    },
 }
 
 
@@ -194,12 +208,22 @@ def paint(spec):
             continue
         P.face(lp, r, f, "leg", rows=int(cov.get("leggings_rows", 9)))
     if st.get("void_cracks"):
-        _apply_void_cracks(hum, leg, seed)
+        _apply_void_cracks(hum, leg, seed, material_id=spec.get("id", "voidheart"))
     return hum, leg
 
 
-def _apply_void_cracks(hum, leg, seed):
-    """Subtle emissive void cracks on north-facing armor panels (Voidheart only)."""
+def _crack_colors(material_id: str) -> tuple[tuple[int, int, int], tuple[int, int, int]]:
+    if material_id == "sunheart":
+        core = parse_hex("#87CEEB")
+        dim = parse_hex("#60A0C8")
+    else:
+        core = MAGENTA_CORE
+        dim = MAGENTA_DIM
+    return core, dim
+
+
+def _apply_void_cracks(hum, leg, seed, material_id: str = "voidheart"):
+    """Subtle emissive cracks on north-facing armor panels (Voidheart / Sunheart)."""
     rnd = rng_for(seed, "void_cracks")
     targets = (
         (hum, rects(HEAD)["north"]),
@@ -207,8 +231,9 @@ def _apply_void_cracks(hum, leg, seed):
         (hum, rects(ARM)["north"]),
         (leg, rects(LEG)["north"]),
     )
-    crack = parse_hex("#E83A8C")
-    dim = shade(crack, 0.55)
+    crack, dim = _crack_colors(material_id)
+    crack = shade(crack, 0.92)
+    dim = shade(dim, 0.92)
     for layer, (u, v, w, h) in targets:
         px = layer.load()
         for y in range(2, h - 2):
@@ -279,6 +304,30 @@ INGOT_SIDE = parse_hex("#140D2E")
 INGOT_OUTLINE = parse_hex("#0A0618")
 INGOT_EDGE = parse_hex("#8868C0")
 
+DAWN_RIVET = parse_hex("#C9A227")
+DAWN_GLOW = parse_hex("#B8E4F0")
+DAWN_GLOW_BRIGHT = parse_hex("#87CEEB")
+SUN_GOLD = parse_hex("#FFF0F0")
+
+INGOT_BY_MATERIAL = {
+    "voidsteel": {
+        "top": INGOT_TOP,
+        "front": INGOT_FRONT,
+        "side": INGOT_SIDE,
+        "outline": INGOT_OUTLINE,
+        "edge": INGOT_EDGE,
+        "stamp": TEAL_BRIGHT,
+    },
+    "dawnsteel": {
+        "top": parse_hex("#FFF0F0"),
+        "front": parse_hex("#D4AF37"),
+        "side": parse_hex("#8B5A2B"),
+        "outline": parse_hex("#412D1C"),
+        "edge": parse_hex("#C9A227"),
+        "stamp": DAWN_GLOW_BRIGHT,
+    },
+}
+
 
 def _opaque_pixels(im: Image.Image) -> set[tuple[int, int]]:
     return {(x, y) for y in range(im.height) for x in range(im.width) if im.getpixel((x, y))[3] > 0}
@@ -305,6 +354,8 @@ def _accent_mask_from_main(base: Image.Image, opa: set[tuple[int, int]]) -> set[
         if g > 120 and b > 100 and r < 80:
             tealish.add((x, y))
         if r > 160 and g < 100 and b > 80:
+            tealish.add((x, y))
+        if b > 160 and g > 150 and r > 120:
             tealish.add((x, y))
     return tealish
 
@@ -360,6 +411,27 @@ def _crack_map(piece: str, opa: set[tuple[int, int]]) -> dict[tuple[int, int], s
     return out
 
 
+def _material_glow(material_id: str) -> tuple[tuple[int, int, int], tuple[int, int, int]]:
+    if material_id in ("dawnsteel", "sunheart"):
+        return DAWN_GLOW_BRIGHT, DAWN_RIVET
+    return TEAL_BRIGHT, TEAL_RIVET
+
+
+def _sun_halo_pixels(piece: str, opa: set[tuple[int, int]]) -> set[tuple[int, int]]:
+    if piece not in ("helmet", "core"):
+        return set()
+    bx0, by0, bx1, _by1 = _bbox(opa)
+    rnd = rng_for(piece, "sun_halo_v1")
+    halo: set[tuple[int, int]] = set()
+    for x in range(bx0 + 1, bx1):
+        y = by0 + 1
+        if (x, y) in opa and rnd.random() < 0.55:
+            halo.add((x, y))
+        if piece == "helmet" and (x, by0 + 2) in opa and rnd.random() < 0.25:
+            halo.add((x, by0 + 2))
+    return halo
+
+
 def paint_item_icon(
     base: Image.Image,
     *,
@@ -373,6 +445,8 @@ def paint_item_icon(
     out = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     teal_slots = _accent_mask_from_main(base, opa)
     cracks = _crack_map(piece, opa) if void_cracks else {}
+    glow_bright, rivet = _material_glow(material_id)
+    crack_core, crack_dim = _crack_colors(material_id)
 
     for x, y in opa:
         kind = _classify_icon_pixel(x, y, opa, bx0, by0, bx1, by1)
@@ -401,46 +475,52 @@ def paint_item_icon(
         if not interior:
             break
         rx, ry = interior[rnd.randrange(len(interior))]
-        out.putpixel((rx, ry), TEAL_RIVET + (255,))
+        out.putpixel((rx, ry), rivet + (255,))
 
     # restore visor / glow slots from main
     for pt in teal_slots:
-        out.putpixel(pt, TEAL_BRIGHT + (255,))
+        out.putpixel(pt, glow_bright + (255,))
 
-    # voidheart emissive cracks (bright core)
+    # tier-up cracks (magenta voidheart / sky sunheart)
     for pt, role in cracks.items():
-        col = MAGENTA_CORE if role == "core" else MAGENTA_DIM
+        col = crack_core if role == "core" else crack_dim
         out.putpixel(pt, col + (255,))
+
+    # sunheart halo / crown highlights
+    if material_id == "sunheart":
+        for pt in _sun_halo_pixels(piece, opa):
+            out.putpixel(pt, SUN_GOLD + (255,))
 
     return out
 
 
-def paint_ingot_icon(base: Image.Image) -> Image.Image:
+def paint_ingot_icon(base: Image.Image, material_id: str = "voidsteel") -> Image.Image:
     opa = _opaque_pixels(base)
     bx0, by0, bx1, by1 = _bbox(opa)
     cx = (bx0 + bx1) // 2
     top_end = by0 + max(2, (by1 - by0) // 4)
+    mats = INGOT_BY_MATERIAL.get(material_id, INGOT_BY_MATERIAL["voidsteel"])
     out = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     for x, y in opa:
         if _four_neighbor_outside(opa, x, y):
-            out.putpixel((x, y), INGOT_OUTLINE + (255,))
+            out.putpixel((x, y), mats["outline"] + (255,))
             continue
         if y <= top_end:
-            col = INGOT_TOP
+            col = mats["top"]
             if y == by0 and (x, y - 1) not in opa:
-                col = INGOT_EDGE
+                col = mats["edge"]
         elif x < cx - 1:
-            col = INGOT_SIDE
+            col = mats["side"]
         else:
-            col = INGOT_FRONT
+            col = mats["front"]
         if y == by0 and (x, y - 1) not in opa:
-            col = INGOT_EDGE
+            col = mats["edge"]
         out.putpixel((x, y), col + (255,))
-    # teal stamp from main positions only
+    stamp = mats["stamp"]
     for x, y in opa:
         r, g, b = base.getpixel((x, y))[:3]
-        if g > 100 and b > 90 and r < 90:
-            out.putpixel((x, y), TEAL_BRIGHT + (255,))
+        if g > 100 and b > 90 and (r < 90 or material_id == "dawnsteel"):
+            out.putpixel((x, y), stamp + (255,))
     return out
 
 
@@ -479,6 +559,10 @@ def _is_worn_accent(c: tuple[int, int, int]) -> bool:
     if c[1] > 115 and c[2] > 95 and c[0] < 100:
         return True
     if c[0] > 155 and c[1] < 110 and c[2] > 75:
+        return True
+    if c[2] > 160 and c[1] > 140 and c[0] > 100:
+        return True
+    if c[0] > 200 and c[1] > 160 and c[2] < 100:
         return True
     return False
 
@@ -537,8 +621,9 @@ def _apply_worn_icon_cracks(im: Image.Image, main: Image.Image, material_id: str
         if not opa:
             continue
         cracks = _crack_map(f"{material_id}_{part}", opa)
+        core, dim = _crack_colors(material_id)
         for (lx, ly), role in cracks.items():
-            col = MAGENTA_CORE if role == "core" else MAGENTA_DIM
+            col = core if role == "core" else dim
             px[u + lx, v + ly] = col + (255,)
 
 
@@ -609,6 +694,122 @@ def alpha_mask_ok(before: Image.Image, after: Image.Image) -> bool:
             if (before.getpixel((x, y))[3] > 0) != (after.getpixel((x, y))[3] > 0):
                 return False
     return True
+
+
+def paint_ore_block(seed: str = "dawnstone_ore_v2") -> Image.Image:
+    """16x16 stone ore with gold / sky crystal flecks (original, no Mojang tiles)."""
+    stone = [
+        parse_hex("#6B6560"),
+        parse_hex("#78726C"),
+        parse_hex("#848076"),
+        parse_hex("#948C82"),
+        parse_hex("#A09890"),
+    ]
+    fleck = [
+        parse_hex("#D4AF37"),
+        parse_hex("#C9A227"),
+        parse_hex("#B8860B"),
+        parse_hex("#B8E4F0"),
+        parse_hex("#87CEEB"),
+        parse_hex("#FFF0F0"),
+    ]
+    rnd = rng_for(seed, "ore")
+    out = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    px = out.load()
+    for y in range(16):
+        for x in range(16):
+            t = (x + y * 3) % 5
+            col = stone[(t + rnd.randint(0, 1)) % len(stone)]
+            if rnd.random() < 0.11:
+                col = fleck[rnd.randrange(len(fleck))]
+            px[x, y] = col + (255,)
+    for _ in range(14):
+        x, y = rnd.randrange(16), rnd.randrange(16)
+        px[x, y] = fleck[rnd.randrange(3)] + (255,)
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, ny = x + dx, y + dy
+            if 0 <= nx < 16 and 0 <= ny < 16 and rnd.random() < 0.35:
+                px[nx, ny] = parse_hex("#87CEEB") + (255,)
+    return out
+
+
+def publish_dawnforged_p1(root: Path) -> Path:
+    """Repaint Dawnforged P1 art from Void arsenal silhouettes on origin/main."""
+    emissive_cfg = {
+        "dawnsteel": [(0xB8, 0xE4, 0xF0), (0x87, 0xCE, 0xEB), (0xD4, 0xAF, 0x37)],
+        "sunheart": [(0x87, 0xCE, 0xEB), (0xB8, 0xE4, 0xF0), (0xFF, 0xF0, 0xF0), (0xD4, 0xAF, 0x37)],
+    }
+    icon_pairs = [
+        ("dawnsteel", "voidsteel", False),
+        ("sunheart", "voidheart", True),
+    ]
+    pieces = ("helmet", "chestplate", "leggings", "boots")
+    item_base = "src/main/resources/assets/voidarsenal/textures/item"
+
+    for dst_mat, src_mat, void_cracks in icon_pairs:
+        for piece in pieces:
+            rel = f"{item_base}/{dst_mat}_{piece}.png"
+            src_rel = f"{item_base}/{src_mat}_{piece}.png"
+            old = Image.open(root / rel).convert("RGBA") if (root / rel).is_file() else load_git_texture(root, src_rel)
+            base = load_git_texture(root, src_rel)
+            new = paint_item_icon(base, material_id=dst_mat, piece=piece, void_cracks=void_cracks)
+            if not silhouette_ok(base, new):
+                raise SystemExit(f"silhouette changed for {rel}")
+            dest = root / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            new.save(dest)
+            print(f"wrote {rel}")
+
+    ingot_base = load_git_texture(root, f"{item_base}/voidsteel_ingot.png")
+    dawn_ingot = paint_ingot_icon(ingot_base, material_id="dawnsteel")
+    if not silhouette_ok(ingot_base, dawn_ingot):
+        raise SystemExit("silhouette changed for dawnsteel_ingot")
+    (root / f"{item_base}/dawnsteel_ingot.png").parent.mkdir(parents=True, exist_ok=True)
+    dawn_ingot.save(root / f"{item_base}/dawnsteel_ingot.png")
+    print(f"wrote {item_base}/dawnsteel_ingot.png")
+
+    core_base = load_git_texture(root, f"{item_base}/voidheart_core.png")
+    sun_core = paint_item_icon(core_base, material_id="sunheart", piece="core", void_cracks=True)
+    if not silhouette_ok(core_base, sun_core):
+        raise SystemExit("silhouette changed for sunheart_core")
+    sun_core.save(root / f"{item_base}/sunheart_core.png")
+    print(f"wrote {item_base}/sunheart_core.png")
+
+    shard_base = load_git_texture(root, f"{item_base}/void_shard.png")
+    sun_shard = paint_item_icon(shard_base, material_id="dawnsteel", piece="shard", void_cracks=False)
+    if not silhouette_ok(shard_base, sun_shard):
+        raise SystemExit("silhouette changed for sun_shard")
+    sun_shard.save(root / f"{item_base}/sun_shard.png")
+    print(f"wrote {item_base}/sun_shard.png")
+
+    ore = paint_ore_block()
+    ore_dest = root / "src/main/resources/assets/voidarsenal/textures/block/dawnstone_ore.png"
+    ore_dest.parent.mkdir(parents=True, exist_ok=True)
+    ore.save(ore_dest)
+    print(f"wrote {ore_dest.relative_to(root)}")
+
+    armor_specs = [
+        ("dawnsteel", root / "content/specs/armor/dawnsteel.yaml", False),
+        ("sunheart", root / "content/specs/armor/sunheart.yaml", True),
+    ]
+    eq_base = "src/main/resources/assets/voidarsenal/textures/entity/equipment"
+    for set_id, spec_path, void_cracks in armor_specs:
+        spec = load_yaml(str(spec_path))
+        st = spec.setdefault("style", {})
+        st["depth_ramp"] = True
+        st["void_cracks"] = void_cracks
+        st["seed"] = f"{set_id}_worn_v4"
+        hum, leg = paint(spec)
+        for kind, im in (("humanoid", hum), ("humanoid_leggings", leg)):
+            rel = f"{eq_base}/{kind}/{set_id}.png"
+            dest = root / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            im.save(dest)
+            em = emissive_mask_from_layer(im, emissive_cfg[set_id])
+            em.save(root / f"{eq_base}/{kind}/{set_id}_emissive.png")
+            print(f"wrote {rel}")
+
+    return root / "art/dawnforged_p1_contact_sheet.png"
 
 
 def publish_void_arsenal_depth(root: Path) -> Path:
@@ -712,11 +913,20 @@ def main(argv=None):
         action="store_true",
         help="Repaint voidsteel/voidheart worn + item icons, emissive masks, and art/void_armor_depth_contact_sheet.png",
     )
-    ap.add_argument("--root", default=".", help="Repo root for --publish-void-arsenal-depth")
+    ap.add_argument(
+        "--publish-dawnforged-p1",
+        action="store_true",
+        help="Repaint Dawnforged P1 icons, ore, worn layers, and emissive masks (art-only).",
+    )
+    ap.add_argument("--root", default=".", help="Repo root for publish passes")
     a = ap.parse_args(argv)
     if a.publish_void_arsenal_depth:
         root = Path(a.root).resolve()
         publish_void_arsenal_depth(root)
+        return 0
+    if a.publish_dawnforged_p1:
+        root = Path(a.root).resolve()
+        publish_dawnforged_p1(root)
         return 0
     if not a.spec or not a.out:
         ap.error("spec and --out are required unless using --publish-void-arsenal-depth")

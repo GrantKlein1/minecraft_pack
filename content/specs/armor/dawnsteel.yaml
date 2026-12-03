@@ -40,6 +40,7 @@ concept_prompts:
   boots: "SUBJECT: dawnsteel boots icon, vanilla twin-boot silhouette, dawn palette boots with gold toe caps."
 
 style:
+  depth_ramp: true
   base: "#FFF0F0"
   trim: "#412D1C"
   accent: "#B8E4F0"

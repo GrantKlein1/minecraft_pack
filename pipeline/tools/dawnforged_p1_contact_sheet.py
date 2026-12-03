@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dawnforged P1 contact sheet: item icons, ore block, worn armor layers at 8x nearest-neighbor."""
+"""Dawnforged P1 contact sheet: each new icon beside its Void counterpart at 8x."""
 from __future__ import annotations
 
 import os
@@ -12,7 +12,8 @@ ASSETS = ROOT / "src/main/resources/assets/voidarsenal/textures"
 OUT = ROOT / "art/dawnforged_p1_contact_sheet.png"
 SCALE = 8
 PAD = 12
-LABEL_H = 18
+LABEL_H = 22
+GAP = 8
 
 
 def load16(path: Path) -> Image.Image:
@@ -23,56 +24,124 @@ def load16(path: Path) -> Image.Image:
 
 
 def load_layer(path: Path) -> Image.Image:
-    im = Image.open(path).convert("RGBA")
-    return im
+    return Image.open(path).convert("RGBA")
 
 
-def tile(im: Image.Image, label: str) -> Image.Image:
+def upscale(im: Image.Image, scale: int) -> Image.Image:
     w, h = im.size
-    cw, ch = w * SCALE + PAD * 2, h * SCALE + PAD * 2 + LABEL_H
-    out = Image.new("RGBA", (cw, ch), (32, 32, 38, 255))
-    up = im.resize((w * SCALE, h * SCALE), Image.NEAREST)
-    out.alpha_composite(up, (PAD, PAD + LABEL_H))
+    up = im.resize((w * scale, h * scale), Image.NEAREST)
+    return up
+
+
+def pair_row(title: str, void_path: Path, dawn_path: Path, *, layer: bool = False) -> Image.Image:
+    left = load_layer(void_path) if layer else load16(void_path)
+    right = load_layer(dawn_path) if layer else load16(dawn_path)
+    sw = max(left.width, right.width) * SCALE
+    sh = max(left.height, right.height) * SCALE
+    cell_w = sw + PAD * 2
+    cell_h = sh + PAD * 2 + LABEL_H
+    row_w = cell_w * 2 + GAP
+    row_h = cell_h
+    out = Image.new("RGBA", (row_w, row_h), (28, 28, 34, 255))
     d = ImageDraw.Draw(out)
-    d.text((PAD, 4), label, fill=(230, 230, 235, 255))
+    d.text((PAD, 4), title, fill=(235, 225, 200, 255))
+    for col, (label, im) in enumerate((("Void ref", left), ("Dawnforged", right))):
+        x0 = col * (cell_w + GAP)
+        d.text((x0 + PAD, LABEL_H - 2), label, fill=(160, 165, 175, 255))
+        up = upscale(im, SCALE)
+        out.alpha_composite(up, (x0 + PAD, LABEL_H + PAD - 4))
     return out
 
 
 def main() -> int:
-    rows: list[tuple[str, Image.Image]] = []
-    icons = [
-        ("Sun Shard", ASSETS / "item/sun_shard.png"),
-        ("Dawnsteel Ingot", ASSETS / "item/dawnsteel_ingot.png"),
-        ("Sunheart Core", ASSETS / "item/sunheart_core.png"),
-        ("Dawnstone Ore", ASSETS / "block/dawnstone_ore.png"),
-        ("Dawnsteel Helmet", ASSETS / "item/dawnsteel_helmet.png"),
-        ("Dawnsteel Chest", ASSETS / "item/dawnsteel_chestplate.png"),
-        ("Dawnsteel Leggings", ASSETS / "item/dawnsteel_leggings.png"),
-        ("Dawnsteel Boots", ASSETS / "item/dawnsteel_boots.png"),
-        ("Sunheart Helmet", ASSETS / "item/sunheart_helmet.png"),
-        ("Sunheart Chest", ASSETS / "item/sunheart_chestplate.png"),
-        ("Sunheart Leggings", ASSETS / "item/sunheart_leggings.png"),
-        ("Sunheart Boots", ASSETS / "item/sunheart_boots.png"),
+    rows: list[Image.Image] = []
+    pairs = [
+        ("Sun Shard", ASSETS / "item/void_shard.png", ASSETS / "item/sun_shard.png"),
+        ("Dawnsteel Ingot", ASSETS / "item/voidsteel_ingot.png", ASSETS / "item/dawnsteel_ingot.png"),
+        ("Sunheart Core", ASSETS / "item/voidheart_core.png", ASSETS / "item/sunheart_core.png"),
+        (
+            "Dawnsteel Helmet",
+            ASSETS / "item/voidsteel_helmet.png",
+            ASSETS / "item/dawnsteel_helmet.png",
+        ),
+        (
+            "Dawnsteel Chest",
+            ASSETS / "item/voidsteel_chestplate.png",
+            ASSETS / "item/dawnsteel_chestplate.png",
+        ),
+        (
+            "Dawnsteel Leggings",
+            ASSETS / "item/voidsteel_leggings.png",
+            ASSETS / "item/dawnsteel_leggings.png",
+        ),
+        (
+            "Dawnsteel Boots",
+            ASSETS / "item/voidsteel_boots.png",
+            ASSETS / "item/dawnsteel_boots.png",
+        ),
+        (
+            "Sunheart Helmet",
+            ASSETS / "item/voidheart_helmet.png",
+            ASSETS / "item/sunheart_helmet.png",
+        ),
+        (
+            "Sunheart Chest",
+            ASSETS / "item/voidheart_chestplate.png",
+            ASSETS / "item/sunheart_chestplate.png",
+        ),
+        (
+            "Sunheart Leggings",
+            ASSETS / "item/voidheart_leggings.png",
+            ASSETS / "item/sunheart_leggings.png",
+        ),
+        (
+            "Sunheart Boots",
+            ASSETS / "item/voidheart_boots.png",
+            ASSETS / "item/sunheart_boots.png",
+        ),
     ]
-    for label, path in icons:
-        rows.append((label, load16(path)))
-    layers = [
-        ("Worn dawnsteel (body)", ASSETS / "entity/equipment/humanoid/dawnsteel.png"),
-        ("Worn dawnsteel (legs)", ASSETS / "entity/equipment/humanoid_leggings/dawnsteel.png"),
-        ("Worn sunheart (body)", ASSETS / "entity/equipment/humanoid/sunheart.png"),
-        ("Worn sunheart (legs)", ASSETS / "entity/equipment/humanoid_leggings/sunheart.png"),
+    for title, void_p, dawn_p in pairs:
+        rows.append(pair_row(title, void_p, dawn_p))
+    layer_pairs = [
+        (
+            "Worn dawnsteel (body)",
+            ASSETS / "entity/equipment/humanoid/voidsteel.png",
+            ASSETS / "entity/equipment/humanoid/dawnsteel.png",
+        ),
+        (
+            "Worn dawnsteel (legs)",
+            ASSETS / "entity/equipment/humanoid_leggings/voidsteel.png",
+            ASSETS / "entity/equipment/humanoid_leggings/dawnsteel.png",
+        ),
+        (
+            "Worn sunheart (body)",
+            ASSETS / "entity/equipment/humanoid/voidheart.png",
+            ASSETS / "entity/equipment/humanoid/sunheart.png",
+        ),
+        (
+            "Worn sunheart (legs)",
+            ASSETS / "entity/equipment/humanoid_leggings/voidheart.png",
+            ASSETS / "entity/equipment/humanoid_leggings/sunheart.png",
+        ),
+        ("Dawnstone Ore (16px)", ASSETS / "block/dawnstone_ore.png", ASSETS / "block/dawnstone_ore.png"),
     ]
-    for label, path in layers:
-        rows.append((label, load_layer(path)))
+    for title, void_p, dawn_p in layer_pairs:
+        if title.startswith("Dawnstone"):
+            im = load16(dawn_p)
+            tile = Image.new("RGBA", (im.width * SCALE + PAD * 2, im.height * SCALE + PAD * 2 + LABEL_H), (28, 28, 34, 255))
+            ImageDraw.Draw(tile).text((PAD, 4), title, fill=(235, 225, 200, 255))
+            tile.alpha_composite(upscale(im, SCALE), (PAD, LABEL_H + PAD - 4))
+            rows.append(tile)
+        else:
+            rows.append(pair_row(title, void_p, dawn_p, layer=True))
 
-    tiles = [tile(im, label) for label, im in rows]
-    cw = max(t.size[0] for t in tiles) + PAD
-    ch = sum(t.size[1] for t in tiles) + PAD * (len(tiles) + 1)
-    sheet = Image.new("RGBA", (cw, ch), (24, 24, 28, 255))
+    cw = max(r.size[0] for r in rows) + PAD
+    ch = sum(r.size[1] for r in rows) + PAD * (len(rows) + 1)
+    sheet = Image.new("RGBA", (cw, ch), (20, 20, 24, 255))
     y = PAD
-    for t in tiles:
-        sheet.paste(t, (PAD, y))
-        y += t.size[1] + PAD
+    for r in rows:
+        sheet.paste(r, ((cw - r.size[0]) // 2, y))
+        y += r.size[1] + PAD
     os.makedirs(OUT.parent, exist_ok=True)
     sheet.save(OUT)
     print(OUT)

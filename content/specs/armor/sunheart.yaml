@@ -40,6 +40,8 @@ concept_prompts:
   boots: "SUBJECT: sunheart boots icon, vanilla boots silhouette, warm gold boots with sky-blue heel glow."
 
 style:
+  depth_ramp: true
+  void_cracks: true
   base: "#F5EBDC"
   trim: "#412D1C"
   accent: "#87CEEB"

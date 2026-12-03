@@ -1,5 +1,5 @@
 id: sunheart_helmet
-vanilla: diamond_helmet.png
+vanilla: netherite_helmet.png
 palette: pipeline/palettes/dawnforged.gpl
 remap_subset:
   - "#412D1C"
