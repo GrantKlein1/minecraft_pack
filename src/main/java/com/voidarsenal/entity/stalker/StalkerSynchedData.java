@@ -56,7 +56,7 @@ public final class StalkerSynchedData {
 		setFlag(entity, FLAG_DYING, value);
 	}
 
-	private static EntityDataAccessor<Byte> mobFlags() {
+	private static EntityDataAccessor<Byte> mobFlagsAccessor() {
 		return MobMobFlagsAccessor.stalkerMobFlags();
 	}
 
@@ -75,11 +75,11 @@ public final class StalkerSynchedData {
 	}
 
 	private static byte getMobFlags(Entity entity) {
-		return mob(entity).getEntityData().get(mobFlags());
+		return mob(entity).getEntityData().get(mobFlagsAccessor());
 	}
 
 	private static void setMobFlags(Entity entity, byte flags) {
-		mob(entity).getEntityData().set(mobFlags(), flags);
+		mob(entity).getEntityData().set(mobFlagsAccessor(), flags);
 	}
 
 	private static Mob mob(Entity entity) {

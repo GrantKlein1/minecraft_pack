@@ -7,11 +7,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(Mob.class)
-public class MobMobFlagsAccessor {
+public interface MobMobFlagsAccessor {
 	@Accessor("DATA_MOB_FLAGS_ID")
-	private static EntityDataAccessor<Byte> voidarsenal$dataMobFlagsId;
-
-	public static EntityDataAccessor<Byte> stalkerMobFlags() {
-		return voidarsenal$dataMobFlagsId;
+	static EntityDataAccessor<Byte> stalkerMobFlags() {
+		throw new AssertionError();
 	}
 }
