@@ -2,7 +2,12 @@
 	"required": true,
 	"package": "com.voidarsenal.client.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"client": ["ExampleClientMixin"],
+	"client": [
+		"ExampleClientMixin",
+		"HumanoidArmorLayerEmissiveMixin",
+		"EquipmentLayerRendererEmissiveMixin",
+		"LivingEntityRendererEntityIdMixin"
+	],
 	"injectors": {
 		"defaultRequire": 1
 	}
