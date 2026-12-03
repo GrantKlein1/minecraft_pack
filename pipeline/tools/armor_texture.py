@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 from io import BytesIO
@@ -471,7 +472,7 @@ def paint_item_icon(
     # rivets / seam accents
     rnd = rng_for(piece, "icon_rivets")
     interior = [(x, y) for x, y in opa if not _four_neighbor_outside(opa, x, y)]
-    for _ in range(2):
+    for _ in range(4 if material_id == "sunheart" else 3):
         if not interior:
             break
         rx, ry = interior[rnd.randrange(len(interior))]
@@ -491,7 +492,51 @@ def paint_item_icon(
         for pt in _sun_halo_pixels(piece, opa):
             out.putpixel(pt, SUN_GOLD + (255,))
 
+    _bump_colour_depth(out, opa, ramp, min_n=8, material_id=material_id)
     return out
+
+
+def _bump_colour_depth(
+    out: Image.Image,
+    opa: set[tuple[int, int]],
+    ramp: dict[str, tuple[int, int, int]],
+    *,
+    min_n: int,
+    material_id: str,
+) -> None:
+    """Place one interior pixel per missing ramp/accent colour (no flat floods)."""
+    extras = [DAWN_GLOW_BRIGHT, DAWN_RIVET, parse_hex("#FFFAF0")]
+    if material_id == "sunheart":
+        extras += [parse_hex("#C9A227"), parse_hex("#60A0C8")]
+    want = [ramp[k] for k in ("outline", "shadow", "mid", "light", "spec")] + extras
+    used = {out.getpixel(p)[:3] for p in opa}
+    if len(used) >= min_n:
+        return
+    interior = sorted(p for p in opa if not _four_neighbor_outside(opa, p[0], p[1]))
+    if not interior:
+        return
+    i = 0
+    for col in want:
+        if len(used) >= min_n:
+            break
+        if col in used:
+            continue
+        x, y = interior[i % len(interior)]
+        i += 1
+        out.putpixel((x, y), col + (255,))
+        used.add(col)
+    attempt = 0
+    while len(used) < min_n and attempt < 32:
+        x, y = interior[i % len(interior)]
+        i += 1
+        attempt += 1
+        col = shade(ramp["mid"], 0.72 + 0.04 * len(used))
+        if col in used:
+            col = shade(ramp["light"], 0.88 + 0.02 * attempt)
+        if col in used:
+            continue
+        out.putpixel((x, y), col + (255,))
+        used.add(col)
 
 
 def paint_ingot_icon(base: Image.Image, material_id: str = "voidsteel") -> Image.Image:
@@ -733,60 +778,95 @@ def paint_ore_block(seed: str = "dawnstone_ore_v2") -> Image.Image:
     return out
 
 
+def _vanilla_silhouette(root: Path, recipe_rel: str) -> Image.Image:
+    import vanilla_icon_remap
+
+    recipe = vanilla_icon_remap.load_recipe(str(root / recipe_rel))
+    vanilla_path = vanilla_icon_remap.ensure_vanilla_texture(recipe, str(root))
+    base = Image.open(vanilla_path).convert("RGBA")
+    if base.size != (16, 16):
+        base = base.resize((16, 16), Image.NEAREST)
+    return base
+
+
+def _load_remap_base(root: Path, recipe_rel: str, fallback_git: str) -> tuple[Image.Image, Image.Image]:
+    """Return (vanilla silhouette mask, remapped colour base for paint_item_icon)."""
+    import vanilla_icon_remap
+
+    strict = os.environ.get("ART_STRICT_VANILLA", "").lower() in ("1", "true", "yes")
+    recipe = vanilla_icon_remap.load_recipe(str(root / recipe_rel))
+    try:
+        vanilla_mask = _vanilla_silhouette(root, recipe_rel)
+        remapped, _ = vanilla_icon_remap.remap_icon(recipe, str(root))
+        return vanilla_mask, remapped
+    except SystemExit as exc:
+        if strict:
+            raise
+        print(f"  vanilla remap unavailable for {recipe_rel} ({exc}); using {fallback_git} silhouette surrogate")
+        surrogate = load_git_texture(root, fallback_git, ref="origin/main")
+        return surrogate, surrogate.copy()
+
+
+def _install_armor_icon_from_recipe(
+    root: Path,
+    recipe_rel: str,
+    *,
+    material_id: str,
+    piece: str,
+    void_cracks: bool,
+    dest_rel: str,
+    fallback_git: str,
+) -> None:
+    vanilla_mask, remapped = _load_remap_base(root, recipe_rel, fallback_git)
+    new = paint_item_icon(remapped, material_id=material_id, piece=piece, void_cracks=void_cracks)
+    if not silhouette_ok(vanilla_mask, new):
+        raise SystemExit(f"silhouette changed for {dest_rel} (recipe {recipe_rel})")
+    dest = root / dest_rel
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    new.save(dest)
+    print(f"wrote {dest_rel}")
+
+
 def publish_dawnforged_p1(root: Path) -> Path:
-    """Repaint Dawnforged P1 art from Void arsenal silhouettes on origin/main."""
+    """Dawnforged P1: vanilla-base armor icons, worn layers, and concept-driven items when present."""
+    import vanilla_icon_remap
+
     emissive_cfg = {
         "dawnsteel": [(0xB8, 0xE4, 0xF0), (0x87, 0xCE, 0xEB), (0xD4, 0xAF, 0x37)],
         "sunheart": [(0x87, 0xCE, 0xEB), (0xB8, 0xE4, 0xF0), (0xFF, 0xF0, 0xF0), (0xD4, 0xAF, 0x37)],
     }
-    icon_pairs = [
-        ("dawnsteel", "voidsteel", False),
-        ("sunheart", "voidheart", True),
-    ]
-    pieces = ("helmet", "chestplate", "leggings", "boots")
     item_base = "src/main/resources/assets/voidarsenal/textures/item"
+    recipes = [
+        ("pipeline/recipes/icons/dawnsteel_helmet.yaml", "dawnsteel", "helmet", False, f"{item_base}/voidsteel_helmet.png"),
+        ("pipeline/recipes/icons/dawnsteel_chestplate.yaml", "dawnsteel", "chestplate", False, f"{item_base}/voidsteel_chestplate.png"),
+        ("pipeline/recipes/icons/dawnsteel_leggings.yaml", "dawnsteel", "leggings", False, f"{item_base}/voidsteel_leggings.png"),
+        ("pipeline/recipes/icons/dawnsteel_boots.yaml", "dawnsteel", "boots", False, f"{item_base}/voidsteel_boots.png"),
+        ("pipeline/recipes/icons/sunheart_helmet.yaml", "sunheart", "helmet", True, f"{item_base}/voidheart_helmet.png"),
+        ("pipeline/recipes/icons/sunheart_chestplate.yaml", "sunheart", "chestplate", True, f"{item_base}/voidheart_chestplate.png"),
+        ("pipeline/recipes/icons/sunheart_leggings.yaml", "sunheart", "leggings", True, f"{item_base}/voidheart_leggings.png"),
+        ("pipeline/recipes/icons/sunheart_boots.yaml", "sunheart", "boots", True, f"{item_base}/voidheart_boots.png"),
+    ]
+    for recipe_rel, mat, piece, cracks, fallback in recipes:
+        dest = f"{item_base}/{mat}_{piece}.png"
+        _install_armor_icon_from_recipe(
+            root,
+            recipe_rel,
+            material_id=mat,
+            piece=piece,
+            void_cracks=cracks,
+            dest_rel=dest,
+            fallback_git=fallback,
+        )
 
-    for dst_mat, src_mat, void_cracks in icon_pairs:
-        for piece in pieces:
-            rel = f"{item_base}/{dst_mat}_{piece}.png"
-            src_rel = f"{item_base}/{src_mat}_{piece}.png"
-            old = Image.open(root / rel).convert("RGBA") if (root / rel).is_file() else load_git_texture(root, src_rel)
-            base = load_git_texture(root, src_rel)
-            new = paint_item_icon(base, material_id=dst_mat, piece=piece, void_cracks=void_cracks)
-            if not silhouette_ok(base, new):
-                raise SystemExit(f"silhouette changed for {rel}")
-            dest = root / rel
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            new.save(dest)
-            print(f"wrote {rel}")
-
-    ingot_base = load_git_texture(root, f"{item_base}/voidsteel_ingot.png")
-    dawn_ingot = paint_ingot_icon(ingot_base, material_id="dawnsteel")
-    if not silhouette_ok(ingot_base, dawn_ingot):
-        raise SystemExit("silhouette changed for dawnsteel_ingot")
-    (root / f"{item_base}/dawnsteel_ingot.png").parent.mkdir(parents=True, exist_ok=True)
-    dawn_ingot.save(root / f"{item_base}/dawnsteel_ingot.png")
-    print(f"wrote {item_base}/dawnsteel_ingot.png")
-
-    core_base = load_git_texture(root, f"{item_base}/voidheart_core.png")
-    sun_core = paint_item_icon(core_base, material_id="sunheart", piece="core", void_cracks=True)
-    if not silhouette_ok(core_base, sun_core):
-        raise SystemExit("silhouette changed for sunheart_core")
-    sun_core.save(root / f"{item_base}/sunheart_core.png")
-    print(f"wrote {item_base}/sunheart_core.png")
-
-    shard_base = load_git_texture(root, f"{item_base}/void_shard.png")
-    sun_shard = paint_item_icon(shard_base, material_id="dawnsteel", piece="shard", void_cracks=False)
-    if not silhouette_ok(shard_base, sun_shard):
-        raise SystemExit("silhouette changed for sun_shard")
-    sun_shard.save(root / f"{item_base}/sun_shard.png")
-    print(f"wrote {item_base}/sun_shard.png")
-
-    ore = paint_ore_block()
-    ore_dest = root / "src/main/resources/assets/voidarsenal/textures/block/dawnstone_ore.png"
-    ore_dest.parent.mkdir(parents=True, exist_ok=True)
-    ore.save(ore_dest)
-    print(f"wrote {ore_dest.relative_to(root)}")
+    ai_concepts = root / "art/sun_shard/gen/concept_a.png"
+    if ai_concepts.is_file():
+        subprocess.run(
+            [sys.executable, str(root / "pipeline/tools/install_dawnforged_concepts.py")],
+            cwd=root,
+            check=True,
+        )
+    else:
+        raise SystemExit("missing AI concepts under art/*/gen/concept_*.png")
 
     armor_specs = [
         ("dawnsteel", root / "content/specs/armor/dawnsteel.yaml", False),

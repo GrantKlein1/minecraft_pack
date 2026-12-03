@@ -41,3 +41,4 @@ replay_*.log
 *.jfr
 __pycache__/
 .gradle-user/
+*_preview.png
