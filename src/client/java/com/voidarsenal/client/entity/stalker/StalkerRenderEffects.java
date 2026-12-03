@@ -30,7 +30,7 @@ public final class StalkerRenderEffects {
 		}
 		for (var entity : client.level.getEntitiesOfClass(HollowStalkerEntity.class, new net.minecraft.world.phys.AABB(state.x - 0.5, state.y - 0.5, state.z - 0.5, state.x + 0.5, state.y + 2.0, state.z + 0.5))) {
 			float opacity = computeOpacity(entity);
-			if (entity.getEntityData().get(StalkerSynchedData.CREEPING)) {
+			if (StalkerSynchedData.isCreeping(entity)) {
 				return Math.min(opacity, MIN_ALPHA + 0.12F);
 			}
 			return opacity;

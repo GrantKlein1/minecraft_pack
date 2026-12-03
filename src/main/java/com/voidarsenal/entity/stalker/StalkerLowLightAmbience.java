@@ -14,7 +14,7 @@ public final class StalkerLowLightAmbience {
 			return;
 		}
 		int light = level.getMaxLocalRawBrightness(stalker.blockPosition());
-		if (light >= 9 || !stalker.getEntityData().get(StalkerSynchedData.CREEPING)) {
+		if (light >= 9 || !StalkerSynchedData.isCreeping(stalker)) {
 			return;
 		}
 		level.sendParticles(

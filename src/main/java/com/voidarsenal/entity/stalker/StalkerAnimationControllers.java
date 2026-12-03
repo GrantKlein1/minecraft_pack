@@ -24,14 +24,14 @@ public final class StalkerAnimationControllers {
 			return PlayState.STOP;
 		}));
 		controllers.add(new AnimationController<>("Lunge", state -> {
-			if (stalker.getEntityData().get(StalkerSynchedData.LUNGING)) {
+			if (StalkerSynchedData.isLunging(stalker)) {
 				return state.setAndContinue(StalkerAnimations.LUNGE);
 			}
 			return PlayState.STOP;
 		}));
 		controllers.add(new AnimationController<>("Move", state -> {
 			if (!stalker.isDying() && state.isMoving()) {
-				if (stalker.getEntityData().get(StalkerSynchedData.CREEPING)) {
+				if (StalkerSynchedData.isCreeping(stalker)) {
 					return state.setAndContinue(StalkerAnimations.CREEP);
 				}
 				return state.setAndContinue(StalkerAnimations.WALK);

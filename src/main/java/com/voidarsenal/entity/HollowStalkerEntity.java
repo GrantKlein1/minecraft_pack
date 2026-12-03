@@ -81,8 +81,7 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 	public void tick() {
 		super.tick();
 		if (this.getHurtAnimTicksRemaining() > 0) {
-			int ticks = this.getHurtAnimTicksRemaining() - 1;
-			this.getEntityData().set(StalkerSynchedData.HURT_ANIM_TICKS, ticks);
+			StalkerSynchedData.setHurtAnimTicks(this, this.getHurtAnimTicksRemaining() - 1);
 		}
 		StalkerDeathHandler.tickDeath(this);
 		StalkerCombat.tickLungeVisuals(this);
@@ -91,7 +90,7 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 
 	public void beginLungeVisuals(int ticks) {
 		this.lungeVisualTicks = ticks;
-		this.getEntityData().set(StalkerSynchedData.LUNGING, true);
+		StalkerSynchedData.setLunging(this, true);
 	}
 
 	public int getLungeVisualTicks() {
@@ -112,7 +111,7 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 		}
 		boolean hurt = super.hurtServer(level, source, amount);
 		if (hurt && this.isAlive()) {
-			this.getEntityData().set(StalkerSynchedData.HURT_ANIM_TICKS, HURT_ANIM_TICKS);
+			StalkerSynchedData.setHurtAnimTicks(this, HURT_ANIM_TICKS);
 		}
 		return hurt;
 	}
@@ -121,7 +120,7 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 		this.dying = true;
 		this.deathAnimTicks = 0;
 		this.pendingDeathSource = source;
-		this.getEntityData().set(StalkerSynchedData.DYING, true);
+		StalkerSynchedData.setDying(this, true);
 		this.setHealth(0.5F);
 		this.getNavigation().stop();
 		this.playSound(this.getDeathSound(), this.getSoundVolume(), this.getVoicePitch());
@@ -135,7 +134,7 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 	}
 
 	public boolean isDying() {
-		return this.dying || this.getEntityData().get(StalkerSynchedData.DYING);
+		return this.dying || StalkerSynchedData.isDying(this);
 	}
 
 	public int getDeathAnimTicks() {
@@ -147,11 +146,11 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 	}
 
 	public int getHurtAnimTicksRemaining() {
-		return this.getEntityData().get(StalkerSynchedData.HURT_ANIM_TICKS);
+		return StalkerSynchedData.getHurtAnimTicks(this);
 	}
 
 	public boolean isFrozenByLook() {
-		return this.getEntityData().get(StalkerSynchedData.FROZEN_BY_LOOK);
+		return StalkerSynchedData.isFrozenByLook(this);
 	}
 
 	@Override

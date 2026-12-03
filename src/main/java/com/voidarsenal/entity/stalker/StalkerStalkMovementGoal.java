@@ -37,12 +37,12 @@ public class StalkerStalkMovementGoal extends Goal {
 
 	@Override
 	public void start() {
-		this.stalker.getEntityData().set(StalkerSynchedData.CREEPING, true);
+		StalkerSynchedData.setCreeping(this.stalker, true);
 	}
 
 	@Override
 	public void stop() {
-		this.stalker.getEntityData().set(StalkerSynchedData.CREEPING, false);
+		StalkerSynchedData.setCreeping(this.stalker, false);
 	}
 
 	@Override
@@ -52,7 +52,7 @@ public class StalkerStalkMovementGoal extends Goal {
 			return;
 		}
 		boolean lowLight = this.stalker.level().getMaxLocalRawBrightness(this.stalker.blockPosition()) < 9;
-		this.stalker.getEntityData().set(StalkerSynchedData.CREEPING, lowLight || target.isCrouching());
+		StalkerSynchedData.setCreeping(this.stalker, lowLight || target.isCrouching());
 		this.stalker.getNavigation().moveTo(target, STALK_SPEED);
 	}
 

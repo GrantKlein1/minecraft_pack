@@ -21,7 +21,7 @@ public final class StalkerNetworkEffects {
 		if (!(stalker.level() instanceof ServerLevel level)) {
 			return;
 		}
-		stalker.getEntityData().set(StalkerSynchedData.LUNGING, true);
+		StalkerSynchedData.setLunging(stalker, true);
 		stalker.getEntityData().set(StalkerSynchedData.LUNGE_TARGET_ID, target.getId());
 		int seq = stalker.getEntityData().get(StalkerSynchedData.LUNGE_VFX_SEQ) + 1;
 		stalker.getEntityData().set(StalkerSynchedData.LUNGE_VFX_SEQ, seq);
