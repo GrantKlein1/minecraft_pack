@@ -12,6 +12,9 @@ public final class ModTags {
 	public static final TagKey<Block> INCORRECT_FOR_VOIDSTEEL_TOOL = blockTag("incorrect_for_voidsteel_tool");
 	public static final TagKey<Item> REPAIRS_VOIDSTEEL = itemTag("repairs_voidsteel");
 	public static final TagKey<Item> REPAIRS_VOIDHEART = itemTag("repairs_voidheart");
+	public static final TagKey<Block> INCORRECT_FOR_DAWNSTEEL_TOOL = blockTag("incorrect_for_dawnsteel_tool");
+	public static final TagKey<Item> REPAIRS_DAWNSTEEL = itemTag("repairs_dawnsteel");
+	public static final TagKey<Item> REPAIRS_SUNHEART = itemTag("repairs_sunheart");
 
 	private ModTags() {
 	}

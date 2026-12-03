@@ -111,6 +111,79 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 					.define('X', ModItems.VOIDHEART_CORE)
 					.unlockedBy("has_voidheart_core", has(ModItems.VOIDHEART_CORE))
 					.save(output);
+
+				shapeless(RecipeCategory.MISC, ModItems.DAWNSTEEL_INGOT)
+					.requires(Items.GOLD_INGOT)
+					.requires(ModItems.SUN_SHARD, 4)
+					.unlockedBy("has_sun_shard", has(ModItems.SUN_SHARD))
+					.save(output);
+
+				shaped(RecipeCategory.COMBAT, ModItems.DAWNSTEEL_HELMET)
+					.pattern("XXX")
+					.pattern("X X")
+					.define('X', ModItems.DAWNSTEEL_INGOT)
+					.unlockedBy("has_dawnsteel_ingot", has(ModItems.DAWNSTEEL_INGOT))
+					.save(output);
+
+				shaped(RecipeCategory.COMBAT, ModItems.DAWNSTEEL_CHESTPLATE)
+					.pattern("X X")
+					.pattern("XXX")
+					.pattern("XXX")
+					.define('X', ModItems.DAWNSTEEL_INGOT)
+					.unlockedBy("has_dawnsteel_ingot", has(ModItems.DAWNSTEEL_INGOT))
+					.save(output);
+
+				shaped(RecipeCategory.COMBAT, ModItems.DAWNSTEEL_LEGGINGS)
+					.pattern("XXX")
+					.pattern("X X")
+					.pattern("X X")
+					.define('X', ModItems.DAWNSTEEL_INGOT)
+					.unlockedBy("has_dawnsteel_ingot", has(ModItems.DAWNSTEEL_INGOT))
+					.save(output);
+
+				shaped(RecipeCategory.COMBAT, ModItems.DAWNSTEEL_BOOTS)
+					.pattern("X X")
+					.pattern("X X")
+					.define('X', ModItems.DAWNSTEEL_INGOT)
+					.unlockedBy("has_dawnsteel_ingot", has(ModItems.DAWNSTEEL_INGOT))
+					.save(output);
+
+				shapeless(RecipeCategory.MISC, ModItems.SUNHEART_CORE)
+					.requires(Items.NETHERITE_INGOT)
+					.requires(ModItems.DAWNSTEEL_INGOT, 2)
+					.requires(ModItems.SUN_SHARD, 4)
+					.unlockedBy("has_dawnsteel_ingot", has(ModItems.DAWNSTEEL_INGOT))
+					.save(output);
+
+				shaped(RecipeCategory.COMBAT, ModItems.SUNHEART_HELMET)
+					.pattern("XXX")
+					.pattern("X X")
+					.define('X', ModItems.SUNHEART_CORE)
+					.unlockedBy("has_sunheart_core", has(ModItems.SUNHEART_CORE))
+					.save(output);
+
+				shaped(RecipeCategory.COMBAT, ModItems.SUNHEART_CHESTPLATE)
+					.pattern("X X")
+					.pattern("XXX")
+					.pattern("XXX")
+					.define('X', ModItems.SUNHEART_CORE)
+					.unlockedBy("has_sunheart_core", has(ModItems.SUNHEART_CORE))
+					.save(output);
+
+				shaped(RecipeCategory.COMBAT, ModItems.SUNHEART_LEGGINGS)
+					.pattern("XXX")
+					.pattern("X X")
+					.pattern("X X")
+					.define('X', ModItems.SUNHEART_CORE)
+					.unlockedBy("has_sunheart_core", has(ModItems.SUNHEART_CORE))
+					.save(output);
+
+				shaped(RecipeCategory.COMBAT, ModItems.SUNHEART_BOOTS)
+					.pattern("X X")
+					.pattern("X X")
+					.define('X', ModItems.SUNHEART_CORE)
+					.unlockedBy("has_sunheart_core", has(ModItems.SUNHEART_CORE))
+					.save(output);
 			}
 		};
 	}

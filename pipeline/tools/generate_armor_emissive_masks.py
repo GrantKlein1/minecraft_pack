@@ -24,6 +24,20 @@ SETS = {
         "base_leggings": ROOT
         / "src/main/resources/assets/voidarsenal/textures/entity/equipment/humanoid_leggings/voidheart.png",
     },
+    "dawnsteel": {
+        "accents": [(0xB8, 0xE4, 0xF0), (0x87, 0xCE, 0xEB), (0xD4, 0xAF, 0x37)],
+        "base_humanoid": ROOT
+        / "src/main/resources/assets/voidarsenal/textures/entity/equipment/humanoid/dawnsteel.png",
+        "base_leggings": ROOT
+        / "src/main/resources/assets/voidarsenal/textures/entity/equipment/humanoid_leggings/dawnsteel.png",
+    },
+    "sunheart": {
+        "accents": [(0x87, 0xCE, 0xEB), (0xB8, 0xE4, 0xF0), (0xD4, 0xAF, 0x37)],
+        "base_humanoid": ROOT
+        / "src/main/resources/assets/voidarsenal/textures/entity/equipment/humanoid/sunheart.png",
+        "base_leggings": ROOT
+        / "src/main/resources/assets/voidarsenal/textures/entity/equipment/humanoid_leggings/sunheart.png",
+    },
 }
 
 

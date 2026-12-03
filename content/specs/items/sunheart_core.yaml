@@ -1,0 +1,43 @@
+schema: 1
+kind: item
+id: sunheart_core
+display_name: Sunheart Core
+lore: ["A beating solar crystal. Blinds the wicked when its bearer falters."]
+rarity: rare
+tier: netherite_plus
+item_type: material
+stack_size: 16
+fire_resistant: true
+food: null
+consumable: null
+use: none
+cooldown_s: 0
+
+vanilla_compare:
+  netherite_ingot: {stack: 64, toughness: "netherite tier"}
+
+recipe:
+  type: shapeless
+  ingredients:
+    - minecraft:netherite_ingot
+    - voidarsenal:dawnsteel_ingot
+    - voidarsenal:dawnsteel_ingot
+    - voidarsenal:sun_shard
+    - voidarsenal:sun_shard
+    - voidarsenal:sun_shard
+    - voidarsenal:sun_shard
+  result: voidarsenal:sunheart_core
+
+concept_prompt: >
+  SUBJECT: a sunheart core item icon, a faceted ivory crystal #FFF0F0 with warm gold facets #D4AF37 and a bright
+  pale sky-blue pulsing heart center #87CEEB, amber depth #B8860B, dark outline #412D1C, 16x16 pixel grid, top-left light.
+assets:
+  texture: src/main/resources/assets/voidarsenal/textures/item/sunheart_core.png
+  model_parent: generated
+  concept_dir: art/sunheart_core/
+
+animations: []
+tests:
+  - "max stack size == 16"
+  - "shapeless: netherite + 2 dawnsteel_ingot + 4 sun_shard -> 1 sunheart_core"
+notes: "Mirrors Voidheart Core crafting with gold-line materials."

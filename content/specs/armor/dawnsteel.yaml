@@ -1,0 +1,76 @@
+schema: 1
+kind: armor_set
+id: dawnsteel
+display_name: Dawnsteel
+lore: []
+rarity: uncommon
+tier: diamond_plus
+pieces: [helmet, chestplate, leggings, boots]
+
+material:
+  base_durability: 35
+  defense: {helmet: 3, chestplate: 8, leggings: 6, boots: 3}
+  enchantability: 12
+  toughness: 2.5
+  knockback_resistance: 0.0
+  equip_sound: voidarsenal:item.armor.equip_dawnsteel
+  repair_items: [voidarsenal:dawnsteel_ingot]
+  fire_resistant: false
+
+totals:
+  armor: 20
+  toughness: 10
+  durability: {helmet: 385, chestplate: 560, leggings: 525, boots: 455}
+
+set_bonus: slow_regeneration_in_direct_sunlight
+
+vanilla_compare:
+  voidsteel: {armor: 20, toughness: 10, kb: 0.0, durability: [385, 560, 525, 455], enchant: 12}
+
+recipe:
+  type: shaped_vanilla_pattern
+  ingredient: voidarsenal:dawnsteel_ingot
+
+loot: []
+
+concept_prompts:
+  helmet: "SUBJECT: dawnsteel helmet armor icon, front view, vanilla diamond-helmet silhouette, ivory #FFF0F0 plates, warm gold trim #D4AF37, sky-blue slit glow #B8E4F0, amber shade, 16x16."
+  chestplate: "SUBJECT: dawnsteel chestplate icon, vanilla torso silhouette, dawn palette, gold seam accents, sky-blue core line."
+  leggings: "SUBJECT: dawnsteel leggings icon, vanilla leggings silhouette, ivory and gold legs, sky-blue belt accent."
+  boots: "SUBJECT: dawnsteel boots icon, vanilla twin-boot silhouette, dawn palette boots with gold toe caps."
+
+style:
+  depth_ramp: true
+  base: "#FFF0F0"
+  trim: "#412D1C"
+  accent: "#B8E4F0"
+  pattern: plates
+  plate_every: 5
+  rivets: true
+  visor: slit
+  noise: 0.16
+  coverage:
+    boots_rows: 6
+    arm_rows: 10
+    belt_rows: 5
+    leggings_rows: 10
+  seed: dawnsteel_worn_v6
+
+assets:
+  item_textures:
+    helmet: src/main/resources/assets/voidarsenal/textures/item/dawnsteel_helmet.png
+    chestplate: src/main/resources/assets/voidarsenal/textures/item/dawnsteel_chestplate.png
+    leggings: src/main/resources/assets/voidarsenal/textures/item/dawnsteel_leggings.png
+    boots: src/main/resources/assets/voidarsenal/textures/item/dawnsteel_boots.png
+  equipment_asset: src/main/resources/assets/voidarsenal/equipment/dawnsteel.json
+  worn_textures:
+    humanoid: src/main/resources/assets/voidarsenal/textures/entity/equipment/humanoid/dawnsteel.png
+    humanoid_leggings: src/main/resources/assets/voidarsenal/textures/entity/equipment/humanoid_leggings/dawnsteel.png
+  concept_dir: art/dawnsteel_armor/
+
+animations: []
+tests:
+  - "each piece armor/toughness/kb match material (helmet 3/2.5/0, chest 8/2.5/0, legs 6/2.5/0, boots 3/2.5/0)"
+  - "durability 385/560/525/455"
+  - "full set: slow regeneration in direct sunlight daytime"
+notes: "Voidsteel-equivalent stats; set bonus only when sky visible and day."

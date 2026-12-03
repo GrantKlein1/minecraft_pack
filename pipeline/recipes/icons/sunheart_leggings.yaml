@@ -1,0 +1,15 @@
+id: sunheart_leggings
+vanilla: netherite_leggings.png
+palette: pipeline/palettes/dawnforged.gpl
+remap_subset:
+  - "#412D1C"
+  - "#8B5A2B"
+  - "#B8860B"
+  - "#C9A227"
+  - "#D4AF37"
+  - "#F5EBDC"
+output: build-art/vanilla_icons/sunheart_leggings.png
+details:
+  - [7, 4, "#87CEEB"]
+  - [8, 11, "#B8E4F0"]
+  - [5, 12, "#D4AF37"]

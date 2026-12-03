@@ -1,0 +1,14 @@
+{
+	"layers": {
+		"humanoid": [
+			{
+				"texture": "voidarsenal:sunheart"
+			}
+		],
+		"humanoid_leggings": [
+			{
+				"texture": "voidarsenal:sunheart"
+			}
+		]
+	}
+}

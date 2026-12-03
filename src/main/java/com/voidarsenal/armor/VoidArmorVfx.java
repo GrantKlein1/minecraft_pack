@@ -12,7 +12,11 @@ public final class VoidArmorVfx {
 	}
 
 	public static void broadcastArmorPulse(ServerPlayer player, VoidArmorSets set) {
-		ArmorVfxS2CPayload payload = new ArmorVfxS2CPayload(player.getId(), set.materialId());
+		broadcastArmorPulse(player, set.materialId());
+	}
+
+	public static void broadcastArmorPulse(ServerPlayer player, String materialId) {
+		ArmorVfxS2CPayload payload = new ArmorVfxS2CPayload(player.getId(), materialId);
 		for (ServerPlayer tracking : PlayerLookup.tracking(player)) {
 			ServerPlayNetworking.send(tracking, payload);
 		}

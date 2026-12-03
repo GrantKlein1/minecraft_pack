@@ -1,6 +1,7 @@
 package com.voidarsenal.item;
 
 import com.voidarsenal.VoidArsenalMod;
+import com.voidarsenal.block.ModBlocks;
 
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 
@@ -44,6 +45,18 @@ public final class ModCreativeTabs {
 					entries.accept(ModItems.VOIDHEART_LEGGINGS);
 					entries.accept(ModItems.VOIDHEART_BOOTS);
 					entries.accept(ModItems.HOLLOW_STALKER_SPAWN_EGG);
+					entries.accept(ModBlocks.DAWNSTONE_ORE);
+					entries.accept(ModItems.SUN_SHARD);
+					entries.accept(ModItems.DAWNSTEEL_INGOT);
+					entries.accept(ModItems.DAWNSTEEL_HELMET);
+					entries.accept(ModItems.DAWNSTEEL_CHESTPLATE);
+					entries.accept(ModItems.DAWNSTEEL_LEGGINGS);
+					entries.accept(ModItems.DAWNSTEEL_BOOTS);
+					entries.accept(ModItems.SUNHEART_CORE);
+					entries.accept(ModItems.SUNHEART_HELMET);
+					entries.accept(ModItems.SUNHEART_CHESTPLATE);
+					entries.accept(ModItems.SUNHEART_LEGGINGS);
+					entries.accept(ModItems.SUNHEART_BOOTS);
 				})
 				.build()
 		);

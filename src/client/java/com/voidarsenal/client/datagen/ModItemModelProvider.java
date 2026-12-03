@@ -1,6 +1,7 @@
 package com.voidarsenal.client.datagen;
 
 import com.voidarsenal.VoidArsenalMod;
+import com.voidarsenal.block.ModBlocks;
 import com.voidarsenal.item.ModItems;
 
 import net.fabricmc.fabric.api.client.datagen.v1.provider.FabricModelProvider;
@@ -17,6 +18,7 @@ public class ModItemModelProvider extends FabricModelProvider {
 
 	@Override
 	public void generateBlockStateModels(BlockModelGenerators blockStateModelGenerator) {
+		blockStateModelGenerator.createTrivialCube(ModBlocks.DAWNSTONE_ORE);
 	}
 
 	@Override
@@ -34,6 +36,17 @@ public class ModItemModelProvider extends FabricModelProvider {
 		itemModelGenerator.generateFlatItem(ModItems.VOIDHEART_LEGGINGS, ModelTemplates.FLAT_ITEM);
 		itemModelGenerator.generateFlatItem(ModItems.VOIDHEART_BOOTS, ModelTemplates.FLAT_ITEM);
 		itemModelGenerator.generateFlatItem(ModItems.HOLLOW_STALKER_SPAWN_EGG, ModelTemplates.FLAT_ITEM);
+		itemModelGenerator.generateFlatItem(ModItems.SUN_SHARD, ModelTemplates.FLAT_ITEM);
+		itemModelGenerator.generateFlatItem(ModItems.DAWNSTEEL_INGOT, ModelTemplates.FLAT_ITEM);
+		itemModelGenerator.generateFlatItem(ModItems.DAWNSTEEL_HELMET, ModelTemplates.FLAT_ITEM);
+		itemModelGenerator.generateFlatItem(ModItems.DAWNSTEEL_CHESTPLATE, ModelTemplates.FLAT_ITEM);
+		itemModelGenerator.generateFlatItem(ModItems.DAWNSTEEL_LEGGINGS, ModelTemplates.FLAT_ITEM);
+		itemModelGenerator.generateFlatItem(ModItems.DAWNSTEEL_BOOTS, ModelTemplates.FLAT_ITEM);
+		itemModelGenerator.generateFlatItem(ModItems.SUNHEART_CORE, ModelTemplates.FLAT_ITEM);
+		itemModelGenerator.generateFlatItem(ModItems.SUNHEART_HELMET, ModelTemplates.FLAT_ITEM);
+		itemModelGenerator.generateFlatItem(ModItems.SUNHEART_CHESTPLATE, ModelTemplates.FLAT_ITEM);
+		itemModelGenerator.generateFlatItem(ModItems.SUNHEART_LEGGINGS, ModelTemplates.FLAT_ITEM);
+		itemModelGenerator.generateFlatItem(ModItems.SUNHEART_BOOTS, ModelTemplates.FLAT_ITEM);
 	}
 
 	@Override

@@ -30,6 +30,16 @@ public class ModItemTagProvider extends FabricTagsProvider.ItemTagsProvider {
 		builder(ItemTags.CHEST_ARMOR).add(ModItemIds.VOIDHEART_CHESTPLATE);
 		builder(ItemTags.LEG_ARMOR).add(ModItemIds.VOIDHEART_LEGGINGS);
 		builder(ItemTags.FOOT_ARMOR).add(ModItemIds.VOIDHEART_BOOTS);
+		builder(ModTags.REPAIRS_DAWNSTEEL).add(ModItemIds.DAWNSTEEL_INGOT);
+		builder(ModTags.REPAIRS_SUNHEART).add(ModItemIds.SUNHEART_CORE);
+		builder(ItemTags.HEAD_ARMOR).add(ModItemIds.DAWNSTEEL_HELMET);
+		builder(ItemTags.CHEST_ARMOR).add(ModItemIds.DAWNSTEEL_CHESTPLATE);
+		builder(ItemTags.LEG_ARMOR).add(ModItemIds.DAWNSTEEL_LEGGINGS);
+		builder(ItemTags.FOOT_ARMOR).add(ModItemIds.DAWNSTEEL_BOOTS);
+		builder(ItemTags.HEAD_ARMOR).add(ModItemIds.SUNHEART_HELMET);
+		builder(ItemTags.CHEST_ARMOR).add(ModItemIds.SUNHEART_CHESTPLATE);
+		builder(ItemTags.LEG_ARMOR).add(ModItemIds.SUNHEART_LEGGINGS);
+		builder(ItemTags.FOOT_ARMOR).add(ModItemIds.SUNHEART_BOOTS);
 	}
 
 	@Override

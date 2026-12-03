@@ -1,0 +1,21 @@
+id: sunheart_chestplate
+vanilla: netherite_chestplate.png
+palette: pipeline/palettes/dawnforged.gpl
+remap_subset:
+  - "#412D1C"
+  - "#8B5A2B"
+  - "#B8860B"
+  - "#C9A227"
+  - "#D4AF37"
+  - "#F5EBDC"
+  - "#FFF0F0"
+output: build-art/vanilla_icons/sunheart_chestplate.png
+details:
+  - [7, 8, "#FFF0F0"]
+  - [8, 9, "#D4AF37"]
+  - [7, 10, "#87CEEB"]
+  - [7, 11, "#B8E4F0"]
+  - [6, 7, "#B8E4F0"]
+  - [9, 7, "#B8E4F0"]
+  - [7, 12, "#FFF0F0"]
+  - [7, 9, "#C9A227"]

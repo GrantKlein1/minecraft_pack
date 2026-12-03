@@ -22,6 +22,18 @@ public final class ModItems {
 	public static Item VOIDHEART_BOOTS;
 	public static Item HOLLOW_STALKER_SPAWN_EGG;
 
+	public static Item SUN_SHARD;
+	public static Item DAWNSTEEL_INGOT;
+	public static Item DAWNSTEEL_HELMET;
+	public static Item DAWNSTEEL_CHESTPLATE;
+	public static Item DAWNSTEEL_LEGGINGS;
+	public static Item DAWNSTEEL_BOOTS;
+	public static Item SUNHEART_CORE;
+	public static Item SUNHEART_HELMET;
+	public static Item SUNHEART_CHESTPLATE;
+	public static Item SUNHEART_LEGGINGS;
+	public static Item SUNHEART_BOOTS;
+
 	private ModItems() {
 	}
 
@@ -65,6 +77,31 @@ public final class ModItems {
 			)
 		);
 
+		SUN_SHARD = register(
+			ModItemIds.SUN_SHARD,
+			new Item(new Item.Properties().stacksTo(64).setId(ModItemIds.SUN_SHARD))
+		);
+
+		DAWNSTEEL_INGOT = register(
+			ModItemIds.DAWNSTEEL_INGOT,
+			new Item(new Item.Properties().stacksTo(64).setId(ModItemIds.DAWNSTEEL_INGOT))
+		);
+
+		DAWNSTEEL_HELMET = registerDawnsteelArmor(ArmorType.HELMET, ModItemIds.DAWNSTEEL_HELMET);
+		DAWNSTEEL_CHESTPLATE = registerDawnsteelArmor(ArmorType.CHESTPLATE, ModItemIds.DAWNSTEEL_CHESTPLATE);
+		DAWNSTEEL_LEGGINGS = registerDawnsteelArmor(ArmorType.LEGGINGS, ModItemIds.DAWNSTEEL_LEGGINGS);
+		DAWNSTEEL_BOOTS = registerDawnsteelArmor(ArmorType.BOOTS, ModItemIds.DAWNSTEEL_BOOTS);
+
+		SUNHEART_CORE = register(
+			ModItemIds.SUNHEART_CORE,
+			new Item(new Item.Properties().stacksTo(16).fireResistant().setId(ModItemIds.SUNHEART_CORE))
+		);
+
+		SUNHEART_HELMET = registerSunheartArmor(ArmorType.HELMET, ModItemIds.SUNHEART_HELMET);
+		SUNHEART_CHESTPLATE = registerSunheartArmor(ArmorType.CHESTPLATE, ModItemIds.SUNHEART_CHESTPLATE);
+		SUNHEART_LEGGINGS = registerSunheartArmor(ArmorType.LEGGINGS, ModItemIds.SUNHEART_LEGGINGS);
+		SUNHEART_BOOTS = registerSunheartArmor(ArmorType.BOOTS, ModItemIds.SUNHEART_BOOTS);
+
 		ModCreativeTabs.register();
 	}
 
@@ -72,6 +109,23 @@ public final class ModItems {
 		Item.Properties props = new Item.Properties()
 			.humanoidArmor(ModArmorMaterials.VOIDSTEEL, type)
 			.durability(type.getDurability(ModArmorMaterials.VOIDSTEEL_BASE_DURABILITY))
+			.setId(key);
+		return register(key, new Item(props));
+	}
+
+	private static Item registerDawnsteelArmor(ArmorType type, net.minecraft.resources.ResourceKey<Item> key) {
+		Item.Properties props = new Item.Properties()
+			.humanoidArmor(ModArmorMaterials.DAWNSTEEL, type)
+			.durability(type.getDurability(ModArmorMaterials.DAWNSTEEL_BASE_DURABILITY))
+			.setId(key);
+		return register(key, new Item(props));
+	}
+
+	private static Item registerSunheartArmor(ArmorType type, net.minecraft.resources.ResourceKey<Item> key) {
+		Item.Properties props = new Item.Properties()
+			.humanoidArmor(ModArmorMaterials.SUNHEART, type)
+			.durability(type.getDurability(ModArmorMaterials.SUNHEART_BASE_DURABILITY))
+			.fireResistant()
 			.setId(key);
 		return register(key, new Item(props));
 	}

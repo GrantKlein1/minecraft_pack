@@ -25,6 +25,18 @@ jobs:
           cache-read-only: false
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
+      - name: setup python for art gates
+        run: pip install pillow pyyaml
+      - name: extract vanilla icon bases (Loom client jar)
+        run: ./gradlew downloadAssets compileJava --no-configuration-cache -q
+      - name: rebuild dawnforged art from vanilla bases
+        env:
+          ART_STRICT_VANILLA: "1"
+        run: python3 pipeline/tools/armor_texture.py --publish-dawnforged-p1 --root .
+      - name: dawnforged art quality gates
+        env:
+          ART_STRICT_VANILLA: "1"
+        run: python3 pipeline/tools/art_quality_gates.py --root .
       - name: run datagen
         run: |
           set -o pipefail

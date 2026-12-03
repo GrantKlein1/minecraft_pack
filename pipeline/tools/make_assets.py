@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import hashlib
 import json
 import os
 import shutil
@@ -57,6 +58,16 @@ def guard_concepts(gen_dir, *, install, allow_shape_fallback):
     if not imgs:
         print(f"  no images in {gen_dir} -> generate them with PROMPTS_IMAGE_AI.md, save there, re-run")
         return False
+    by_md5: dict[str, str] = {}
+    for path in imgs:
+        digest = hashlib.md5(open(path, "rb").read()).hexdigest()
+        if digest in by_md5:
+            msg = f"duplicate concept md5 in {gen_dir}: {os.path.basename(path)} == {by_md5[digest]}"
+            print(f"  {msg}")
+            if install:
+                sys.exit(msg)
+            sys.exit(3)
+        by_md5[digest] = os.path.basename(path)
     if ok:
         return True
     msg = (
@@ -177,6 +188,12 @@ def main(argv=None):
     else:
         sys.exit(f"unknown kind {kind}")
     print(f"Review packet: {out}/**/contact_sheet.png and */review.md (PROMPTS_CURSOR.md §11). After Grant approves the pick, re-run with --install --pick N.")
+    if a.install:
+        import art_quality_gates
+
+        code = art_quality_gates.run_all(a.root, check_vanilla=False)
+        if code != 0:
+            sys.exit("refusing install: art quality gates failed (see above)")
     return 0
 
 

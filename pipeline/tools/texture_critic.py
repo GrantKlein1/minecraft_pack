@@ -87,6 +87,10 @@ def analyse(path, size, kind, palette=None, expect=None, vanilla_base=None):
         score -= min(20, (nc - max_c) * 2); issues.append(f"{nc} colours (busy)"); fixes.append("lock a palette (--palette) or lower --colors")
     if nc < 4 and kind != "block":
         score -= 10; issues.append(f"only {nc} colours (flat)"); fixes.append("prompt: clear light/mid/dark shading")
+    if kind == "armor_icon" and nc < 8:
+        score = 0
+        issues.append(f"only {nc} opaque colours (need >= 8 for installed armor icons)")
+        fixes.append("use vanilla_icon_remap + paint_item_icon depth pass, not flat polygon concepts")
     if palette:
         off = sum(k for c, k in cols.items() if c not in palette)
         if off:
