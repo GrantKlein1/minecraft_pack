@@ -14,10 +14,6 @@ public class HaloSentinelModel extends GeoModel<HaloSentinelEntity> {
 		VoidArsenalMod.MOD_ID,
 		"textures/entity/halo_sentinel"
 	);
-	private static final Identifier GLOW_TEXTURE = Identifier.fromNamespaceAndPath(
-		VoidArsenalMod.MOD_ID,
-		"textures/entity/halo_sentinel_glow"
-	);
 	private static final Identifier ANIMATIONS = Identifier.fromNamespaceAndPath(VoidArsenalMod.MOD_ID, "halo_sentinel");
 
 	@Override
@@ -28,11 +24,6 @@ public class HaloSentinelModel extends GeoModel<HaloSentinelEntity> {
 	@Override
 	public Identifier getTextureResource(GeoRenderState renderState) {
 		return TEXTURE;
-	}
-
-	@Override
-	public Identifier getEmissiveTextureResource(GeoRenderState renderState) {
-		return GLOW_TEXTURE;
 	}
 
 	@Override

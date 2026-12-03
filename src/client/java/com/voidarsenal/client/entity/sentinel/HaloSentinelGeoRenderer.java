@@ -7,11 +7,13 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 
 import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
 public class HaloSentinelGeoRenderer extends GeoEntityRenderer<HaloSentinelEntity, LivingEntityRenderState> {
 	public HaloSentinelGeoRenderer(EntityRendererProvider.Context renderManager) {
 		super(renderManager, new HaloSentinelModel());
 		this.shadowRadius = 0.5F;
+		this.addRenderLayer(new AutoGlowingGeoLayer<>(this));
 	}
 
 	@Override
