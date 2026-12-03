@@ -45,7 +45,7 @@ style:
   trim: "#412D1C"
   accent: "#B8E4F0"
   pattern: plates
-  plate_every: 3
+  plate_every: 5
   rivets: true
   visor: slit
   noise: 0.16
@@ -54,7 +54,7 @@ style:
     arm_rows: 10
     belt_rows: 5
     leggings_rows: 10
-  seed: dawnsteel_worn_v5
+  seed: dawnsteel_worn_v6
 
 assets:
   item_textures:

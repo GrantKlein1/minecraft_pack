@@ -46,7 +46,7 @@ style:
   trim: "#412D1C"
   accent: "#87CEEB"
   pattern: plates
-  plate_every: 3
+  plate_every: 5
   rivets: true
   visor: slit
   noise: 0.18
@@ -55,7 +55,7 @@ style:
     arm_rows: 10
     belt_rows: 5
     leggings_rows: 10
-  seed: sunheart_worn_v5
+  seed: sunheart_worn_v6
 
 assets:
   item_textures:

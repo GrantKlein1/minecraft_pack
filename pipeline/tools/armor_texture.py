@@ -196,9 +196,9 @@ class Painter:
                     px[u + x, v + y] = (0, 0, 0, 0)
 
     def _dawn_worn_face(self, px, rect, face, part, rows=None, from_bottom=False, open_rows=None):
-        """Gold-forward worn faces with brown reserved for 1px outlines, seams, and bottom shadow rows."""
+        """Gold-forward worn faces; brown only on bottom shadow row, plate seam rows, and corner outlines."""
         u, v, w, h = rect
-        rnd = rng_for(self.seed, part, face, "dawn_v2")
+        rnd = rng_for(self.seed, part, face, "dawn_v3")
         outline = self.base[0]
         y_range = range(h)
         if rows is not None and face not in ("up", "down"):
@@ -208,37 +208,44 @@ class Painter:
             return
         y0, y1 = ys[0], ys[-1]
 
+        def _speckle(col: tuple[int, int, int]) -> tuple[int, int, int]:
+            if rnd.random() < self.noise:
+                return shade(col, 0.93 if rnd.random() < 0.5 else 1.06)
+            if rnd.random() < self.noise * 0.4:
+                return self.base[min(4, 2 + rnd.randint(0, 2))]
+            return col
+
         if face == "up":
             for y in ys:
                 for x in range(w):
                     ty = y / max(1, h - 1)
                     tx = x / max(1, w - 1)
-                    blend = tx * 0.42 + ty * 0.58
-                    if blend < 0.28:
+                    blend = tx * 0.38 + ty * 0.62
+                    if blend < 0.3:
                         col = self.base[4]
-                    elif blend < 0.55:
+                    elif blend < 0.58:
                         col = self.base[3]
                     else:
                         col = self.base[2]
-                    if self.material_id == "sunheart" and blend > 0.45:
-                        col = shade(col, 1.03)
-                    if rnd.random() < self.noise:
-                        col = shade(col, 0.94 if rnd.random() < 0.5 else 1.05)
-                    if rnd.random() < self.noise * 0.35:
-                        col = self.base[min(4, 2 + rnd.randint(0, 2))]
-                    if x == 0 and y == y0:
-                        col = self.base[4]
+                    col = _speckle(col)
+                    if y == y1 and (x == 0 or x == w - 1):
+                        col = outline
                     elif y == y1:
+                        col = self.base[1]
+                    elif (x == 0 or x == w - 1) and y == y0:
                         col = outline
-                    elif x == w - 1 and y == y0:
-                        col = outline
+                    elif x == 0 or y == y0:
+                        col = shade(self.base[4], 1.02)
                     px[u + x, v + y] = col + (255,)
             return
 
         tone = {"up": 4, "north": 3, "south": 2, "east": 1, "west": 3, "down": 1}[face]
+        side_dark = face in ("east", "south")
         for y in ys:
             for x in range(w):
                 t = max(1, min(4, tone))
+                if side_dark and t > 1 and (x + y) % 7 == 0:
+                    t -= 1
                 if face not in ("up", "down"):
                     if y == y0:
                         t = min(4, t + 1)
@@ -246,35 +253,30 @@ class Painter:
                         t = min(4, t + 1)
                     if x == w - 1:
                         t = max(1, t - 1)
-                    if y == y1:
-                        t = max(1, t - 1)
+                    if y == y1 and t > 1:
+                        t -= 1
                     if self.pattern in ("plates", "ridges") and (y - y0) % self.every == 0:
                         t = min(4, t + 1)
-                n = rnd.random()
-                if n < self.noise:
-                    t = max(1, t - 1)
-                elif n > 1 - self.noise * 0.55:
-                    t = min(4, t + 1)
-                col = self.base[t]
+                t = max(1, min(4, t))
+                col = _speckle(self.base[t])
                 seam_row = (
                     face not in ("up", "down")
                     and self.pattern in ("plates", "ridges")
                     and (y - y0) % self.every == self.every - 1
                 )
-                on_bottom = y == y1
-                on_outline_ring = x == 0 or x == w - 1 or y == y0
-                if seam_row:
+                if seam_row and (x % 2 == 0 or x == 0 or x == w - 1):
                     col = outline
-                elif on_bottom:
+                elif y == y1 and (x == 0 or x == w - 1):
                     col = outline
-                elif on_outline_ring:
-                    if y == y0 and x == 0:
-                        col = self.base[4]
-                    elif x == 0 and face in ("north", "west"):
-                        col = self.base[4]
-                    else:
-                        col = outline
-                if face == "north" and part == "body" and w >= 5 and abs(x - w // 2) <= 0:
+                elif y == y1:
+                    col = self.base[1]
+                elif (x == 0 or x == w - 1) and (y == y0 or y == y1):
+                    col = outline
+                elif x == 0 and face in ("north", "west"):
+                    col = self.base[4]
+                elif y == y0 and face in ("north", "west", "up"):
+                    col = shade(self.base[4], 0.98)
+                if face == "north" and part == "body" and w >= 5 and x == w // 2:
                     col = self.base[4]
                 px[u + x, v + y] = col + (255,)
 
@@ -906,8 +908,8 @@ def paint_ore_block(seed: str = "dawnstone_ore_v3") -> Image.Image:
                 col = stone[max(0, band - 1)]
             px[x, y] = col + (255,)
 
-    clusters = [(rnd.randrange(2, 14), rnd.randrange(2, 14)) for _ in range(4)]
-    for cx, cy in clusters:
+    gold_clusters = [(rnd.randrange(2, 14), rnd.randrange(2, 14)) for _ in range(3)]
+    for cx, cy in gold_clusters:
         core = gold[rnd.randrange(len(gold))]
         for dx in range(-1, 2):
             for dy in range(-1, 2):
@@ -915,10 +917,15 @@ def paint_ore_block(seed: str = "dawnstone_ore_v3") -> Image.Image:
                 if 0 <= nx < 16 and 0 <= ny < 16:
                     if dx == 0 and dy == 0:
                         px[nx, ny] = core + (255,)
-                    elif rnd.random() < 0.7:
+                    elif rnd.random() < 0.75:
                         px[nx, ny] = gold[rnd.randrange(len(gold))] + (255,)
-                    elif rnd.random() < 0.55:
-                        px[nx, ny] = crystal[rnd.randrange(len(crystal))] + (255,)
+    sky_cx, sky_cy = rnd.randrange(3, 13), rnd.randrange(3, 13)
+    sky = parse_hex("#87CEEB")
+    sky_bright = parse_hex("#B8E4F0")
+    for dx, dy in ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (1, 1)):
+        nx, ny = sky_cx + dx, sky_cy + dy
+        if 0 <= nx < 16 and 0 <= ny < 16:
+            px[nx, ny] = (sky if dx == 0 and dy == 0 else sky_bright) + (255,)
     return out
 
 
@@ -967,18 +974,37 @@ def _face_mean_hsv(layer: Image.Image, face_rect: tuple[int, int, int, int]) -> 
     return sum(hs) / n, sum(ss) / n, sum(vs) / n, n
 
 
+def _layer_mean_hsv(layer: Image.Image) -> tuple[float, float, float]:
+    """Mean hue/value over all opaque pixels (matches Grant's hue/value audit)."""
+    hs: list[float] = []
+    vs: list[float] = []
+    brown = parse_hex("#412D1C")
+    n_brown = 0
+    n_all = 0
+    for y in range(layer.height):
+        for x in range(layer.width):
+            r, g, b, a = layer.getpixel((x, y))
+            if a < 16:
+                continue
+            n_all += 1
+            if (r, g, b) == brown:
+                n_brown += 1
+            h_deg, _s, val = _rgb_hsv(r, g, b)
+            hs.append(h_deg)
+            vs.append(val)
+    if not hs:
+        return 0.0, 0.0, 0.0
+    return sum(hs) / len(hs), sum(vs) / len(vs), n_brown / n_all
+
+
 def _dawn_gold_selfcheck(root: Path, dawn_id: str, layer: Image.Image) -> None:
-    """Fail if worn faces read brown instead of gold (hue/value gates)."""
-    samples = [rects(HEAD)["up"], rects(BODY)["north"], rects(ARM)["up"]]
-    for rect in samples:
-        h_deg, _s, val, n = _face_mean_hsv(layer, rect)
-        if n < 8:
-            continue
-        if not (35.0 <= h_deg <= 65.0) or val < 0.55:
-            raise SystemExit(
-                f"{dawn_id} worn self-check failed on face {rect}: hue={h_deg:.1f}° value={val:.2%} "
-                f"(want hue 40–50° approx and value > 55%)"
-            )
+    """Fail if the full worn layer does not read as gold (hue 40–50°, value > 55%)."""
+    h_deg, val, brown_frac = _layer_mean_hsv(layer)
+    if not (40.0 <= h_deg <= 50.0) or val <= 0.55:
+        raise SystemExit(
+            f"{dawn_id} humanoid worn self-check failed: mean hue={h_deg:.1f}° value={val:.1%} "
+            f"brown={brown_frac:.1%} (want hue 40–50° and value > 55%)"
+        )
 
 
 def _worn_reference_contact_sheet(root: Path, pairs: list[tuple[str, Image.Image]]) -> Path:
@@ -1121,7 +1147,8 @@ def publish_dawnforged_p1(root: Path) -> Path:
         st = spec.setdefault("style", {})
         st["depth_ramp"] = True
         st["void_cracks"] = void_cracks
-        st["seed"] = f"{set_id}_worn_v5"
+        st["seed"] = f"{set_id}_worn_v6"
+        st["plate_every"] = 5
         hum, leg = paint(spec)
         for kind, im in (("humanoid", hum), ("humanoid_leggings", leg)):
             rel = f"{eq_base}/{kind}/{set_id}.png"
@@ -1155,7 +1182,8 @@ def publish_dawn_worn_and_ore(root: Path) -> Path:
         st = spec.setdefault("style", {})
         st["depth_ramp"] = True
         st["void_cracks"] = void_cracks
-        st["seed"] = f"{set_id}_worn_v5"
+        st["seed"] = f"{set_id}_worn_v6"
+        st["plate_every"] = 5
         hum, leg = paint(spec)
         _dawn_gold_selfcheck(root, set_id, hum)
         for kind, im in (("humanoid", hum), ("humanoid_leggings", leg)):
