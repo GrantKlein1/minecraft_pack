@@ -8,7 +8,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.world.entity.MobType;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -80,7 +80,7 @@ public final class DawnbladeAbilities {
 	}
 
 	public static boolean isUndead(LivingEntity entity) {
-		return entity instanceof Enemy || entity.getType().is(EntityTypeTags.SKELETONS);
+		return entity instanceof Enemy || entity.getMobType() == MobType.UNDEAD;
 	}
 
 	public static void tickAegis(ServerPlayer player) {
@@ -102,7 +102,7 @@ public final class DawnbladeAbilities {
 			}
 			Vec3 away = mob.position().subtract(center).normalize().scale(0.85D);
 			mob.setDeltaMovement(away.x, 0.35D, away.z);
-			mob.hurtMarked = true;
+			mob.hasImpulse = true;
 		}
 		if (player.tickCount % 5 == 0) {
 			level.sendParticles(
@@ -137,8 +137,8 @@ public final class DawnbladeAbilities {
 		for (int y = 0; y <= 16; y++) {
 			double yy = base.y + y;
 			level.sendParticles(ParticleTypes.END_ROD, base.x, yy, base.z, 2, 0.05D, 0.05D, 0.05D, 0.0D);
-			if (y % 3 == 0) {
-				level.sendParticles(ParticleTypes.FLASH, base.x, yy, base.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+			if (y % 4 == 0) {
+				level.sendParticles(ParticleTypes.ELECTRIC_SPARK, base.x, yy, base.z, 2, 0.02D, 0.15D, 0.02D, 0.01D);
 			}
 			level.sendParticles(ParticleTypes.FLAME, base.x, yy, base.z, 1, 0.15D, 0.15D, 0.15D, 0.01D);
 		}
@@ -156,9 +156,9 @@ public final class DawnbladeAbilities {
 			}
 			Vec3 away = living.position().subtract(center).normalize().scale(1.1D);
 			living.setDeltaMovement(away.x, 0.45D, away.z);
-			living.hurtMarked = true;
+			living.hasImpulse = true;
 			if (isUndead(living)) {
-				living.igniteForTicks(100);
+				living.setRemainingFireTicks(100);
 			}
 		}
 		double revealRadius = 8.0D;

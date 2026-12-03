@@ -12,12 +12,14 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 public final class DawnbladeNetworking {
+	private static final double BROADCAST_RADIUS = 32.0D;
+
 	private DawnbladeNetworking() {
 	}
 
 	public static void broadcastSunburst(ServerLevel level, Vec3 at, int playerId) {
 		SunburstVfxS2CPayload payload = new SunburstVfxS2CPayload(at.x, at.y, at.z, playerId);
-		for (ServerPlayer viewer : PlayerLookup.tracking(level, at)) {
+		for (ServerPlayer viewer : PlayerLookup.around(level, at, BROADCAST_RADIUS)) {
 			ServerPlayNetworking.send(viewer, payload);
 		}
 	}
@@ -25,18 +27,15 @@ public final class DawnbladeNetworking {
 	public static void broadcastAegis(ServerLevel level, ServerPlayer player) {
 		Vec3 pos = player.position();
 		AegisVfxS2CPayload payload = new AegisVfxS2CPayload(player.getId(), pos.x, pos.y, pos.z);
-		ServerPlayNetworking.send(player, payload);
-		for (ServerPlayer viewer : PlayerLookup.tracking(player)) {
-			if (viewer != player) {
-				ServerPlayNetworking.send(viewer, payload);
-			}
+		for (ServerPlayer viewer : PlayerLookup.around(level, pos, BROADCAST_RADIUS)) {
+			ServerPlayNetworking.send(viewer, payload);
 		}
 	}
 
 	public static void broadcastRadianceProc(ServerLevel level, LivingEntity target, int attackerId) {
 		Vec3 at = target.position();
 		RadianceProcS2CPayload payload = new RadianceProcS2CPayload(at.x, at.y, at.z, attackerId, target.getId());
-		for (ServerPlayer viewer : PlayerLookup.tracking(level, at)) {
+		for (ServerPlayer viewer : PlayerLookup.around(level, at, BROADCAST_RADIUS)) {
 			ServerPlayNetworking.send(viewer, payload);
 		}
 	}
