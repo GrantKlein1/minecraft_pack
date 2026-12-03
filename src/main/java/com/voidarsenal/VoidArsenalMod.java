@@ -3,6 +3,10 @@ package com.voidarsenal;
 import com.voidarsenal.entity.ModEntityTypes;
 import com.voidarsenal.entity.ModSpawns;
 import com.voidarsenal.item.ModItems;
+import com.voidarsenal.network.ModPayloads;
+import com.voidarsenal.network.ModServerPayloads;
+import com.voidarsenal.particle.ModParticles;
+import com.voidarsenal.sound.ModSounds;
 
 import net.fabricmc.api.ModInitializer;
 
@@ -15,6 +19,10 @@ public class VoidArsenalMod implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		ModSounds.register();
+		ModParticles.register();
+		ModPayloads.register();
+		ModServerPayloads.register();
 		ModEntityTypes.register();
 		ModSpawns.register();
 		ModItems.register(); // also registers creative tab

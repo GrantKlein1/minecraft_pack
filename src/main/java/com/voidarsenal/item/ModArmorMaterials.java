@@ -1,13 +1,13 @@
 package com.voidarsenal.item;
 
 import com.voidarsenal.VoidArsenalMod;
+import com.voidarsenal.sound.ModSounds;
 import com.voidarsenal.tag.ModTags;
 
 import java.util.Map;
 
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAsset;
@@ -37,7 +37,7 @@ public final class ModArmorMaterials {
 			ArmorType.BOOTS, 3
 		),
 		14,
-		SoundEvents.ARMOR_EQUIP_NETHERITE,
+		ModSounds.EQUIP_VOIDHEART_HOLDER,
 		3.0F,
 		0.1F,
 		ModTags.REPAIRS_VOIDHEART,
@@ -53,7 +53,7 @@ public final class ModArmorMaterials {
 			ArmorType.BOOTS, 3
 		),
 		12,
-		SoundEvents.ARMOR_EQUIP_NETHERITE,
+		ModSounds.EQUIP_VOIDSTEEL_HOLDER,
 		2.5F,
 		0.0F,
 		ModTags.REPAIRS_VOIDSTEEL,

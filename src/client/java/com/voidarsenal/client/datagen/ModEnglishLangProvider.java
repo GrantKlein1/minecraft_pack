@@ -33,6 +33,19 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		translationBuilder.add(ModItems.VOIDHEART_BOOTS, "Voidheart Boots");
 		translationBuilder.add(ModEntityTypes.HOLLOW_STALKER, "Hollow Stalker");
 		translationBuilder.add(ModItems.HOLLOW_STALKER_SPAWN_EGG, "Hollow Stalker Spawn Egg");
+
+		translationBuilder.add("subtitles.voidarsenal.entity.hollow_stalker.ambient", "Hollow Stalker murmurs");
+		translationBuilder.add("subtitles.voidarsenal.entity.hollow_stalker.hurt", "Hollow Stalker hurts");
+		translationBuilder.add("subtitles.voidarsenal.entity.hollow_stalker.death", "Hollow Stalker dies");
+		translationBuilder.add("subtitles.voidarsenal.entity.hollow_stalker.attack", "Hollow Stalker attacks");
+		translationBuilder.add("subtitles.voidarsenal.entity.void_dash", "Void dashes");
+		translationBuilder.add("subtitles.voidarsenal.item.void_sword.proc", "Void Sword hums");
+		translationBuilder.add("subtitles.voidarsenal.item.armor.equip_voidsteel", "Voidsteel armor equips");
+		translationBuilder.add("subtitles.voidarsenal.item.armor.equip_voidheart", "Voidheart armor equips");
+		translationBuilder.add("subtitles.voidarsenal.item.armor.voidsteel_effect", "Voidsteel pulses");
+		translationBuilder.add("subtitles.voidarsenal.item.armor.voidheart_effect", "Voidheart pulses");
+		translationBuilder.add("key.voidarsenal.void_dash", "Void Dash");
+		translationBuilder.add("key.category.voidarsenal.main", "Void Arsenal");
 	}
 
 	@Override

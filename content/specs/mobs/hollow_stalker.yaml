@@ -43,7 +43,11 @@ loot:
   - {item: voidarsenal:void_shard, count: [0, 1], looting_bonus: 1, killed_by_player: true}
   - {item: minecraft:bone, count: [0, 2], looting_bonus: 1}
 
-sounds: {ambient: minecraft:entity.enderman.ambient, hurt: minecraft:entity.enderman.hurt, death: minecraft:entity.enderman.death}
+sounds:
+  ambient: voidarsenal:entity.hollow_stalker.ambient
+  hurt: voidarsenal:entity.hollow_stalker.hurt
+  death: voidarsenal:entity.hollow_stalker.death
+  attack: voidarsenal:entity.hollow_stalker.attack
 spawn_egg: true
 
 vanilla_compare:
