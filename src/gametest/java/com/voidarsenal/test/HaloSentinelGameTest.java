@@ -12,6 +12,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -80,6 +81,7 @@ public class HaloSentinelGameTest {
 		level.addFreshEntity(sentinel);
 
 		Player player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
 		player.setPos(origin.getX() + 2.5, origin.getY(), origin.getZ() + 0.5);
 		player.setHealth(player.getMaxHealth());
 		player.getInventory().setItem(39, new ItemStack(Items.DIAMOND_HELMET));

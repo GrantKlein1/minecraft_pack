@@ -12,7 +12,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.phys.AABB;
@@ -40,10 +40,12 @@ public class ModSpawnEggGameTest {
 		AABB box = AABB.ofSize(Vec3.atCenterOf(place), 8.0D, 8.0D, 8.0D);
 		int before = level.getEntitiesOfClass(expectedClass, box, e -> true).size();
 
+		Player player = helper.makeMockServerPlayerInLevel();
+		player.setPos(Vec3.atCenterOf(place));
 		ItemStack stack = new ItemStack(eggItem);
 		UseOnContext context = new UseOnContext(
 			level,
-			null,
+			player,
 			InteractionHand.MAIN_HAND,
 			stack,
 			new BlockHitResult(Vec3.atCenterOf(place), Direction.UP, place, false)

@@ -6,6 +6,11 @@
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
+    "fabric-gametest": [
+      "com.voidarsenal.test.HaloSentinelGameTest",
+      "com.voidarsenal.test.HollowStalkerGameTest",
+      "com.voidarsenal.test.ModSpawnEggGameTest"
+    ],
     "fabric-client-gametest": [
       "com.voidarsenal.test.VoidArsenalClientMixinGameTest"
     ]
