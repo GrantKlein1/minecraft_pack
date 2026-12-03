@@ -13,7 +13,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -34,7 +33,7 @@ public final class VoidSwordClientVfx {
 	private static final int CHARGE_INTERVAL_TICKS = 2;
 	private static int clientTick;
 	private static int chargeSoundCooldown;
-	private static Holder<SoundEvent> chargeHum;
+	private static SoundEvent chargeHum;
 
 	private VoidSwordClientVfx() {
 	}
@@ -52,7 +51,7 @@ public final class VoidSwordClientVfx {
 		if (registered == null) {
 			registered = Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
 		}
-		chargeHum = BuiltInRegistries.SOUND_EVENT.wrapAsHolder(registered);
+		chargeHum = registered;
 	}
 
 	private static void onClientTick(Minecraft minecraft) {
@@ -79,7 +78,7 @@ public final class VoidSwordClientVfx {
 	private static void tickLocalHeldAndCharge(Minecraft minecraft, LocalPlayer player) {
 		if (holdsVoidSword(player)) {
 			if (clientTick % HELD_INTERVAL_TICKS == 0) {
-				spawnHeldWisps(player.level(), player, true);
+				spawnHeldWisps(clientLevel(player), player, true);
 			}
 			if (player.isUsingItem() && isUsingVoidSword(player) && clientTick % CHARGE_INTERVAL_TICKS == 0) {
 				spawnChargeConverge(player);
@@ -92,8 +91,8 @@ public final class VoidSwordClientVfx {
 		if (player == null) {
 			return;
 		}
-		spawnHeldWisps(player.level(), player, true);
-		spawnHeldWisps(player.level(), player, true);
+		spawnHeldWisps(clientLevel(player), player, true);
+		spawnHeldWisps(clientLevel(player), player, true);
 	}
 
 	public static void swordProc(SwordProcS2CPayload payload) {
@@ -227,7 +226,7 @@ public final class VoidSwordClientVfx {
 	}
 
 	private static void spawnChargeConverge(LocalPlayer player) {
-		ClientLevel level = player.level();
+		ClientLevel level = clientLevel(player);
 		ItemStack stack = player.getUseItem();
 		int total = player.getUseItemRemainingTicks();
 		int useDuration = stack.getUseDuration(player);
@@ -270,6 +269,10 @@ public final class VoidSwordClientVfx {
 			false
 		);
 		chargeSoundCooldown = 6;
+	}
+
+	private static ClientLevel clientLevel(LivingEntity entity) {
+		return (ClientLevel) entity.level();
 	}
 
 	private static Vec3 swordEffectOrigin(LivingEntity entity) {
