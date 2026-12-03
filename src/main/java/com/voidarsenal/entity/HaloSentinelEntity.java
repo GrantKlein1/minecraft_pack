@@ -47,12 +47,6 @@ public class HaloSentinelEntity extends PathfinderMob implements GeoEntity {
 	}
 
 	@Override
-	public void onAddedToLevel() {
-		super.onAddedToLevel();
-		MobAttributeFixes.pinFollowRange(this, DESIGN_FOLLOW_RANGE);
-	}
-
-	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		SentinelSynchedData.define(builder);
