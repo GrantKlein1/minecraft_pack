@@ -47,6 +47,7 @@ dependencies {
 
 	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 	productionRuntimeMods "com.geckolib:geckolib-fabric-26.3:5.5.7"
+	productionRuntimeMods "maven.modrinth:sodium:${project.sodium_version}"
 
 	runtimeOnly "maven.modrinth:sodium:${project.sodium_version}"
 	runtimeOnly "maven.modrinth:modmenu:${project.modmenu_version}"
@@ -63,22 +64,9 @@ tasks.register("runProductionClientGameTest", net.fabricmc.loom.task.prod.Client
 			throw new GradleException("Client gametest produced no latest.log under build/run")
 		}
 		def logFile = logFiles.files.max { it.lastModified() }
-		def logText = logFile.getText("UTF-8")
-
-		if (logText.contains("Mixin apply for mod voidarsenal failed")) {
-			throw new GradleException("voidarsenal mixin apply failed — see ${logFile}")
-		}
-		if (logText.contains("InvalidMixinException") && logText.contains("voidarsenal")) {
-			throw new GradleException("voidarsenal InvalidMixinException — see ${logFile}")
-		}
-		if (logText.contains("Mixin transformation of") && logText.contains("failed") && logText.contains("voidarsenal")) {
-			throw new GradleException("voidarsenal mixin transformation failed — see ${logFile}")
-		}
-		if (!logText.contains(com.voidarsenal.test.VoidArsenalClientMixinGameTest.TITLE_SCREEN_MARKER)) {
-			throw new GradleException(
-				"Client did not reach title screen (missing marker in ${logFile}). " +
-				"If the client stopped early, check for mixin errors above 'Stopping!'."
-			)
+		def verifyScript = layout.projectDirectory.file("scripts/verify-client-gametest-log.sh").asFile
+		exec {
+			commandLine "bash", verifyScript.absolutePath, logFile.absolutePath, com.voidarsenal.test.VoidArsenalClientMixinGameTest.TITLE_SCREEN_MARKER
 		}
 	}
 }

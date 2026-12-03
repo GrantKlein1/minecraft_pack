@@ -58,3 +58,13 @@ jobs:
       - name: headless client mixin smoke test
         run: ./gradlew runProductionClientGameTest --no-configuration-cache
         timeout-minutes: 25
+      - name: verify client gametest log
+        run: |
+          set -euo pipefail
+          chmod +x ./scripts/verify-client-gametest-log.sh
+          LOG="$(find build/run -name latest.log -type f -printf '%T@ %p\n' | sort -n | tail -1 | cut -d' ' -f2-)"
+          if [ -z "$LOG" ]; then
+            echo "No latest.log under build/run"
+            exit 1
+          fi
+          ./scripts/verify-client-gametest-log.sh "$LOG"
