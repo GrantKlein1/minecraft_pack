@@ -32,13 +32,13 @@ public class StalkerFreezeWhenSeenGoal extends Goal {
 
 	@Override
 	public void start() {
-		this.stalker.getEntityData().set(StalkerSynchedData.FROZEN_BY_LOOK, true);
+		StalkerSynchedData.setFrozenByLook(this.stalker, true);
 		this.stalker.getNavigation().stop();
 	}
 
 	@Override
 	public void stop() {
-		this.stalker.getEntityData().set(StalkerSynchedData.FROZEN_BY_LOOK, false);
+		StalkerSynchedData.setFrozenByLook(this.stalker, false);
 	}
 
 	@Override

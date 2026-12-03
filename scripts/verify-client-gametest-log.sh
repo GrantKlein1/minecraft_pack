@@ -4,6 +4,7 @@ set -euo pipefail
 
 LOG="${1:-}"
 MARKER="${2:-voidarsenal: client gametest reached title screen}"
+RIFT_MARKER="${3:-voidarsenal: client gametest void rift render step}"
 
 if [[ -z "$LOG" || ! -f "$LOG" ]]; then
 	echo "No client log file: ${LOG:-<unset>}" >&2
@@ -34,4 +35,16 @@ if ! grep -Fq "$MARKER" "$LOG"; then
 	exit 1
 fi
 
-echo "OK: title screen marker present; no blocked error patterns."
+if ! grep -Fq "$RIFT_MARKER" "$LOG"; then
+	echo "FAIL: void rift render marker missing: $RIFT_MARKER" >&2
+	exit 1
+fi
+
+if grep -Fq "NullPointerException" "$LOG" && grep -Fq "EntityRenderDispatcher" "$LOG"; then
+	echo "FAIL: log contains NullPointerException involving EntityRenderDispatcher" >&2
+	grep -F -n --max-count=5 "NullPointerException" "$LOG" >&2 || true
+	grep -F -n --max-count=5 "EntityRenderDispatcher" "$LOG" >&2 || true
+	exit 1
+fi
+
+echo "OK: title and rift render markers present; no blocked error patterns."

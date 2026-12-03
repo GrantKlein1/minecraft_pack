@@ -36,7 +36,7 @@ public final class StalkerCombat {
 		}
 		stalker.setLungeVisualTicks(ticks - 1);
 		if (stalker.getLungeVisualTicks() == 0) {
-			stalker.getEntityData().set(StalkerSynchedData.LUNGING, false);
+			StalkerSynchedData.setLunging(stalker, false);
 		}
 	}
 }

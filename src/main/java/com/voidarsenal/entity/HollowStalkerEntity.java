@@ -25,12 +25,11 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 
 public class HollowStalkerEntity extends Monster implements GeoEntity {
-	private static final int HURT_ANIM_TICKS = 10;
-
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 	private boolean dying;
 	private int deathAnimTicks;
 	private int lungeVisualTicks;
+	private int lungeVfxSequence;
 	private DamageSource pendingDeathSource;
 
 	public HollowStalkerEntity(EntityType<? extends Monster> type, Level level) {
@@ -80,10 +79,6 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 	@Override
 	public void tick() {
 		super.tick();
-		if (this.getHurtAnimTicksRemaining() > 0) {
-			int ticks = this.getHurtAnimTicksRemaining() - 1;
-			this.getEntityData().set(StalkerSynchedData.HURT_ANIM_TICKS, ticks);
-		}
 		StalkerDeathHandler.tickDeath(this);
 		StalkerCombat.tickLungeVisuals(this);
 		StalkerLowLightAmbience.tick(this);
@@ -91,11 +86,15 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 
 	public void beginLungeVisuals(int ticks) {
 		this.lungeVisualTicks = ticks;
-		this.getEntityData().set(StalkerSynchedData.LUNGING, true);
+		StalkerSynchedData.setLunging(this, true);
 	}
 
 	public int getLungeVisualTicks() {
 		return this.lungeVisualTicks;
+	}
+
+	public int nextLungeVfxSequence() {
+		return ++this.lungeVfxSequence;
 	}
 
 	public void setLungeVisualTicks(int lungeVisualTicks) {
@@ -110,18 +109,14 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 		if (StalkerDeathHandler.tryAbsorbFatalDamage(this, amount, source)) {
 			return true;
 		}
-		boolean hurt = super.hurtServer(level, source, amount);
-		if (hurt && this.isAlive()) {
-			this.getEntityData().set(StalkerSynchedData.HURT_ANIM_TICKS, HURT_ANIM_TICKS);
-		}
-		return hurt;
+		return super.hurtServer(level, source, amount);
 	}
 
 	public void beginDying(DamageSource source) {
 		this.dying = true;
 		this.deathAnimTicks = 0;
 		this.pendingDeathSource = source;
-		this.getEntityData().set(StalkerSynchedData.DYING, true);
+		StalkerSynchedData.setDying(this, true);
 		this.setHealth(0.5F);
 		this.getNavigation().stop();
 		this.playSound(this.getDeathSound(), this.getSoundVolume(), this.getVoicePitch());
@@ -135,7 +130,7 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 	}
 
 	public boolean isDying() {
-		return this.dying || this.getEntityData().get(StalkerSynchedData.DYING);
+		return this.dying || StalkerSynchedData.isDying(this);
 	}
 
 	public int getDeathAnimTicks() {
@@ -147,11 +142,11 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 	}
 
 	public int getHurtAnimTicksRemaining() {
-		return this.getEntityData().get(StalkerSynchedData.HURT_ANIM_TICKS);
+		return this.hurtTime;
 	}
 
 	public boolean isFrozenByLook() {
-		return this.getEntityData().get(StalkerSynchedData.FROZEN_BY_LOOK);
+		return StalkerSynchedData.isFrozenByLook(this);
 	}
 
 	@Override
