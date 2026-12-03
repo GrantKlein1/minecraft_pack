@@ -77,11 +77,15 @@ public final class VoidSwordClientVfx {
 
 	private static void tickLocalHeldAndCharge(Minecraft minecraft, LocalPlayer player) {
 		if (holdsVoidSword(player)) {
+			ClientLevel level = minecraft.level;
+			if (level == null) {
+				return;
+			}
 			if (clientTick % HELD_INTERVAL_TICKS == 0) {
-				spawnHeldWisps(clientLevel(player), player, true);
+				spawnHeldWisps(level, player, true);
 			}
 			if (player.isUsingItem() && isUsingVoidSword(player) && clientTick % CHARGE_INTERVAL_TICKS == 0) {
-				spawnChargeConverge(player);
+				spawnChargeConverge(level, player);
 				playChargeHum(minecraft, player);
 			}
 		}
@@ -91,8 +95,12 @@ public final class VoidSwordClientVfx {
 		if (player == null) {
 			return;
 		}
-		spawnHeldWisps(clientLevel(player), player, true);
-		spawnHeldWisps(clientLevel(player), player, true);
+		ClientLevel level = Minecraft.getInstance().level;
+		if (level == null) {
+			return;
+		}
+		spawnHeldWisps(level, player, true);
+		spawnHeldWisps(level, player, true);
 	}
 
 	public static void swordProc(SwordProcS2CPayload payload) {
@@ -225,8 +233,7 @@ public final class VoidSwordClientVfx {
 		}
 	}
 
-	private static void spawnChargeConverge(LocalPlayer player) {
-		ClientLevel level = clientLevel(player);
+	private static void spawnChargeConverge(ClientLevel level, LocalPlayer player) {
 		ItemStack stack = player.getUseItem();
 		int total = player.getUseItemRemainingTicks();
 		int useDuration = stack.getUseDuration(player);
@@ -258,7 +265,11 @@ public final class VoidSwordClientVfx {
 		float charge = Mth.clamp(used / (float) VoidSwordAbilities.MIN_RIFT_CHARGE_TICKS, 0.0F, 1.2F);
 		float pitch = 0.75F + charge * 0.45F;
 		float volume = 0.35F + charge * 0.25F;
-		minecraft.level.playLocalSound(
+		ClientLevel level = minecraft.level;
+		if (level == null || chargeHum == null) {
+			return;
+		}
+		level.playLocalSound(
 			player.getX(),
 			player.getY(),
 			player.getZ(),
@@ -269,10 +280,6 @@ public final class VoidSwordClientVfx {
 			false
 		);
 		chargeSoundCooldown = 6;
-	}
-
-	private static ClientLevel clientLevel(LivingEntity entity) {
-		return (ClientLevel) entity.level();
 	}
 
 	private static Vec3 swordEffectOrigin(LivingEntity entity) {
