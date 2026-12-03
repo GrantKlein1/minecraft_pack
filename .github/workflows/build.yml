@@ -25,6 +25,8 @@ jobs:
           cache-read-only: false
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
+      - name: run datagen
+        run: ./gradlew runDatagen --no-configuration-cache
       - name: build
         run: ./gradlew build
       - name: capture build artifacts
