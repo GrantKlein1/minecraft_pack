@@ -139,12 +139,13 @@ public final class DawnbladeClientVfx {
 		Vec3 look = entity.getLookAngle().scale(0.8D);
 		Vec3 at = eye.add(look);
 		int count = (int) (4 + charge * 8);
+		var random = entity.getRandom();
 		for (int i = 0; i < count; i++) {
 			level.addParticle(
 				ParticleTypes.FLAME,
-				at.x + (level.random.nextDouble() - 0.5D) * 0.4D,
-				at.y + (level.random.nextDouble() - 0.5D) * 0.4D,
-				at.z + (level.random.nextDouble() - 0.5D) * 0.4D,
+				at.x + (random.nextDouble() - 0.5D) * 0.4D,
+				at.y + (random.nextDouble() - 0.5D) * 0.4D,
+				at.z + (random.nextDouble() - 0.5D) * 0.4D,
 				-look.x * 0.02D,
 				-look.y * 0.02D,
 				-look.z * 0.02D
