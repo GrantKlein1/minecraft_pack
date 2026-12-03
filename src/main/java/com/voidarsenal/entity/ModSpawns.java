@@ -8,7 +8,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.resources.Identifier;
@@ -41,7 +41,7 @@ public final class ModSpawns {
 			ModEntityTypes.HALO_SENTINEL,
 			SpawnPlacementTypes.ON_GROUND,
 			Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-			(type, level, spawnType, pos, random) -> haloSentinelMaySpawn(level, pos)
+			(type, level, spawnType, pos, random) -> haloSentinelMaySpawn(level, pos, random)
 		);
 		BiomeModifications.addSpawn(
 			BiomeSelectors.tag(mountains),
@@ -53,8 +53,13 @@ public final class ModSpawns {
 		);
 	}
 
-	private static boolean haloSentinelMaySpawn(Level level, net.minecraft.core.BlockPos pos) {
-		if (!level.isDay()) {
+	private static boolean haloSentinelMaySpawn(
+		ServerLevelAccessor level,
+		net.minecraft.core.BlockPos pos,
+		net.minecraft.util.RandomSource random
+	) {
+		long dayTime = level.getLevel().getDayTime() % 24000L;
+		if (dayTime >= 13000L) {
 			return false;
 		}
 		if (pos.getY() < 120) {
@@ -63,6 +68,12 @@ public final class ModSpawns {
 		if (!level.canSeeSky(pos.above())) {
 			return false;
 		}
-		return Monster.checkMonsterSpawnRules(ModEntityTypes.HALO_SENTINEL, level, net.minecraft.world.entity.EntitySpawnReason.NATURAL, pos, level.getRandom());
+		return Monster.checkMonsterSpawnRules(
+			ModEntityTypes.HALO_SENTINEL,
+			level,
+			net.minecraft.world.entity.EntitySpawnReason.NATURAL,
+			pos,
+			random
+		);
 	}
 }

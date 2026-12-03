@@ -12,15 +12,12 @@ import com.voidarsenal.entity.sentinel.SentinelSynchedData;
 import com.voidarsenal.item.ModItems;
 import com.voidarsenal.sound.ModSounds;
 
-import java.util.UUID;
-
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -29,10 +26,8 @@ import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
-public class HaloSentinelEntity extends PathfinderMob implements GeoEntity, NeutralMob {
+public class HaloSentinelEntity extends PathfinderMob implements GeoEntity {
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-	private int angerTime;
-	private UUID angryAt;
 	private int beamCooldown;
 
 	public HaloSentinelEntity(EntityType<? extends HaloSentinelEntity> type, Level level) {
@@ -87,13 +82,6 @@ public class HaloSentinelEntity extends PathfinderMob implements GeoEntity, Neut
 	public void tick() {
 		super.tick();
 		SentinelCombat.tick(this);
-		if (!this.level().isClientSide() && this.getRemainingPersistentAngerTime() > 0) {
-			this.angerTime--;
-			if (this.angerTime <= 0) {
-				this.setTarget(null);
-				this.angryAt = null;
-			}
-		}
 	}
 
 	@Override
@@ -102,15 +90,16 @@ public class HaloSentinelEntity extends PathfinderMob implements GeoEntity, Neut
 			amount *= 2.0F;
 		}
 		boolean hurt = super.hurtServer(level, source, amount);
-		if (hurt && this.level().isDay() && source.getEntity() instanceof LivingEntity attacker) {
-			this.startPersistentAngerTimer();
-			this.setPersistentAngerTarget(attacker.getUUID());
-		}
 		return hurt;
 	}
 
 	public boolean canFightNow() {
-		return this.level().isDay();
+		Level level = this.level();
+		if (!level.dimensionType().hasSkyLight()) {
+			return false;
+		}
+		long dayTime = level.getDayTime() % 24000L;
+		return dayTime < 13000L;
 	}
 
 	public int getBeamCooldown() {
@@ -137,31 +126,6 @@ public class HaloSentinelEntity extends PathfinderMob implements GeoEntity, Neut
 	@Override
 	public AnimatableInstanceCache getAnimatableInstanceCache() {
 		return this.cache;
-	}
-
-	@Override
-	public int getRemainingPersistentAngerTime() {
-		return this.angerTime;
-	}
-
-	@Override
-	public void setRemainingPersistentAngerTime(int angerTime) {
-		this.angerTime = angerTime;
-	}
-
-	@Override
-	public UUID getPersistentAngerTarget() {
-		return this.angryAt;
-	}
-
-	@Override
-	public void setPersistentAngerTarget(UUID angryAt) {
-		this.angryAt = angryAt;
-	}
-
-	@Override
-	public void startPersistentAngerTimer() {
-		this.setRemainingPersistentAngerTime(20 * 30);
 	}
 
 	@Override
