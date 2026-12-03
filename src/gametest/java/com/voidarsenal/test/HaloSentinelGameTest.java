@@ -18,6 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.phys.Vec3;
 
 public class HaloSentinelGameTest {
 	@GameTest
@@ -62,8 +63,11 @@ public class HaloSentinelGameTest {
 	public void haloSentinelAttacksPlayerRepeatedly(GameTestHelper helper) {
 		BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 2));
 		ServerLevel level = helper.getLevel();
-		level.getLevelData().setDayTime(1000L);
 		level.getServer().setDifficulty(Difficulty.NORMAL, false);
+		level.getServer().getCommands().performPrefixedCommand(
+			level.getServer().createCommandSourceStack().withPermission(4).withLevel(level).withPosition(Vec3.atCenterOf(origin)),
+			"time set day"
+		);
 
 		HaloSentinelEntity sentinel = ModEntityTypes.HALO_SENTINEL.create(
 			level,
