@@ -25,4 +25,5 @@ Add a row only after checking Fabric docs, Fabric API source, or `.\gradlew.bat 
 | Spawn placement (26.3) | `SpawnPlacementType.ON_GROUND` | `SpawnPlacementTypes.ON_GROUND` | `compileJava` 26.3 |
 | Entity loot on builder | `EntityType.Builder.lootTable(...)` | Datapack `data/<modid>/loot_table/entities/<mob>.json` (vanilla entity loot path) | `compileJava` 26.3 |
 | Attack swing (item) | `swing_animation` NBT / old single component | `DataComponents.ATTACK_ANIMATION` + `net.minecraft.world.item.component.SwingAnimation` + `SwingAnimationType` (`WHACK`, `STAB`, `NONE`) | Minecraft wiki / 26.3 snapshot |
-| First-person held item | `MultiBufferSource` in `ItemInHandRenderer.renderArmWithItem` (pre-26.x samples) | `SubmitNodeCollector` arg on `renderArmWithItem` / `renderHandsWithItems` (26.x) | Trainguy9512/locomotion `MixinItemInHandRenderer.java` |
+| First-person held item | `ItemInHandRenderer`, `MultiBufferSource` (pre-26.3) | `net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer.submitArmWithItem` + `SubmitNodeCollector` | pajicadvance/rearm + Blexyel/simple-camera-tweaks 26.3 |
+| PoseStack rotation (26.3) | `mulPose(Quaternionf)` from `Axis.*.rotationDegrees` | `mulPose(Transformation)` (`com.mojang.math.Transformation` + `org.joml.Quaternionf`) | CI `compileClientJava` 26.3 |

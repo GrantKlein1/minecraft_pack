@@ -4,9 +4,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.voidarsenal.client.sword.VoidSwordSwingTransforms;
 import com.voidarsenal.item.ModItems;
 
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.ItemInHandRenderer;
+import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 
@@ -15,31 +16,32 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(ItemInHandRenderer.class)
+@Mixin(FirstPersonHandsAndItemsRenderer.class)
 public class ExampleClientMixin {
 	@Inject(
-		method = "renderArmWithItem",
+		method = "submitArmWithItem",
 		at = @At(
 			value = "INVOKE",
-			target = "Lnet/minecraft/client/renderer/entity/ItemRenderer;renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;II)V",
-			shift = At.Shift.BEFORE
+			target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V",
+			shift = At.Shift.AFTER
 		)
 	)
 	private void voidarsenal$voidSwordExtraSwing(
-		AbstractClientPlayer player,
-		float partialTick,
-		float pitch,
+		PlayerRenderState playerState,
+		FirstPersonHandsAndItemsRenderState state,
+		float partialTicks,
+		float xRot,
 		InteractionHand hand,
-		float swingProgress,
-		ItemStack item,
-		float equippedProgress,
+		float attack,
+		ItemStack itemStack,
+		float inverseArmHeight,
 		PoseStack poseStack,
-		SubmitNodeCollector nodeCollector,
-		int packedLight,
+		SubmitNodeCollector submitNodeCollector,
+		int lightCoords,
 		CallbackInfo ci
 	) {
-		if (swingProgress > 0.001F && item.is(ModItems.VOID_SWORD)) {
-			VoidSwordSwingTransforms.applyExtraSwingRotation(poseStack, swingProgress);
+		if (attack > 0.001F && itemStack.is(ModItems.VOID_SWORD)) {
+			VoidSwordSwingTransforms.applyExtraSwingRotation(poseStack, attack);
 		}
 	}
 }
