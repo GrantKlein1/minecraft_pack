@@ -18,7 +18,7 @@ public class ModBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
 
 	@Override
 	protected void addTags(HolderLookup.Provider registryLookup) {
-		builder(ModTags.INCORRECT_FOR_VOIDSTEEL_TOOL).addTag(BlockTags.INCORRECT_FOR_DIAMOND_TOOL);
+		builder(ModTags.INCORRECT_FOR_VOIDSTEEL_TOOL).addOptionalTag(BlockTags.INCORRECT_FOR_DIAMOND_TOOL);
 	}
 
 	@Override
