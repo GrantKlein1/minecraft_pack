@@ -3,8 +3,9 @@ package com.voidarsenal;
 import com.voidarsenal.entity.ModEntityTypes;
 import com.voidarsenal.entity.ModSpawns;
 import com.voidarsenal.item.ModItems;
-import com.voidarsenal.network.ModPayloads;
 import com.voidarsenal.armor.VoidArmorEffects;
+import com.voidarsenal.network.ModPayloads;
+import com.voidarsenal.network.ModServerPayloads;
 import com.voidarsenal.particle.ModParticles;
 import com.voidarsenal.sound.ModSounds;
 
@@ -22,6 +23,7 @@ public class VoidArsenalMod implements ModInitializer {
 		ModSounds.register();
 		ModParticles.register();
 		ModPayloads.register();
+		ModServerPayloads.register();
 		VoidArmorEffects.register();
 		ModEntityTypes.register();
 		ModSpawns.register();

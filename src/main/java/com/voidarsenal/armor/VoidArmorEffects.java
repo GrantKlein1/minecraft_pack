@@ -26,7 +26,6 @@ public final class VoidArmorEffects {
 	}
 
 	public static void register() {
-		VoidArmorServerNetworking.register();
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				tickPlayer(player);
