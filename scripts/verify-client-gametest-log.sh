@@ -6,6 +6,7 @@ LOG="${1:-}"
 MARKER="${2:-voidarsenal: client gametest reached title screen}"
 RIFT_MARKER="${3:-voidarsenal: client gametest void rift render step}"
 HELD_MARKER="${4:-voidarsenal: client gametest void sword held effect step}"
+DAWN_HELD_MARKER="${5:-voidarsenal: client gametest dawnblade held effect step}"
 
 if [[ -z "$LOG" || ! -f "$LOG" ]]; then
 	echo "No client log file: ${LOG:-<unset>}" >&2
@@ -46,6 +47,11 @@ if ! grep -Fq "$HELD_MARKER" "$LOG"; then
 	exit 1
 fi
 
+if ! grep -Fq "$DAWN_HELD_MARKER" "$LOG"; then
+	echo "FAIL: dawnblade held effect marker missing: $DAWN_HELD_MARKER" >&2
+	exit 1
+fi
+
 if grep -Fq "NullPointerException" "$LOG" && grep -Fq "EntityRenderDispatcher" "$LOG"; then
 	echo "FAIL: log contains NullPointerException involving EntityRenderDispatcher" >&2
 	grep -F -n --max-count=5 "NullPointerException" "$LOG" >&2 || true
@@ -53,4 +59,4 @@ if grep -Fq "NullPointerException" "$LOG" && grep -Fq "EntityRenderDispatcher" "
 	exit 1
 fi
 
-echo "OK: title, rift render, and held-sword markers present; no blocked error patterns."
+echo "OK: title, rift render, held-sword, and dawnblade-held markers present; no blocked error patterns."

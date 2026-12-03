@@ -1,0 +1,53 @@
+schema: 1
+kind: weapon
+id: dawnblade
+display_name: Dawnblade
+lore:
+  - "Radiance — strikes mark foes; radiant targets take extra harm and can mend the wielder."
+  - "Sunburst — hold release a sky-pillar at your aim."
+  - "Aegis Flare (R) — golden dome that turns aside projectiles."
+rarity: rare
+tier: diamond_plus
+weapon_type: sword
+
+material:
+  id: dawnsteel
+  attack_damage_bonus: 4.0
+  mining_speed: 8.5
+  durability: 1900
+  enchantability: 12
+  repair_items: [voidarsenal:dawnsteel_ingot]
+  mines_like: diamond
+
+stats:
+  attack_damage: 8.0
+  attack_speed: 1.6
+  durability: 1900
+  enchantability: 12
+  fire_resistant: false
+  special: "Radiance on hit (25%); Sunburst on charged release; Aegis Flare on R."
+
+vanilla_compare:
+  void_sword: {damage: 7.5, speed: 1.6, dps: 12.0, durability: 1800, enchant: 12}
+  netherite_sword: {damage: 8, speed: 1.6, dps: 12.8, durability: 2031, enchant: 15}
+
+recipe:
+  type: shaped
+  pattern: [" I ", " C ", " S "]
+  key: {I: voidarsenal:dawnsteel_ingot, C: voidarsenal:sunheart_core, S: minecraft:stick}
+  result_count: 1
+
+loot: []
+
+assets:
+  texture: src/main/resources/assets/voidarsenal/textures/item/dawnblade.png
+  model_parent: handheld
+  concept_dir: art/dawnblade/
+
+animations: []
+tests:
+  - "main-hand attack damage == 8.0 and attack speed == 1.6"
+  - "max durability == 1900; repairable with voidarsenal:dawnsteel_ingot"
+  - "in #minecraft:swords"
+  - "recipe voidarsenal:dawnblade crafts 1"
+notes: "One step above Dawnsteel tier; Sunburst min charge 20 ticks; Aegis 15s CD; Sunburst 8s CD."

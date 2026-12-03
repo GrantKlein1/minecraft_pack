@@ -20,6 +20,7 @@ public class ModItemTagProvider extends FabricTagsProvider.ItemTagsProvider {
 	@Override
 	protected void addTags(HolderLookup.Provider registryLookup) {
 		builder(ItemTags.SWORDS).add(ModItemIds.VOID_SWORD);
+		builder(ItemTags.SWORDS).add(ModItemIds.DAWNBLADE);
 		builder(ModTags.REPAIRS_VOIDSTEEL).add(ModItemIds.VOIDSTEEL_INGOT);
 		builder(ModTags.REPAIRS_VOIDHEART).add(ModItemIds.VOIDHEART_CORE);
 		builder(ItemTags.HEAD_ARMOR).add(ModItemIds.VOIDSTEEL_HELMET);

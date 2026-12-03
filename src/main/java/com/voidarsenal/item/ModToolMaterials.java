@@ -14,6 +14,15 @@ public final class ModToolMaterials {
 		ModTags.REPAIRS_VOIDSTEEL
 	);
 
+	public static final ToolMaterial DAWNSTEEL = new ToolMaterial(
+		ModTags.INCORRECT_FOR_DAWNSTEEL_TOOL,
+		1900,
+		8.5F,
+		4.0F,
+		12,
+		ModTags.REPAIRS_DAWNSTEEL
+	);
+
 	private ModToolMaterials() {
 	}
 }

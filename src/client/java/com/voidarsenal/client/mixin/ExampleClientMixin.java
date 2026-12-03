@@ -1,6 +1,7 @@
 package com.voidarsenal.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.voidarsenal.client.dawnblade.DawnbladeSwingTransforms;
 import com.voidarsenal.client.sword.VoidSwordSwingTransforms;
 import com.voidarsenal.item.ModItems;
 
@@ -43,6 +44,9 @@ public class ExampleClientMixin {
 	) {
 		if (attack > 0.001F && itemStack.is(ModItems.VOID_SWORD)) {
 			VoidSwordSwingTransforms.applyExtraSwingRotation(poseStack, attack);
+		}
+		if (attack > 0.001F && itemStack.is(ModItems.DAWNBLADE)) {
+			DawnbladeSwingTransforms.applyExtraSwingRotation(poseStack, attack);
 		}
 	}
 }

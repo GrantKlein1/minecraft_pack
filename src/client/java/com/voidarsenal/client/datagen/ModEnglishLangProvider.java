@@ -21,6 +21,11 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 	public void generateTranslations(HolderLookup.Provider registryLookup, TranslationBuilder translationBuilder) {
 		translationBuilder.add("itemGroup.voidarsenal", "Void Arsenal");
 		translationBuilder.add(ModItems.VOID_SWORD, "Void Sword");
+		translationBuilder.add(ModItems.DAWNBLADE, "Dawnblade");
+		translationBuilder.add("item.voidarsenal.dawnblade.lore.radiance", "Radiance: 25% on hit (4s) — extra damage; heal on radiant foes");
+		translationBuilder.add("item.voidarsenal.dawnblade.lore.sunburst", "Sunburst: hold 1s, release — sky pillar + knockback");
+		translationBuilder.add("item.voidarsenal.dawnblade.lore.aegis", "Aegis Flare (R): golden dome deflects projectiles");
+		translationBuilder.add("effect.voidarsenal.radiance", "Radiance");
 		translationBuilder.add(ModItems.VOID_SHARD, "Void Shard");
 		translationBuilder.add(ModItems.VOIDSTEEL_INGOT, "Voidsteel Ingot");
 		translationBuilder.add(ModItems.VOIDSTEEL_HELMET, "Voidsteel Helmet");
@@ -53,6 +58,8 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		translationBuilder.add("subtitles.voidarsenal.entity.hollow_stalker.attack", "Hollow Stalker attacks");
 		translationBuilder.add("subtitles.voidarsenal.entity.void_dash", "Void dashes");
 		translationBuilder.add("subtitles.voidarsenal.item.void_sword.proc", "Void Sword hums");
+		translationBuilder.add("subtitles.voidarsenal.item.dawnblade.sunburst", "Dawnblade sunburst");
+		translationBuilder.add("subtitles.voidarsenal.item.dawnblade.aegis", "Dawnblade aegis flare");
 		translationBuilder.add("subtitles.voidarsenal.item.armor.equip_voidsteel", "Voidsteel armor equips");
 		translationBuilder.add("subtitles.voidarsenal.item.armor.equip_voidheart", "Voidheart armor equips");
 		translationBuilder.add("subtitles.voidarsenal.item.armor.voidsteel_effect", "Voidsteel pulses");

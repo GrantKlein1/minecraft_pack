@@ -9,6 +9,7 @@ import net.minecraft.world.item.Item;
 
 public final class ModItems {
 	public static Item VOID_SWORD;
+	public static Item DAWNBLADE;
 	public static Item VOID_SHARD;
 	public static Item VOIDSTEEL_INGOT;
 	public static Item VOIDSTEEL_HELMET;
@@ -52,6 +53,11 @@ public final class ModItems {
 			.sword(ModToolMaterials.VOIDSTEEL, 3.0F, -2.4F)
 			.setId(ModItemIds.VOID_SWORD);
 		VOID_SWORD = register(ModItemIds.VOID_SWORD, new VoidSwordItem(swordProps));
+
+		Item.Properties dawnbladeProps = new Item.Properties()
+			.sword(ModToolMaterials.DAWNSTEEL, 3.0F, -2.4F)
+			.setId(ModItemIds.DAWNBLADE);
+		DAWNBLADE = register(ModItemIds.DAWNBLADE, new DawnbladeItem(dawnbladeProps));
 
 		VOIDSTEEL_HELMET = registerArmor(ArmorType.HELMET, ModItemIds.VOIDSTEEL_HELMET);
 		VOIDSTEEL_CHESTPLATE = registerArmor(ArmorType.CHESTPLATE, ModItemIds.VOIDSTEEL_CHESTPLATE);
