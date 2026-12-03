@@ -1,7 +1,9 @@
 package com.voidarsenal.test;
 
+import com.voidarsenal.client.sword.VoidSwordClientVfx;
 import com.voidarsenal.entity.HollowStalkerEntity;
 import com.voidarsenal.entity.ModEntityTypes;
+import com.voidarsenal.item.ModItems;
 import com.voidarsenal.sword.VoidRiftEntity;
 import com.voidarsenal.sword.VoidRiftRegistration;
 
@@ -18,6 +20,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 import org.apache.commons.lang3.function.FailableConsumer;
@@ -90,6 +93,19 @@ public final class VoidArsenalClientMixinGameTest implements FabricClientGameTes
 			});
 
 			LOGGER.info(RIFT_RENDER_MARKER);
+
+			runOnServerUnchecked(server, minecraftServer -> {
+				ServerPlayer player = connection.getServerPlayer();
+				player.getInventory().setItem(player.getInventory().getSelectedSlot(), new ItemStack(ModItems.VOID_SWORD));
+			});
+			context.waitTicks(6);
+			runOnClientUnchecked(context, client -> {
+				if (client.player != null) {
+					VoidSwordClientVfx.runHeldEffectSelfTest(client.player);
+				}
+			});
+			context.waitTicks(4);
+			LOGGER.info(VoidSwordClientVfx.HELD_EFFECT_GAMETEST_MARKER);
 		}
 	}
 

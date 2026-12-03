@@ -5,6 +5,7 @@ import com.voidarsenal.client.entity.renderer.VoidRiftEntityRenderer;
 import com.voidarsenal.client.armor.VoidArmorEmissivePulse;
 import com.voidarsenal.client.network.ModClientPayloads;
 import com.voidarsenal.client.particle.ModParticleFactories;
+import com.voidarsenal.client.sword.VoidSwordClientVfx;
 import com.voidarsenal.entity.ModEntityTypes;
 import com.voidarsenal.sword.VoidRiftRegistration;
 
@@ -15,6 +16,7 @@ public class VoidArsenalClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		ModKeyMappings.register();
+		VoidSwordClientVfx.ensureChargeSound();
 		ModParticleFactories.register();
 		ModClientPayloads.register();
 		VoidArmorEmissivePulse.register();

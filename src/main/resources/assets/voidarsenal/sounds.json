@@ -35,6 +35,12 @@
     ],
     "subtitle": "subtitles.voidarsenal.item.void_sword.proc"
   },
+  "item.void_sword.charge": {
+    "sounds": [
+      "voidarsenal:item/void_sword/charge"
+    ],
+    "subtitle": "subtitles.voidarsenal.item.void_sword.proc"
+  },
   "item.armor.equip_voidsteel": {
     "sounds": [
       "voidarsenal:item/armor/equip_voidsteel"
