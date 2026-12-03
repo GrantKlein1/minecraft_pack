@@ -471,70 +471,175 @@ def load_git_texture(root: Path, rel: str, ref: str = "origin/main") -> Image.Im
     return Image.open(BytesIO(data)).convert("RGBA")
 
 
+def _pixel_lum(c: tuple[int, ...]) -> float:
+    return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+
+
+def _is_worn_accent(c: tuple[int, int, int]) -> bool:
+    if c[1] > 115 and c[2] > 95 and c[0] < 100:
+        return True
+    if c[0] > 155 and c[1] < 110 and c[2] > 75:
+        return True
+    return False
+
+
+def _locate_uv_face(x: int, y: int) -> tuple[str, str, int, int, int, int, int, int] | None:
+    for part, box in (("head", HEAD), ("body", BODY), ("arm", ARM), ("leg", LEG), ("boot", LEG)):
+        for fname, (u, v, w, h) in rects(box).items():
+            if u <= x < u + w and v <= y < v + h:
+                return fname, part, u, v, w, h, x - u, y - v
+    return None
+
+
+def _face_luminance_stats(main: Image.Image) -> dict[tuple[str, str, int, int, int, int], tuple[float, float]]:
+    buckets: dict[tuple, list[float]] = {}
+    for y in range(main.height):
+        for x in range(main.width):
+            r, g, b, a = main.getpixel((x, y))
+            if a < 16:
+                continue
+            loc = _locate_uv_face(x, y)
+            if not loc:
+                continue
+            key = loc[:6]
+            buckets.setdefault(key, []).append(_pixel_lum((r, g, b)))
+    return {k: (min(v), max(v)) for k, v in buckets.items()}
+
+
+def _add_worn_plate_rivets(im: Image.Image, main: Image.Image) -> None:
+    px = im.load()
+    mp = main.load()
+    accent = TEAL_RIVET
+    for part, box in (("head", HEAD), ("body", BODY), ("arm", ARM), ("leg", LEG)):
+        u, v, w, h = rects(box)["north"]
+        if w < 3 or h < 4:
+            continue
+        for rx in (1, w - 2):
+            if w > 3:
+                for ly in (min(2, h // 3), max(h - 3, h // 2)):
+                    gx, gy = u + rx, v + ly
+                    if mp[gx, gy][3] > 16:
+                        px[gx, gy] = accent + (255,)
+
+
+def _apply_worn_icon_cracks(im: Image.Image, main: Image.Image, material_id: str) -> None:
+    """Match Voidheart item icon crack style on north-facing UV panels."""
+    px = im.load()
+    mp = main.load()
+    for part, box in (("head", HEAD), ("body", BODY), ("arm", ARM), ("leg", LEG)):
+        u, v, w, h = rects(box)["north"]
+        opa = {
+            (x, y)
+            for y in range(h)
+            for x in range(w)
+            if mp[u + x, v + y][3] > 16 and px[u + x, v + y][3] > 16
+        }
+        if not opa:
+            continue
+        cracks = _crack_map(f"{material_id}_{part}", opa)
+        for (lx, ly), role in cracks.items():
+            col = MAGENTA_CORE if role == "core" else MAGENTA_DIM
+            px[u + lx, v + ly] = col + (255,)
+
+
+def enhance_worn_layer(
+    main: Image.Image,
+    material_id: str,
+    *,
+    void_cracks: bool = False,
+    plate_every: int = 3,
+) -> Image.Image:
+    """Remap main's speckled metal onto the icon material ramp without losing per-pixel variation."""
+    ramp = [parse_hex(MATERIAL_ICON_RAMPS[material_id][k]) for k in ("outline", "shadow", "mid", "light", "spec")]
+    stats = _face_luminance_stats(main)
+    out = Image.new("RGBA", main.size, (0, 0, 0, 0))
+    for y in range(main.height):
+        for x in range(main.width):
+            r, g, b, a = main.getpixel((x, y))
+            if a < 16:
+                continue
+            if _is_worn_accent((r, g, b)):
+                out.putpixel((x, y), (r, g, b, a))
+                continue
+            loc = _locate_uv_face(x, y)
+            lmain = _pixel_lum((r, g, b))
+            if loc:
+                fname, _part, u, v, w, h, lx, ly = loc
+                key = loc[:6]
+                lmin, lmax = stats.get(key, (lmain, lmain))
+                span = max(4.0, lmax - lmin)
+                t = (lmain - lmin) / span
+                if ly == 0:
+                    t = min(1.0, t + 0.18)
+                if ly == h - 1:
+                    t = max(0.0, t - 0.18)
+                if fname in ("north", "west", "up") and lx == 0:
+                    t = min(1.0, t + 0.12)
+                if fname in ("south", "east") and lx == w - 1:
+                    t = max(0.0, t - 0.12)
+                if plate_every > 0 and h > 2:
+                    if ly > 0 and (ly % plate_every) == plate_every - 1:
+                        t = 0.0
+                    elif (ly % plate_every) == 0:
+                        t = min(1.0, t + 0.1)
+                t = max(0.0, min(1.0, t))
+                idx = t * 4.0
+                i0 = max(0, min(4, int(idx)))
+                i1 = min(4, i0 + 1)
+                frac = idx - i0
+                col = tuple(
+                    int(ramp[i0][c] * (1.0 - frac) + ramp[i1][c] * frac) for c in range(3)
+                )
+            else:
+                t = max(0.0, min(1.0, lmain / max(lmain, 80)))
+                idx = t * 4.0
+                i0, i1 = min(4, int(idx)), min(4, int(idx) + 1)
+                frac = idx - int(idx)
+                col = tuple(int(ramp[i0][c] * (1 - frac) + ramp[i1][c] * frac) for c in range(3))
+            out.putpixel((x, y), col + (a,))
+    _add_worn_plate_rivets(out, main)
+    if void_cracks:
+        _apply_worn_icon_cracks(out, main, material_id)
+    return out
+
+
+def alpha_mask_ok(before: Image.Image, after: Image.Image) -> bool:
+    for y in range(before.height):
+        for x in range(before.width):
+            if (before.getpixel((x, y))[3] > 0) != (after.getpixel((x, y))[3] > 0):
+                return False
+    return True
+
+
 def publish_void_arsenal_depth(root: Path) -> Path:
-    """Repaint worn layers, deepen item icons + ingot, rebuild emissive masks, write contact sheet."""
-    specs = [
-        ("voidsteel", root / "content/specs/armor/voidsteel.yaml", False),
-        ("voidheart", root / "content/specs/armor/voidheart.yaml", True),
+    """Enhance worn equipment layers from main; leaves item icons and ingot unchanged."""
+    worn_sets = [
+        ("voidsteel", False),
+        ("voidheart", True),
     ]
     emissive_cfg = {
         "voidsteel": [(0x10, 0xD4, 0xC6), (0x41, 0x22, 0x65)],
         "voidheart": [(0xFF, 0x6B, 0xB8), (0xE8, 0x3A, 0x8C), (0x10, 0xD4, 0xC6), (0x8E, 0x24, 0x58)],
     }
     rows: list[tuple[str, Image.Image, Image.Image, int]] = []
+    base = "src/main/resources/assets/voidarsenal/textures/entity/equipment"
 
-    for set_id, spec_path, void_cracks in specs:
-        spec = load_yaml(str(spec_path))
-        st = spec.setdefault("style", {})
-        st["depth_ramp"] = True
-        st["void_cracks"] = void_cracks
-        st["seed"] = "voidheart_worn_v4" if void_cracks else "voidsteel_worn_v4"
-        hum, leg = paint(spec)
-        assets = spec.get("assets", {})
-        worn = assets.get("worn_textures", {})
-        hum_rel = worn.get("humanoid", "").replace("\\", "/")
-        leg_rel = worn.get("humanoid_leggings", "").replace("\\", "/")
-        for rel, im, label in (
-            (hum_rel, hum, f"Void{'heart' if void_cracks else 'steel'} body"),
-            (leg_rel, leg, f"Void{'heart' if void_cracks else 'steel'} leggings"),
-        ):
-            if not rel:
-                continue
+    for set_id, void_cracks in worn_sets:
+        display = "Voidheart" if void_cracks else "Voidsteel"
+        for kind, label in (("humanoid", "body"), ("humanoid_leggings", "leggings")):
+            rel = f"{base}/{kind}/{set_id}.png"
             old = load_git_texture(root, rel)
-            dest = root / rel
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            im.save(dest)
-            rows.append((label, old, im, 4))
-            em = emissive_mask_from_layer(im, emissive_cfg[set_id])
-            em_rel = rel.replace(f"/{set_id}.png", f"/{set_id}_emissive.png")
-            em.save(root / em_rel)
-
-        items = assets.get("item_textures", {})
-        for piece, rel in items.items():
-            rel = rel.replace("\\", "/")
-            old = load_git_texture(root, rel)
-            new = paint_item_icon(
-                old,
-                material_id=set_id,
-                piece=piece,
-                void_cracks=void_cracks,
-            )
-            if not silhouette_ok(old, new):
-                raise SystemExit(f"silhouette changed for {rel}")
+            new = enhance_worn_layer(old, set_id, void_cracks=void_cracks)
+            if not alpha_mask_ok(old, new):
+                raise SystemExit(f"alpha layout changed for {rel}")
             dest = root / rel
             dest.parent.mkdir(parents=True, exist_ok=True)
             new.save(dest)
-            title = f"Void{'heart' if void_cracks else 'steel'} {piece}"
-            rows.append((title, old, new, 16))
-
-    ingot_rel = "src/main/resources/assets/voidarsenal/textures/item/voidsteel_ingot.png"
-    old_ingot = load_git_texture(root, ingot_rel)
-    new_ingot = paint_ingot_icon(old_ingot)
-    if not silhouette_ok(old_ingot, new_ingot):
-        raise SystemExit("silhouette changed for voidsteel_ingot")
-    (root / ingot_rel).parent.mkdir(parents=True, exist_ok=True)
-    new_ingot.save(root / ingot_rel)
-    rows.append(("Voidsteel ingot", old_ingot, new_ingot, 16))
+            rows.append((f"{display} {label}", old, new, 4))
+            em = emissive_mask_from_layer(new, emissive_cfg[set_id])
+            em_rel = f"{base}/{kind}/{set_id}_emissive.png"
+            em.save(root / em_rel)
+            print(f"wrote {rel}")
 
     contact = root / "art/void_armor_depth_contact_sheet.png"
     _depth_contact_sheet(rows, contact)
