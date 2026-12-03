@@ -22,6 +22,7 @@ public final class ModItems {
 	public static Item VOIDHEART_LEGGINGS;
 	public static Item VOIDHEART_BOOTS;
 	public static Item HOLLOW_STALKER_SPAWN_EGG;
+	public static Item HALO_SENTINEL_SPAWN_EGG;
 
 	public static Item SUN_SHARD;
 	public static Item DAWNSTEEL_INGOT;
@@ -80,6 +81,15 @@ public final class ModItems {
 				new Item.Properties()
 					.spawnEgg(ModEntityTypes.HOLLOW_STALKER)
 					.setId(ModItemIds.HOLLOW_STALKER_SPAWN_EGG)
+			)
+		);
+
+		HALO_SENTINEL_SPAWN_EGG = register(
+			ModItemIds.HALO_SENTINEL_SPAWN_EGG,
+			new Item(
+				new Item.Properties()
+					.spawnEgg(ModEntityTypes.HALO_SENTINEL)
+					.setId(ModItemIds.HALO_SENTINEL_SPAWN_EGG)
 			)
 		);
 

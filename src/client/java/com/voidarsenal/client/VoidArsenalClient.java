@@ -1,5 +1,6 @@
 package com.voidarsenal.client;
 
+import com.voidarsenal.client.entity.renderer.HaloSentinelRenderer;
 import com.voidarsenal.client.entity.renderer.HollowStalkerRenderer;
 import com.voidarsenal.client.entity.renderer.VoidRiftEntityRenderer;
 import com.voidarsenal.client.armor.VoidArmorEmissivePulse;
@@ -22,6 +23,7 @@ public class VoidArsenalClient implements ClientModInitializer {
 		VoidArmorEmissivePulse.register();
 		VoidRiftRegistration.ensureRegistered();
 		EntityRendererRegistry.register(ModEntityTypes.HOLLOW_STALKER, HollowStalkerRenderer::new);
+		EntityRendererRegistry.register(ModEntityTypes.HALO_SENTINEL, HaloSentinelRenderer::new);
 		EntityRendererRegistry.register(VoidRiftRegistration.VOID_RIFT, VoidRiftEntityRenderer::new);
 	}
 }

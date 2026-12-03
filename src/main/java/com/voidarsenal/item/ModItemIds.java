@@ -22,6 +22,7 @@ public final class ModItemIds {
 	public static final ResourceKey<Item> VOIDHEART_LEGGINGS = item("voidheart_leggings");
 	public static final ResourceKey<Item> VOIDHEART_BOOTS = item("voidheart_boots");
 	public static final ResourceKey<Item> HOLLOW_STALKER_SPAWN_EGG = item("hollow_stalker_spawn_egg");
+	public static final ResourceKey<Item> HALO_SENTINEL_SPAWN_EGG = item("halo_sentinel_spawn_egg");
 
 	public static final ResourceKey<Item> SUN_SHARD = item("sun_shard");
 	public static final ResourceKey<Item> DAWNSTEEL_INGOT = item("dawnsteel_ingot");

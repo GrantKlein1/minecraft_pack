@@ -46,6 +46,7 @@ public final class ModCreativeTabs {
 					entries.accept(ModItems.VOIDHEART_LEGGINGS);
 					entries.accept(ModItems.VOIDHEART_BOOTS);
 					entries.accept(ModItems.HOLLOW_STALKER_SPAWN_EGG);
+					entries.accept(ModItems.HALO_SENTINEL_SPAWN_EGG);
 					entries.accept(ModBlocks.DAWNSTONE_ORE);
 					entries.accept(ModItems.SUN_SHARD);
 					entries.accept(ModItems.DAWNSTEEL_INGOT);

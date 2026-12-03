@@ -24,7 +24,8 @@ public final class DawnbladeItemProperties {
 		ItemLore lore = new ItemLore(List.of(
 			Component.translatable("item.voidarsenal.dawnblade.lore.radiance"),
 			Component.translatable("item.voidarsenal.dawnblade.lore.sunburst"),
-			Component.translatable("item.voidarsenal.dawnblade.lore.aegis")
+			Component.translatable("item.voidarsenal.dawnblade.lore.aegis"),
+			Component.translatable("item.voidarsenal.dawnblade.lore.stalker")
 		));
 		return properties
 			.component(DataComponents.ATTACK_ANIMATION, ATTACK_ANIMATION)

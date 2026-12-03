@@ -182,11 +182,38 @@ def gate_vanilla_bases(root: str) -> list[str]:
     return errs
 
 
+def gate_halo_sentinel_art(root: str) -> list[str]:
+    errs = []
+    for rel in (
+        "art/halo_sentinel/gen/concept_c.png",
+        "art/halo_sentinel/gen/texture_ref.png",
+        "art/halo_sentinel/gen/turnaround_ref.png",
+    ):
+        if not os.path.isfile(os.path.join(root, rel)):
+            errs.append(f"missing art base {rel}")
+    contact = os.path.join(root, "art/halo_sentinel_contact_sheet.png")
+    if not os.path.isfile(contact):
+        errs.append("missing art/halo_sentinel_contact_sheet.png")
+    tex = os.path.join(root, "src/main/resources/assets/voidarsenal/textures/entity/halo_sentinel.png")
+    stalker = os.path.join(root, "src/main/resources/assets/voidarsenal/textures/entity/hollow_stalker.png")
+    if not os.path.isfile(tex):
+        errs.append("missing installed textures/entity/halo_sentinel.png (run generate_halo_sentinel_mob_assets.py --install)")
+        return errs
+    im = Image.open(tex).convert("RGBA")
+    cols = {px[:3] for px in im.getdata() if px[3] > 0}
+    if len(cols) < MIN_OPAQUE_COLORS:
+        errs.append(f"halo_sentinel.png: only {len(cols)} opaque colours (need >={MIN_OPAQUE_COLORS})")
+    if os.path.isfile(stalker) and open(tex, "rb").read() == open(stalker, "rb").read():
+        errs.append("halo_sentinel.png is byte-identical to hollow_stalker.png")
+    return errs
+
+
 def run_all(root: str, *, check_vanilla: bool) -> int:
     errors: list[str] = []
     errors += gate_min_colors(root)
     errors += gate_no_duplicates(root)
     errors += gate_dawnblade_art(root)
+    errors += gate_halo_sentinel_art(root)
     errors += gate_concept_md5(root)
     if check_vanilla:
         errors += gate_vanilla_bases(root)

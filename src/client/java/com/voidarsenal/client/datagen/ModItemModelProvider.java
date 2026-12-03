@@ -37,6 +37,7 @@ public class ModItemModelProvider extends FabricModelProvider {
 		itemModelGenerator.generateFlatItem(ModItems.VOIDHEART_LEGGINGS, ModelTemplates.FLAT_ITEM);
 		itemModelGenerator.generateFlatItem(ModItems.VOIDHEART_BOOTS, ModelTemplates.FLAT_ITEM);
 		itemModelGenerator.generateFlatItem(ModItems.HOLLOW_STALKER_SPAWN_EGG, ModelTemplates.FLAT_ITEM);
+		itemModelGenerator.generateFlatItem(ModItems.HALO_SENTINEL_SPAWN_EGG, ModelTemplates.FLAT_ITEM);
 		itemModelGenerator.generateFlatItem(ModItems.SUN_SHARD, ModelTemplates.FLAT_ITEM);
 		itemModelGenerator.generateFlatItem(ModItems.DAWNSTEEL_INGOT, ModelTemplates.FLAT_ITEM);
 		itemModelGenerator.generateFlatItem(ModItems.DAWNSTEEL_HELMET, ModelTemplates.FLAT_ITEM);
