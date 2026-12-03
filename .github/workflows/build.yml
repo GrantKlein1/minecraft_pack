@@ -77,15 +77,7 @@ jobs:
           set -euo pipefail
           chmod +x ./scripts/verify-client-gametest-log.sh
           MARKER='voidarsenal: client gametest reached title screen'
-          LOG=""
-          for candidate in build/client-gametest-console.log run/logs/latest.log build/run/**/latest.log; do
-            if [ -f "$candidate" ]; then
-              LOG="$candidate"
-            fi
-          done
-          if [ -z "$LOG" ]; then
-            LOG="$(find run build/run -name latest.log -type f 2>/dev/null | head -1 || true)"
-          fi
+          LOG="$(find run -name latest.log -type f 2>/dev/null | head -1 || true)"
           if [ -z "$LOG" ] && [ -f build/client-gametest-console.log ]; then
             LOG=build/client-gametest-console.log
           fi

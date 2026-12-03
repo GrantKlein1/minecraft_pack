@@ -59,30 +59,6 @@ tasks.register("runProductionClientGameTest", net.fabricmc.loom.task.prod.Client
 	// CI starts Xvfb with -screen 0 1280x720x24 and sets VOIDARSENAL_EXTERNAL_XVFB=1
 	useXVFB = System.getenv("VOIDARSENAL_EXTERNAL_XVFB") == null
 	dependsOn tasks.named("build")
-
-	doLast {
-		def logFile = resolveClientGametestLogFile()
-		def verifyScript = layout.projectDirectory.file("scripts/verify-client-gametest-log.sh").asFile
-		exec {
-			commandLine "bash", verifyScript.absolutePath, logFile.absolutePath, "voidarsenal: client gametest reached title screen"
-		}
-	}
-}
-
-def resolveClientGametestLogFile() {
-	def consoleLog = layout.buildDirectory.file("client-gametest-console.log").get().asFile
-	def logFiles = [] as Set
-	logFiles.addAll(fileTree(layout.projectDirectory).matching { include "run/**/latest.log" }.files)
-	logFiles.addAll(fileTree(layout.buildDirectory).matching { include "run/**/latest.log" }.files)
-	if (consoleLog.isFile()) {
-		logFiles.add(consoleLog)
-	}
-	if (logFiles.isEmpty()) {
-		throw new GradleException(
-			"Client gametest produced no log (checked run/**/latest.log, build/run/**/latest.log, build/client-gametest-console.log)"
-		)
-	}
-	return logFiles.max { it.lastModified() }
 }
 
 afterEvaluate {
