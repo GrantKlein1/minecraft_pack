@@ -12,6 +12,5 @@ public final class DawnbladeClientBootstrap {
 		}
 		initialized = true;
 		DawnbladeClientVfx.registerClientEffects();
-		DawnbladeAegisDomeRenderer.register();
 	}
 }

@@ -3,18 +3,18 @@ package com.voidarsenal.client.dawnblade;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.voidarsenal.VoidArsenalMod;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.voidarsenal.dawnblade.DawnbladeAbilities;
+
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 public final class DawnbladeAegisDomeRenderer {
-	public static final float AEGIS_RADIUS = 4.5F;
+	public static final float AEGIS_RADIUS = (float) DawnbladeAbilities.AEGIS_RADIUS_BLOCKS;
 	private static final Identifier DOME_TEXTURE = Identifier.fromNamespaceAndPath(
 		VoidArsenalMod.MOD_ID,
 		"textures/entity/aegis_dome.png"
@@ -24,43 +24,39 @@ public final class DawnbladeAegisDomeRenderer {
 	private DawnbladeAegisDomeRenderer() {
 	}
 
-	public static void register() {
-		WorldRenderEvents.AFTER_ENTITIES.register(DawnbladeAegisDomeRenderer::render);
-	}
-
-	private static void render(WorldRenderContext context) {
-		if (!DawnbladeClientVfx.isAegisDomeActive()) {
+	public static void submitDome(
+		int entityId,
+		PoseStack poseStack,
+		SubmitNodeCollector collector,
+		CameraRenderState camera
+	) {
+		if (!DawnbladeClientVfx.isAegisActiveForEntity(entityId)) {
 			return;
 		}
-		Vec3 center = DawnbladeClientVfx.aegisDomeCenter();
-		if (center == null) {
-			return;
-		}
-		Minecraft minecraft = Minecraft.getInstance();
-		if (minecraft.level == null || minecraft.player == null) {
-			return;
-		}
-		Vec3 cam = context.camera().position();
-		PoseStack poseStack = context.matrixStack();
-		MultiBufferSource buffers = context.consumers();
-		if (poseStack == null || buffers == null) {
-			return;
-		}
-
 		float age = DawnbladeClientVfx.aegisDomeAgeTicks();
 		float pulse = 0.55F + 0.12F * Mth.sin(age * 0.22F);
 		int alphaColor = (int) (pulse * 90.0F) << 24 | 0xFFE8B040;
 
 		poseStack.pushPose();
-		poseStack.translate(center.x - cam.x, center.y - cam.y, center.z - cam.z);
-		submitHemisphereShell(poseStack, buffers.getBuffer(DOME), AEGIS_RADIUS, alphaColor);
+		poseStack.translate(0.0F, 0.05F, 0.0F);
+		submitHemisphereShell(poseStack, collector, DOME, AEGIS_RADIUS, alphaColor);
 		poseStack.popPose();
 	}
 
-	private static void submitHemisphereShell(PoseStack poseStack, VertexConsumer consumer, float radius, int color) {
+	private static void submitHemisphereShell(
+		PoseStack poseStack,
+		SubmitNodeCollector collector,
+		RenderType renderType,
+		float radius,
+		int color
+	) {
+		collector.submitCustomGeometry(poseStack, renderType, (pose, buffer) -> buildHemisphere(pose, buffer, radius, color));
+	}
+
+	private static void buildHemisphere(PoseStack.Pose pose, VertexConsumer consumer, float radius, int color) {
 		int stacks = 12;
 		int slices = 24;
-		for (int i = 0; i <= stacks; i++) {
+		for (int i = 0; i < stacks; i++) {
 			float v0 = i / (float) stacks;
 			float v1 = (i + 1) / (float) stacks;
 			float phi0 = v0 * Mth.HALF_PI;
@@ -71,8 +67,8 @@ public final class DawnbladeAegisDomeRenderer {
 				float theta0 = u0 * Mth.TWO_PI;
 				float theta1 = u1 * Mth.TWO_PI;
 				emitQuad(
-					poseStack,
 					consumer,
+					pose,
 					spherical(phi0, theta0, radius),
 					spherical(phi0, theta1, radius),
 					spherical(phi1, theta1, radius),
@@ -97,8 +93,8 @@ public final class DawnbladeAegisDomeRenderer {
 	}
 
 	private static void emitQuad(
-		PoseStack poseStack,
 		VertexConsumer consumer,
+		PoseStack.Pose pose,
 		Vec3 p0,
 		Vec3 p1,
 		Vec3 p2,
@@ -109,7 +105,6 @@ public final class DawnbladeAegisDomeRenderer {
 		float v0,
 		float v1
 	) {
-		PoseStack.Pose pose = poseStack.last();
 		vertex(consumer, pose, p0, color, u0, v1);
 		vertex(consumer, pose, p1, color, u1, v1);
 		vertex(consumer, pose, p2, color, u1, v0);
@@ -124,5 +119,4 @@ public final class DawnbladeAegisDomeRenderer {
 			.setLight(0xF000F0)
 			.setNormal(pose, 0.0F, 1.0F, 0.0F);
 	}
-
 }

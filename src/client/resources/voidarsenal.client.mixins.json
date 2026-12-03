@@ -6,7 +6,8 @@
 		"ExampleClientMixin",
 		"HumanoidArmorLayerEmissiveMixin",
 		"EquipmentLayerRendererEmissiveMixin",
-		"LivingEntityRendererEntityIdMixin"
+		"LivingEntityRendererEntityIdMixin",
+		"LivingEntityRendererAegisDomeMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

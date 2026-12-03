@@ -31,8 +31,7 @@ public final class DawnbladeClientVfx {
 	private static final double GOLDEN_RATIO = 1.618033988749895D;
 	private static int clientTick;
 
-	private static int aegisPlayerId = -1;
-	private static int aegisEndTick;
+	private static final java.util.Map<Integer, Integer> AEGIS_END_BY_ENTITY = new java.util.HashMap<>();
 	private static int aegisStartTick;
 	private static Vec3 aegisDomeCenter;
 
@@ -43,8 +42,13 @@ public final class DawnbladeClientVfx {
 		ClientTickEvents.END_CLIENT_TICK.register(DawnbladeClientVfx::onClientTick);
 	}
 
+	public static boolean isAegisActiveForEntity(int entityId) {
+		Integer until = AEGIS_END_BY_ENTITY.get(entityId);
+		return until != null && clientTick < until;
+	}
+
 	public static boolean isAegisDomeActive() {
-		return aegisPlayerId >= 0 && clientTick < aegisEndTick;
+		return AEGIS_END_BY_ENTITY.values().stream().anyMatch(end -> clientTick < end);
 	}
 
 	public static Vec3 aegisDomeCenter() {
@@ -78,15 +82,18 @@ public final class DawnbladeClientVfx {
 	}
 
 	private static void updateAegisDomeFollow(ClientLevel level) {
+		AEGIS_END_BY_ENTITY.entrySet().removeIf(entry -> clientTick >= entry.getValue());
 		if (!isAegisDomeActive()) {
+			aegisDomeCenter = null;
 			return;
 		}
-		Entity entity = level.getEntity(aegisPlayerId);
-		if (entity != null) {
-			aegisDomeCenter = entity.position();
-		} else if (clientTick >= aegisEndTick) {
-			aegisPlayerId = -1;
-			aegisDomeCenter = null;
+		aegisDomeCenter = null;
+		for (int entityId : AEGIS_END_BY_ENTITY.keySet()) {
+			Entity entity = level.getEntity(entityId);
+			if (entity != null) {
+				aegisDomeCenter = entity.position();
+				break;
+			}
 		}
 	}
 
@@ -127,7 +134,7 @@ public final class DawnbladeClientVfx {
 		int steps = 8;
 		for (int y = 0; y < steps; y++) {
 			double yy = at.y + y;
-			if (ParticleCounts.roll(1, level.random)) {
+			if (ParticleCounts.roll(1, level.getRandom())) {
 				level.addParticle(ParticleTypes.END_ROD, at.x, yy, at.z, 0.0D, 0.02D, 0.0D);
 			}
 		}
@@ -139,13 +146,12 @@ public final class DawnbladeClientVfx {
 		if (level == null) {
 			return;
 		}
-		aegisPlayerId = payload.playerId();
+		AEGIS_END_BY_ENTITY.put(payload.playerId(), clientTick + DawnbladeAbilities.AEGIS_DURATION_TICKS);
 		aegisDomeCenter = new Vec3(payload.x(), payload.y(), payload.z());
 		aegisStartTick = clientTick;
-		aegisEndTick = clientTick + DawnbladeAbilities.AEGIS_DURATION_TICKS;
 
 		Vec3 at = new Vec3(payload.x(), payload.y() + 1.0D, payload.z());
-		if (ParticleCounts.roll(1, level.random)) {
+		if (ParticleCounts.roll(1, level.getRandom())) {
 			level.addParticle(ParticleTypes.FLAME, at.x, at.y, at.z, 0.0D, 0.06D, 0.0D);
 		}
 		level.playLocalSound(at.x, at.y, at.z, ModSounds.DAWNBLADE_AEGIS, SoundSource.PLAYERS, 0.9F, 1.05F, false);
