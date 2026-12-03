@@ -1,13 +1,14 @@
 id: voidheart_helmet
 vanilla: netherite_helmet.png
-palette: pipeline/palettes/voidheart_icon.gpl
+palette: pipeline/palettes/voidsteel.gpl
+remap_subset:
+  - "#0A0618"
+  - "#140D2E"
+  - "#2D1045"
+  - "#412265"
 output: build-art/vanilla_icons/voidheart_helmet.png
 details:
   - [7, 6, "#E83A8C"]
-  - [8, 6, "#E83A8C"]
-  - [7, 7, "#10D4C6"]
-  - [5, 5, "#057E86"]
-  - [10, 5, "#057E86"]
   - [8, 4, "#E83A8C"]
-  - [6, 9, "#E83A8C"]
-  - [9, 9, "#E83A8C"]
+  - [5, 5, "#10D4C6"]
+  - [10, 5, "#10D4C6"]

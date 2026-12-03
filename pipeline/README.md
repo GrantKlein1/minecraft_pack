@@ -52,19 +52,19 @@ py -m pip install pillow pyyaml
 
 Python 3.9 or newer. No GPU is required.
 
-## Armor icon icons (vanilla-base method — required)
+## Armor item icons (vanilla-base method — required)
 
-For **armor piece item icons** (helmet, chestplate, leggings, boots) and the **Void Shard**, start from the matching vanilla `textures/item/*.png` (26.3 client jar or copy into `art/vanilla_bases/`). Keep the vanilla silhouette and pixel layout: same opaque pixels, no pixels outside the shape.
+For **armor piece item icons** (helmet, chestplate, leggings, boots) and the **Void Shard**, start from the matching vanilla `textures/item/*.png` in the **Loom-cached client jar**. `vanilla_icon_remap.py` extracts them at runtime into `build-art/vanilla_bases/` (gitignored). Do not commit vanilla pixels. Keep the vanilla silhouette and pixel layout: same opaque pixels, no pixels outside the shape.
 
-1. Put the vanilla PNG in `art/vanilla_bases/` (e.g. `diamond_helmet.png`, `netherite_leggings.png`, `amethyst_shard.png`).
-2. Edit or add a recipe in `pipeline/recipes/icons/<id>.yaml` (`vanilla`, `palette: pipeline/palettes/voidsteel.gpl`, optional `palette_extra`, a short `details` list for rivets/trim/glow cracks only).
+1. Run `.\gradlew.bat compileJava` once if the Loom client jar is not cached yet.
+2. Edit or add a recipe in `pipeline/recipes/icons/<id>.yaml`: `vanilla` (jar item name), `palette: pipeline/palettes/voidsteel.gpl`, `remap_subset` (purple/black body colours only — no brown/gold/teal in the lum remap), and a short `details` list (cyan/magenta accent pixels only).
 3. Run `py pipeline/tools/vanilla_icon_remap.py pipeline/recipes/icons/<id>.yaml` → `build-art/vanilla_icons/<id>.png`.
-4. Run the critic with the same vanilla file:  
-   `py pipeline/tools/texture_critic.py build-art/vanilla_icons/<id>.png --kind armor_icon --vanilla-base art/vanilla_bases/<vanilla>.png --out build-art/vanilla_icons/critic/<id> --id <id>`  
-   The critic **rejects** any icon whose opaque mask differs from the vanilla base (compare at 16×1 and on the 8× contact sheet).
+4. Run the critic with the extracted vanilla file:  
+   `py pipeline/tools/texture_critic.py build-art/vanilla_icons/<id>.png --kind armor_icon --vanilla-base build-art/vanilla_bases/<vanilla>.png --out build-art/vanilla_icons/critic/<id> --id <id>`  
+   The critic **rejects** any icon whose opaque mask differs from the vanilla base (compare at 16× and 8× on the contact sheet).
 5. Copy the approved PNG into `src/main/resources/assets/<modid>/textures/item/`.
-6. Commit a three-column contact sheet under `art/` (vanilla base | current icon | new icon):  
-   `py pipeline/tools/icon_vanilla_contact_sheet.py --rows <id>:art/vanilla_bases/...:old.png:new.png -o art/<sheet>.png`
+6. Commit a two-column contact sheet under `art/` (current on main | new):  
+   `py pipeline/tools/icon_vanilla_contact_sheet.py --rows Title:old.png:new.png -o art/<sheet>.png`
 
 AI concept → pixelize is still valid for swords, ingots, cores, and mob art; armor **item** icons and Void Shard use the vanilla-base path above instead.
 

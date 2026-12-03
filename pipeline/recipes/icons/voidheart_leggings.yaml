@@ -1,13 +1,14 @@
 id: voidheart_leggings
 vanilla: netherite_leggings.png
-palette: pipeline/palettes/voidheart_icon.gpl
+palette: pipeline/palettes/voidsteel.gpl
+remap_subset:
+  - "#0A0618"
+  - "#140D2E"
+  - "#2D1045"
+  - "#412265"
 output: build-art/vanilla_icons/voidheart_leggings.png
 details:
-  - [7, 3, "#E83A8C"]
-  - [8, 3, "#10D4C6"]
+  - [7, 3, "#10D4C6"]
   - [5, 5, "#E83A8C"]
   - [10, 5, "#E83A8C"]
-  - [5, 8, "#057E86"]
-  - [10, 8, "#057E86"]
   - [7, 6, "#E83A8C"]
-  - [8, 10, "#E83A8C"]

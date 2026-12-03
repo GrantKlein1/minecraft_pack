@@ -1,11 +1,14 @@
 id: void_shard
 vanilla: amethyst_shard.png
 palette: pipeline/palettes/voidsteel.gpl
+remap_subset:
+  - "#140D2E"
+  - "#2D1045"
+  - "#412265"
 output: build-art/vanilla_icons/void_shard.png
 details:
   - [9, 5, "#10D4C6"]
   - [8, 7, "#10D4C6"]
-  - [7, 9, "#057E86"]
+  - [7, 9, "#10D4C6"]
   - [10, 8, "#10D4C6"]
-  - [6, 11, "#057E86"]
-  - [11, 6, "#10D4C6"]
+  - [6, 11, "#10D4C6"]

@@ -1,11 +1,7 @@
 #!/usr/bin/env python3
-"""Remap a vanilla 16x16 item icon onto the Void palette without changing its silhouette.
+"""Remap a vanilla 16x16 item icon onto voidsteel.gpl without changing its silhouette.
 
-Workflow (armor icons and shard):
-  1. Start from vanilla texture (client jar or art/vanilla_bases/).
-  2. Rank each distinct source colour by luma and map to the palette in the same rank order.
-  3. Apply a small list of hand-placed detail pixels (rivets, trim, glow cracks).
-  4. Silhouette (opaque pixel set) must match the vanilla base exactly.
+Vanilla PNGs are read from the Loom-cached client jar (extracted to build-art/vanilla_bases/).
 
 Example:
   py pipeline/tools/vanilla_icon_remap.py pipeline/recipes/icons/voidsteel_helmet.yaml
@@ -13,14 +9,19 @@ Example:
 from __future__ import annotations
 
 import argparse
+import glob
 import os
 import sys
+import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image  # noqa: E402
 
 import mclib  # noqa: E402
 import pixelize  # noqa: E402
+
+VANILLA_EXTRACT_DIR = "build-art/vanilla_bases"
+JAR_ITEM_PREFIX = "assets/minecraft/textures/item/"
 
 
 def lum(c: tuple[int, int, int]) -> float:
@@ -31,19 +32,83 @@ def load_recipe(path: str) -> dict:
     return mclib.load_yaml(path)
 
 
-def resolve_vanilla(recipe: dict, root: str) -> str:
+def gradle_home() -> str:
+    return os.environ.get("GRADLE_USER_HOME", os.path.expanduser("~/.gradle"))
+
+
+def find_client_jar(root: str, mc_version: str) -> str | None:
+    """Locate the merged/client Minecraft jar in the Fabric Loom Gradle cache."""
+    gh = gradle_home()
+    needles = (mc_version, mc_version.replace(".", "_"))
+    patterns = [
+        os.path.join(gh, "caches", "fabric-loom", "**", f"minecraft-{mc_version}-client.jar"),
+        os.path.join(gh, "caches", "fabric-loom", "**", f"*minecraft*{mc_version}*client*.jar"),
+        os.path.join(gh, "caches", "fabric-loom", "**", "minecraft-*-client.jar"),
+        os.path.join(gh, "caches", "modules-2", "files-2.1", "com.mojang", "minecraft", "**", "*client*.jar"),
+    ]
+    hits: list[str] = []
+    for pat in patterns:
+        hits.extend(glob.glob(pat, recursive=True))
+    hits = [p for p in hits if os.path.isfile(p)]
+    if not hits:
+        return None
+
+    def score(path: str) -> tuple[int, int]:
+        name = path.lower()
+        ver = sum(1 for n in needles if n.lower() in name)
+        return (ver, -len(path))
+
+    hits.sort(key=score, reverse=True)
+    return hits[0]
+
+
+def read_mc_version(root: str) -> str:
+    props = os.path.join(root, "gradle.properties")
+    if not os.path.isfile(props):
+        return "26.3"
+    with open(props, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line.startswith("minecraft_version="):
+                return line.split("=", 1)[1].strip()
+    return "26.3"
+
+
+def extract_vanilla_from_jar(jar_path: str, item_name: str, out_dir: str) -> str:
+    """Extract assets/minecraft/textures/item/<item_name> into out_dir (gitignored)."""
+    os.makedirs(out_dir, exist_ok=True)
+    arc = f"{JAR_ITEM_PREFIX}{item_name}"
+    out_path = os.path.join(out_dir, item_name)
+    with zipfile.ZipFile(jar_path, "r") as zf:
+        try:
+            data = zf.read(arc)
+        except KeyError as e:
+            raise SystemExit(
+                f"{arc!r} not in {jar_path}. Run .\\gradlew.bat compileJava once so Loom caches the client jar."
+            ) from e
+    with open(out_path, "wb") as f:
+        f.write(data)
+    return out_path
+
+
+def ensure_vanilla_texture(recipe: dict, root: str) -> str:
     rel = recipe.get("vanilla")
     if not rel:
-        sys.exit("recipe needs vanilla: path under art/vanilla_bases/ or absolute")
-    if os.path.isabs(rel):
+        sys.exit("recipe needs vanilla: item PNG name, e.g. diamond_helmet.png")
+    if os.path.isabs(rel) and os.path.isfile(rel):
         return rel
-    for base in (
-        os.path.join(root, "art", "vanilla_bases", rel),
-        os.path.join(root, rel),
-    ):
-        if os.path.isfile(base):
-            return base
-    sys.exit(f"vanilla texture not found for {rel!r}")
+    extract_dir = os.path.join(root, VANILLA_EXTRACT_DIR)
+    cached = os.path.join(extract_dir, os.path.basename(rel))
+    if os.path.isfile(cached):
+        return cached
+    mc = recipe.get("minecraft_version") or read_mc_version(root)
+    jar = find_client_jar(root, mc)
+    if not jar:
+        sys.exit(
+            "No Loom client jar in Gradle cache. Run .\\gradlew.bat compileJava (or build) once, "
+            f"then re-run this script. Expected minecraft_version={mc!r} under {gradle_home()}/caches/fabric-loom/"
+        )
+    return extract_vanilla_from_jar(jar, os.path.basename(rel), extract_dir)
 
 
 def palette_from_recipe(recipe: dict, root: str) -> list[tuple[int, int, int]]:
@@ -51,11 +116,12 @@ def palette_from_recipe(recipe: dict, root: str) -> list[tuple[int, int, int]]:
     if not os.path.isabs(pal_path):
         pal_path = os.path.join(root, pal_path)
     cols = list(pixelize.load_palette(pal_path))
-    extra = recipe.get("palette_extra") or []
-    for hx in extra:
-        c = pixelize.parse_hex(hx) if isinstance(hx, str) else tuple(hx)
-        if c not in cols:
-            cols.append(c)
+    subset = recipe.get("remap_subset")
+    if subset:
+        want = {pixelize.parse_hex(h) if isinstance(h, str) else tuple(h[:3]) for h in subset}
+        cols = [c for c in cols if c in want]
+        if not cols:
+            sys.exit(f"remap_subset {subset!r} matched no colours in {pal_path}")
     return cols
 
 
@@ -99,8 +165,8 @@ def apply_details(im: Image.Image, details: list, silhouette: set[tuple[int, int
     return n
 
 
-def remap_icon(recipe: dict, root: str, out_path: str | None = None) -> Image.Image:
-    vanilla_path = resolve_vanilla(recipe, root)
+def remap_icon(recipe: dict, root: str, out_path: str | None = None) -> tuple[Image.Image, str]:
+    vanilla_path = ensure_vanilla_texture(recipe, root)
     base = Image.open(vanilla_path).convert("RGBA")
     if base.size != (16, 16):
         base = base.resize((16, 16), Image.NEAREST)
@@ -123,11 +189,10 @@ def remap_icon(recipe: dict, root: str, out_path: str | None = None) -> Image.Im
             dest = os.path.join(root, dest)
         mclib.ensure_dir(dest)
         out.save(dest, optimize=True)
-    return out
+    return out, vanilla_path
 
 
-def silhouette_ok(base: Image.Image, cand: Image.Image) -> tuple[bool, int, int, int]:
-    """Return (ok, missing_opaque, extra_opaque, total_mismatch)."""
+def silhouette_ok(base: Image.Image, cand: Image.Image) -> tuple[bool, int, int]:
     missing = extra = 0
     for y in range(16):
         for x in range(16):
@@ -137,8 +202,7 @@ def silhouette_ok(base: Image.Image, cand: Image.Image) -> tuple[bool, int, int,
                 missing += 1
             elif c and not b:
                 extra += 1
-    ok = missing == 0 and extra == 0
-    return ok, missing, extra, missing + extra
+    return missing == 0 and extra == 0, missing, extra
 
 
 def main(argv=None) -> int:
@@ -148,21 +212,18 @@ def main(argv=None) -> int:
     ap.add_argument("--check-only", action="store_true", help="verify output silhouette vs vanilla")
     a = ap.parse_args(argv)
     root = os.path.abspath(a.root)
-    recipe = load_recipe(os.path.join(root, a.recipe) if not os.path.isabs(a.recipe) else a.recipe)
-    vanilla_path = resolve_vanilla(recipe, root)
+    recipe_path = os.path.join(root, a.recipe) if not os.path.isabs(a.recipe) else a.recipe
+    recipe = load_recipe(recipe_path)
+    vanilla_path = ensure_vanilla_texture(recipe, root)
     base = Image.open(vanilla_path).convert("RGBA")
     if base.size != (16, 16):
         base = base.resize((16, 16), Image.NEAREST)
-    out = remap_icon(recipe, root)
-    ok, miss, ext, tot = silhouette_ok(base, out)
+    out, vanilla_path = remap_icon(recipe, root)
+    ok, miss, ext = silhouette_ok(base, out)
     rid = recipe.get("id", os.path.splitext(os.path.basename(a.recipe))[0])
     print(f"{rid}: vanilla {os.path.basename(vanilla_path)} -> {recipe.get('output', '(memory)')}")
     print(f"  silhouette: {'OK' if ok else 'FAIL'} (missing {miss}, extra {ext})")
-    if not ok:
-        return 2
-    if a.check_only:
-        return 0
-    return 0
+    return 2 if not ok else 0
 
 
 if __name__ == "__main__":

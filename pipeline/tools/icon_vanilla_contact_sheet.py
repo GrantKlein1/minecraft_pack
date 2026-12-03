@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""Three-column contact sheet: vanilla base | current icon | new icon (8x and 16x scale rows)."""
+"""Two-column contact sheet: current icon | new icon (8x and 16x rows)."""
 from __future__ import annotations
 
 import argparse
 import os
 
 from PIL import Image, ImageDraw
-
-SCALE = 8
 
 
 def load16(path: str) -> Image.Image:
@@ -32,7 +30,12 @@ def upscale(im: Image.Image, scale: int) -> Image.Image:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--rows", nargs="+", required=True, help="rows as id:vanilla:current:new")
+    ap.add_argument(
+        "--rows",
+        nargs="+",
+        required=True,
+        help="rows as title:current.png:new.png",
+    )
     ap.add_argument("-o", "--out", required=True)
     ap.add_argument("--scale", type=int, default=8)
     args = ap.parse_args()
@@ -40,22 +43,20 @@ def main() -> int:
     cell = 16 * args.scale + pad * 2
     header_h = 28
     row_h = cell * 2 + 36 + pad
-    cw = cell * 3 + pad * 4
+    cw = cell * 2 + pad * 3
     ch = header_h + len(args.rows) * row_h + pad
     sheet = Image.new("RGBA", (cw, ch), (28, 28, 32, 255))
     d = ImageDraw.Draw(sheet)
-    labels = ("Vanilla base", "Current icon", "New icon")
-    x0 = pad
-    for i, lab in enumerate(labels):
-        d.text((x0 + i * (cell + pad) + pad, 8), lab, fill=(200, 200, 210, 255))
+    for i, lab in enumerate(("Current (main)", "New")):
+        d.text((pad + i * (cell + pad) + pad, 8), lab, fill=(200, 200, 210, 255))
     y = header_h
     for row in args.rows:
         parts = row.split(":")
-        if len(parts) != 4:
-            raise SystemExit(f"bad row {row!r}, want id:vanilla:current:new")
-        title, vp, cp, np = parts
+        if len(parts) != 3:
+            raise SystemExit(f"bad row {row!r}, want title:current:new")
+        title, cp, np = parts
         d.text((pad, y), title, fill=(240, 220, 160, 255))
-        imgs = [load16(vp), load16(cp), load16(np)]
+        imgs = [load16(cp), load16(np)]
         for scale, sub in ((args.scale, f"{args.scale}x"), (16, "16x")):
             yy = y + 18 + (0 if scale == args.scale else cell + 8)
             d.text((pad, yy - 14), sub, fill=(140, 140, 150, 255))

@@ -1,12 +1,14 @@
 id: voidsteel_helmet
 vanilla: diamond_helmet.png
 palette: pipeline/palettes/voidsteel.gpl
+remap_subset:
+  - "#140D2E"
+  - "#2D1045"
+  - "#412265"
 output: build-art/vanilla_icons/voidsteel_helmet.png
 details:
   - [7, 5, "#10D4C6"]
-  - [8, 5, "#057E86"]
   - [7, 8, "#10D4C6"]
-  - [5, 6, "#057E86"]
-  - [10, 6, "#057E86"]
+  - [8, 8, "#10D4C6"]
   - [6, 10, "#10D4C6"]
   - [9, 10, "#10D4C6"]
