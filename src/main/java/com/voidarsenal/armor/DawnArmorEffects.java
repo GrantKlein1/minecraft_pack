@@ -42,8 +42,8 @@ public final class DawnArmorEffects {
 	}
 
 	private static void tickDawnsteel(ServerPlayer player) {
-		ServerLevel level = player.serverLevel();
-		if (!level.isDay()) {
+		ServerLevel level = (ServerLevel) player.level();
+		if (!isOverworldDaytime(level)) {
 			return;
 		}
 		if (!level.canSeeSky(player.blockPosition())) {
@@ -65,7 +65,7 @@ public final class DawnArmorEffects {
 			return;
 		}
 
-		ServerLevel level = player.serverLevel();
+		ServerLevel level = (ServerLevel) player.level();
 		long gameTime = level.getGameTime();
 		if (gameTime - DawnArmorPlayerState.lastFlashTick(player) < SUNHEART_FLASH_COOLDOWN) {
 			return;
@@ -74,10 +74,10 @@ public final class DawnArmorEffects {
 		AABB box = player.getBoundingBox().inflate(FLASH_RADIUS);
 		boolean hitHostile = false;
 		for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, box)) {
-			if (entity == player || !(entity instanceof Enemy enemy)) {
+			if (entity == player || !(entity instanceof Enemy)) {
 				continue;
 			}
-			enemy.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, SUNHEART_FLASH_BLINDNESS, 0));
+			entity.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, SUNHEART_FLASH_BLINDNESS, 0), player);
 			hitHostile = true;
 		}
 
@@ -85,5 +85,10 @@ public final class DawnArmorEffects {
 			DawnArmorPlayerState.setLastFlashTick(player, gameTime);
 			VoidArmorVfx.broadcastArmorPulse(player, DawnArmorSets.SUNHEART.materialId());
 		}
+	}
+
+	private static boolean isOverworldDaytime(ServerLevel level) {
+		long time = level.getDayTime() % 24000L;
+		return time < 13000L || time >= 23000L;
 	}
 }

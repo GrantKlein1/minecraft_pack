@@ -10,7 +10,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraft.world.level.material.PushReaction;
 
 public final class ModBlocks {
 	public static Block DAWNSTONE_ORE;
@@ -27,7 +26,6 @@ public final class ModBlocks {
 					.strength(3.0F, 3.0F)
 					.requiresCorrectToolForDrops()
 					.sound(SoundType.STONE)
-					.pushReaction(PushReaction.DESTROY)
 			)
 		);
 		registerBlockItem(ModBlockIds.DAWNSTONE_ORE, ModItemIds.DAWNSTONE_ORE, DAWNSTONE_ORE);
