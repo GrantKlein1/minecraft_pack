@@ -74,35 +74,46 @@ def is_sky_blue(rgb: tuple[int, int, int]) -> bool:
     return b > 160 and g > 150 and r < 200 and (b - r) > 25
 
 
+def is_gold(rgb: tuple[int, int, int], gold: tuple[int, int, int] = GOLD) -> bool:
+    return sum((int(rgb[i]) - gold[i]) ** 2 for i in range(3)) < 55 ** 2
+
+
+def is_ivory(rgb: tuple[int, int, int], ivory: tuple[int, int, int] = IVORY) -> bool:
+    return sum((int(rgb[i]) - ivory[i]) ** 2 for i in range(3)) < 65 ** 2
+
+
 def stylize_from_art(tex: Image.Image, concept: Image.Image, texture_ref: Image.Image, spec: dict) -> Image.Image:
+    """Nudge painted box-UV texels toward concept palette without atlas-position ref sampling (that mis-maps UVs)."""
     palette = sample_ai_palette(concept, texture_ref)
     m = spec["model"]
     pal = {k: parse_hex(v) for k, v in m["palette"].items()}
-    ref = texture_ref.convert("RGBA").resize(tex.size, Image.LANCZOS)
-    ref_px = ref.load()
+    plate_c = pal.get("plate", (201, 184, 154))
     out = tex.copy()
     px = out.load()
     tw, th = tex.size
+
+    def near_plate(rgb: tuple[int, int, int]) -> bool:
+        return sum((int(rgb[i]) - plate_c[i]) ** 2 for i in range(3)) < 70 ** 2
+
     for y in range(th):
         for x in range(tw):
             _, _, _, a = px[x, y]
             if a < 16:
                 continue
             base = px[x, y][:3]
-            ref_rgb = ref_px[x, y][:3]
-            material_hint = base
-            if is_sky_blue(ref_rgb) or is_sky_blue(base):
-                material_hint = SKY_BLUE
-            elif ref_rgb[0] > ref_rgb[2] + 18 and ref_rgb[0] > 170:
-                material_hint = pal.get("gold", GOLD)
-            elif sum(ref_rgb) > 520:
-                material_hint = pal.get("ivory", IVORY)
-            elif base[2] > base[0] + 6:
-                material_hint = pal.get("shadow", (138, 115, 85))
-            tone = max(-1, min(1, (base[0] + base[1] + base[2]) // 120 - 4))
-            mapped = nearest(material_hint, palette)
-            jitter = ((x * 17 + y * 31) % 5) - 2 + tone
-            mapped = tuple(max(0, min(255, c + jitter * 3)) for c in mapped)
+            gold_c = pal.get("gold", GOLD)
+            ivory_c = pal.get("ivory", IVORY)
+            if is_sky_blue(base):
+                mapped = nearest(SKY_BLUE, palette)
+            elif is_gold(base):
+                mapped = nearest(gold_c, palette)
+            elif is_ivory(base) or near_plate(base):
+                tone = max(-1, min(1, (base[0] + base[1] + base[2]) // 120 - 4))
+                mapped = nearest(ivory_c, palette)
+                jitter = ((x * 17 + y * 31) % 5) - 2 + tone
+                mapped = tuple(max(0, min(255, c + jitter * 2)) for c in mapped)
+            else:
+                continue
             px[x, y] = mapped + (255,)
     return out
 
@@ -121,6 +132,25 @@ def build_emissive(tex: Image.Image) -> Image.Image:
     return glow
 
 
+def build_model_preview_sheet(spec: dict, tex: Image.Image, out_path: str) -> None:
+    """Front, 3/4, and side orthographic renders using mob_build's geo UVs + painted texture."""
+    from PIL import ImageDraw
+
+    bones, by, tw, th = mob_build.load_model(spec)
+    views = [("front", 0, 6), ("3/4", -35, 8), ("side", -90, 6)]
+    tiles = [
+        mob_build.label(mob_build.render(bones, by, tex, yaw=yaw, pitch=pitch, scale=9, size=(320, 400)), label)
+        for label, yaw, pitch in views
+    ]
+    sheet = Image.new("RGBA", (sum(t.width for t in tiles), tiles[0].height), (32, 34, 38, 255))
+    x = 0
+    for tile in tiles:
+        sheet.paste(tile, (x, 0))
+        x += tile.width
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    sheet.save(out_path)
+
+
 def patch_idle_halo_spin(anim_path: str) -> None:
     import json
 
@@ -131,7 +161,7 @@ def patch_idle_halo_spin(anim_path: str) -> None:
     bone = anims.get(key, {}).get("bones", {})
     bone.setdefault("halo", {})
     bone["halo"].setdefault("rotation", {"0": [0, 0, 0], "2.0": [0, 360, 0]})
-    bone["halo"].setdefault("position", {"0": [0, 0, 0], "1.0": [0, 0.3, 0], "2.0": [0, 0, 0]})
+    bone["halo"].setdefault("position", {"0": [0, 0, 0], "1.0": [0, 0.35, 0], "2.0": [0, 0, 0]})
     anims[key]["bones"] = bone
     if "animations" in data:
         data["animations"] = anims
@@ -170,7 +200,7 @@ def build_contact_sheet(
     draw.text((x2, pad), "Hollow Stalker texture 8x", fill=(220, 225, 230))
     sheet.paste(stalker8, (x2, y))
     y += row_h
-    draw.text((pad, y), "Halo Sentinel model (front / 3-4 via mob_build preview)", fill=(220, 225, 230))
+    draw.text((pad, y), "Halo Sentinel model (front / 3-4 / side, geo + texture)", fill=(220, 225, 230))
     y += 22
     sheet.paste(views, (pad, y))
     y += views.height + pad
@@ -229,6 +259,7 @@ def main(argv=None) -> int:
 
     stalker_tex = os.path.join(root, "src/main/resources/assets/voidarsenal/textures/entity/hollow_stalker.png")
     preview = os.path.join(out, "preview/halo_sentinel_views.png")
+    build_model_preview_sheet(spec, tex, preview)
     contact = os.path.join(root, "art/halo_sentinel_contact_sheet.png")
     build_contact_sheet(tex, stalker_tex, contact, preview)
 

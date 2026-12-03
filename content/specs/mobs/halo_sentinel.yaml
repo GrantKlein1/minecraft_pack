@@ -70,7 +70,7 @@ assets:
     fx_beam: art/halo_sentinel/gen/fx_light_beam.png
 
 model:
-  texture_size: [64, 64]
+  texture_size: [64, 96]
   palette:
     ivory: "#F2E8D8"
     gold: "#D4AF37"
@@ -80,9 +80,14 @@ model:
     seam: "#E8C547"
   bones:
     - name: halo
-      pivot: [0, 30, 0]
+      pivot: [0, 34.5, 0]
       cubes:
-        - {from: [-5, 30, -0.5], size: [10, 1, 1], material: gold, pattern: none}
+        - {from: [-4.5, 34, -1.5], size: [2, 1, 1], material: gold, pattern: none}
+        - {from: [2.5, 34, -1.5], size: [2, 1, 1], material: gold, pattern: none}
+        - {from: [-4.5, 34, 0.5], size: [2, 1, 1], material: gold, pattern: none}
+        - {from: [2.5, 34, 0.5], size: [2, 1, 1], material: gold, pattern: none}
+        - {from: [-4.5, 34, -1], size: [1, 1, 2], material: gold, pattern: none}
+        - {from: [3.5, 34, -1], size: [1, 1, 2], material: gold, pattern: none}
     - name: body
       pivot: [0, 12, 0]
       cubes:
@@ -97,30 +102,45 @@ model:
     - name: head
       parent: body
       pivot: [0, 24, 0]
-      rotation: [-18, 0, 0]
+      rotation: [0, 0, 0]
       cubes:
-        - {from: [-3.5, 24, -3], size: [7, 7, 6], material: ivory, pattern: plates}
-        - {from: [-3, 28, -3.5], size: [6, 3, 5], material: gold, pattern: none}
+        - {from: [-3.5, 24, -3], size: [7, 5, 6], material: ivory, pattern: plates}
+        - {from: [-3, 28, -2.5], size: [6, 3, 5], material: ivory, pattern: plates}
+        - {from: [-2.5, 30, -2], size: [5, 2, 4], material: ivory, pattern: plates}
+        - {from: [-1.5, 31.5, -1.5], size: [3, 2, 3], material: gold, pattern: none}
+        - {from: [-3.5, 24, -3.25], size: [7, 1, 6], material: gold, pattern: none}
     - name: right_arm
       parent: body
       pivot: [4.5, 22, 0]
       cubes:
-        - {from: [3.5, 12, -1.5], size: [2.5, 12, 3], material: plate, pattern: plates}
-        - {from: [3.5, 10, -1.5], size: [2.5, 3, 3], material: gold, pattern: stripes}
+        - {from: [3.5, 14, -1.5], size: [2.5, 10, 3], material: ivory, pattern: plates}
+        - name: right_gauntlet
+          from: [3.5, 10, -1.5]
+          size: [2.5, 4, 3]
+          material: gold
+          pattern: stripes
+          details:
+            - {face: north, kind: rect, rect: [0, 1, 2, 2], color: glow}
     - name: left_arm
       parent: body
       pivot: [-4.5, 22, 0]
       cubes:
-        - {from: [-6, 12, -1.5], size: [2.5, 12, 3], material: plate, pattern: plates}
-        - {from: [-6, 10, -1.5], size: [2.5, 3, 3], material: gold, pattern: stripes}
+        - {from: [-6, 14, -1.5], size: [2.5, 10, 3], material: ivory, pattern: plates}
+        - name: left_gauntlet
+          from: [-6, 10, -1.5]
+          size: [2.5, 4, 3]
+          material: gold
+          pattern: stripes
+          details:
+            - {face: north, kind: rect, rect: [0, 1, 2, 2], color: glow}
     - name: right_leg
       pivot: [2, 10, 0]
       cubes:
-        - {from: [0.5, 0, -1.5], size: [3, 10, 3], material: shadow, pattern: plates}
+        - {from: [0.5, 0, -1.5], size: [3, 10, 3], material: gold, pattern: plates}
     - name: left_leg
       pivot: [-2, 10, 0]
       cubes:
-        - {from: [-3.5, 0, -1.5], size: [3, 10, 3], material: shadow, pattern: plates}
+        - {from: [-3.5, 0, -1.5], size: [3, 10, 3], material: gold, pattern: plates}
 
 animations:
   - {name: idle, preset: idle, length: 2.0, loop: true, trigger: "halo bobs and spins slowly"}
