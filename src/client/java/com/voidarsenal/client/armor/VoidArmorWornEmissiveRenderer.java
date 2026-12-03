@@ -15,7 +15,6 @@ import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
@@ -70,9 +69,6 @@ public final class VoidArmorWornEmissiveRenderer {
 			? EquipmentClientInfo.LayerType.HUMANOID_LEGGINGS
 			: EquipmentClientInfo.LayerType.HUMANOID;
 
-		int alpha = Math.min(255, Math.max(40, Math.round(pulse * 255.0F)));
-		int tint = ARGB.color(alpha, 255, 255, 255);
-
 		equipmentLayerRenderer.renderLayers(
 			layerType,
 			emissiveAsset,
@@ -82,8 +78,7 @@ public final class VoidArmorWornEmissiveRenderer {
 			poseStack,
 			collector,
 			0xF000F0,
-			0,
-			tint
+			0
 		);
 	}
 
