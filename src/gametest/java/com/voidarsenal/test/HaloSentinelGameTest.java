@@ -10,6 +10,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.GameType;
@@ -80,7 +81,7 @@ public class HaloSentinelGameTest {
 		sentinel.setPos(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5);
 		level.addFreshEntity(sentinel);
 
-		Player player = helper.makeMockServerPlayerInLevel();
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		player.setGameMode(GameType.SURVIVAL);
 		player.setPos(origin.getX() + 2.5, origin.getY(), origin.getZ() + 0.5);
 		player.setHealth(player.getMaxHealth());
