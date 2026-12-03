@@ -75,13 +75,36 @@ MATERIAL_ICON_RAMPS = {
     },
 }
 
+# Worn-layer ramps: gold fills the face; brown is outline / seams only (not icon ramps).
+MATERIAL_WORN_RAMPS = {
+    "dawnsteel": {
+        "outline": "#412D1C",
+        "shadow": "#B8860B",
+        "mid": "#C9A227",
+        "light": "#D4AF37",
+        "spec": "#F5EBDC",
+    },
+    "sunheart": {
+        "outline": "#412D1C",
+        "shadow": "#C9A227",
+        "mid": "#D4AF37",
+        "light": "#F5EBDC",
+        "spec": "#F5EBDC",
+    },
+}
+
+DAWN_SKY = parse_hex("#87CEEB")
+
 
 class Painter:
     def __init__(self, style, seed, material_id: str = "voidsteel"):
         self.material_id = material_id
         self.base = ramp(style.get("base", "#7A7A82"))
         if style.get("depth_ramp", True):
-            ramp_def = MATERIAL_ICON_RAMPS.get(material_id, MATERIAL_ICON_RAMPS["voidsteel"])
+            if material_id in MATERIAL_WORN_RAMPS:
+                ramp_def = MATERIAL_WORN_RAMPS[material_id]
+            else:
+                ramp_def = MATERIAL_ICON_RAMPS.get(material_id, MATERIAL_ICON_RAMPS["voidsteel"])
             self.base = [parse_hex(ramp_def[k]) for k in ("outline", "shadow", "mid", "light", "spec")]
         self.trim = parse_hex(style.get("trim", "#1B1426"))
         self.rim = parse_hex(style.get("rim", "#000000")) if style.get("rim") else shade(self.base[-1], 1.12)
@@ -94,9 +117,13 @@ class Painter:
             self.noise = min(self.noise, 0.05)
         self.void_cracks = bool(style.get("void_cracks", False))
         self.seed = seed
+        self.dawn_worn = material_id in MATERIAL_WORN_RAMPS
 
     def face(self, px, rect, face, part, rows=None, from_bottom=False, open_rows=None):
         """Paint one face. rows: number of covered rows (None = all). open_rows: transparent rows (visor)."""
+        if self.dawn_worn:
+            self._dawn_worn_face(px, rect, face, part, rows=rows, from_bottom=from_bottom, open_rows=open_rows)
+            return
         u, v, w, h = rect
         rnd = rng_for(self.seed, part, face)
         tone = {"up": 4, "north": 3, "south": 1, "east": 0, "west": 2, "down": 0}[face]
@@ -168,6 +195,120 @@ class Painter:
                 for x in range(1, w - 1):
                     px[u + x, v + y] = (0, 0, 0, 0)
 
+    def _dawn_worn_face(self, px, rect, face, part, rows=None, from_bottom=False, open_rows=None):
+        """Gold-forward worn faces with brown reserved for 1px outlines, seams, and bottom shadow rows."""
+        u, v, w, h = rect
+        rnd = rng_for(self.seed, part, face, "dawn_v2")
+        outline = self.base[0]
+        y_range = range(h)
+        if rows is not None and face not in ("up", "down"):
+            y_range = range(h - rows, h) if from_bottom else range(0, rows)
+        ys = list(y_range)
+        if not ys:
+            return
+        y0, y1 = ys[0], ys[-1]
+
+        if face == "up":
+            for y in ys:
+                for x in range(w):
+                    ty = y / max(1, h - 1)
+                    tx = x / max(1, w - 1)
+                    blend = tx * 0.42 + ty * 0.58
+                    if blend < 0.28:
+                        col = self.base[4]
+                    elif blend < 0.55:
+                        col = self.base[3]
+                    else:
+                        col = self.base[2]
+                    if self.material_id == "sunheart" and blend > 0.45:
+                        col = shade(col, 1.03)
+                    if rnd.random() < self.noise:
+                        col = shade(col, 0.94 if rnd.random() < 0.5 else 1.05)
+                    if rnd.random() < self.noise * 0.35:
+                        col = self.base[min(4, 2 + rnd.randint(0, 2))]
+                    if x == 0 and y == y0:
+                        col = self.base[4]
+                    elif y == y1:
+                        col = outline
+                    elif x == w - 1 and y == y0:
+                        col = outline
+                    px[u + x, v + y] = col + (255,)
+            return
+
+        tone = {"up": 4, "north": 3, "south": 2, "east": 1, "west": 3, "down": 1}[face]
+        for y in ys:
+            for x in range(w):
+                t = max(1, min(4, tone))
+                if face not in ("up", "down"):
+                    if y == y0:
+                        t = min(4, t + 1)
+                    if x == 0 and face in ("north", "west"):
+                        t = min(4, t + 1)
+                    if x == w - 1:
+                        t = max(1, t - 1)
+                    if y == y1:
+                        t = max(1, t - 1)
+                    if self.pattern in ("plates", "ridges") and (y - y0) % self.every == 0:
+                        t = min(4, t + 1)
+                n = rnd.random()
+                if n < self.noise:
+                    t = max(1, t - 1)
+                elif n > 1 - self.noise * 0.55:
+                    t = min(4, t + 1)
+                col = self.base[t]
+                seam_row = (
+                    face not in ("up", "down")
+                    and self.pattern in ("plates", "ridges")
+                    and (y - y0) % self.every == self.every - 1
+                )
+                on_bottom = y == y1
+                on_outline_ring = x == 0 or x == w - 1 or y == y0
+                if seam_row:
+                    col = outline
+                elif on_bottom:
+                    col = outline
+                elif on_outline_ring:
+                    if y == y0 and x == 0:
+                        col = self.base[4]
+                    elif x == 0 and face in ("north", "west"):
+                        col = self.base[4]
+                    else:
+                        col = outline
+                if face == "north" and part == "body" and w >= 5 and abs(x - w // 2) <= 0:
+                    col = self.base[4]
+                px[u + x, v + y] = col + (255,)
+
+        if self.rivets and face == "north" and w >= 4 and len(ys) >= 5:
+            accent = self.accent if self.material_id == "sunheart" else shade(self.accent, 0.95)
+            for rx in (1, w - 2):
+                px[u + rx, v + ys[2]] = shade(accent, 1.15) + (255,)
+                px[u + rx, v + ys[-3]] = shade(self.base[3], 1.05) + (255,)
+        if open_rows:
+            for y in open_rows:
+                for x in range(1, w - 1):
+                    px[u + x, v + y] = (0, 0, 0, 0)
+
+
+def _paint_sun_chest_emblem(hum, seed: str) -> None:
+    """Small sun on chest front (body north UV) for Sunheart."""
+    u, v, w, h = rects(BODY)["north"]
+    px = hum.load()
+    rnd = rng_for(seed, "chest_sun")
+    cx, cy = u + w // 2, v + h // 2 + 1
+    gold = parse_hex("#D4AF37")
+    ivory = parse_hex("#FFF0F0")
+    sky = DAWN_SKY
+    for dx, dy in ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)):
+        x, y = cx + dx, cy + dy
+        if px[x, y][3] > 0:
+            px[x, y] = gold + (255,)
+    if px[cx, cy][3] > 0:
+        px[cx, cy] = ivory + (255,)
+    for dx, dy in ((-2, 0), (2, 0), (0, -2), (0, 2)):
+        x, y = cx + dx, cy + dy
+        if 0 <= x < hum.width and 0 <= y < hum.height and px[x, y][3] > 0 and rnd.random() < 0.85:
+            px[x, y] = sky + (255,)
+
 
 def paint(spec):
     st = spec.get("style", {})
@@ -210,6 +351,8 @@ def paint(spec):
         P.face(lp, r, f, "leg", rows=int(cov.get("leggings_rows", 9)))
     if st.get("void_cracks"):
         _apply_void_cracks(hum, leg, seed, material_id=spec.get("id", "voidheart"))
+    if spec.get("id") == "sunheart":
+        _paint_sun_chest_emblem(hum, seed)
     return hum, leg
 
 
@@ -741,40 +884,133 @@ def alpha_mask_ok(before: Image.Image, after: Image.Image) -> bool:
     return True
 
 
-def paint_ore_block(seed: str = "dawnstone_ore_v2") -> Image.Image:
-    """16x16 stone ore with gold / sky crystal flecks (original, no Mojang tiles)."""
+def paint_ore_block(seed: str = "dawnstone_ore_v3") -> Image.Image:
+    """16x16 grey cobble stone (~70%) with a few gold / sky crystal clusters."""
     stone = [
-        parse_hex("#6B6560"),
-        parse_hex("#78726C"),
-        parse_hex("#848076"),
-        parse_hex("#948C82"),
-        parse_hex("#A09890"),
+        parse_hex("#5C5A56"),
+        parse_hex("#6B6965"),
+        parse_hex("#7A7872"),
+        parse_hex("#898680"),
     ]
-    fleck = [
-        parse_hex("#D4AF37"),
-        parse_hex("#C9A227"),
-        parse_hex("#B8860B"),
-        parse_hex("#B8E4F0"),
-        parse_hex("#87CEEB"),
-        parse_hex("#FFF0F0"),
-    ]
+    gold = [parse_hex("#D4AF37"), parse_hex("#C9A227"), parse_hex("#B8860B")]
+    crystal = [parse_hex("#B8E4F0"), parse_hex("#87CEEB")]
     rnd = rng_for(seed, "ore")
     out = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     px = out.load()
     for y in range(16):
         for x in range(16):
-            t = (x + y * 3) % 5
-            col = stone[(t + rnd.randint(0, 1)) % len(stone)]
-            if rnd.random() < 0.11:
-                col = fleck[rnd.randrange(len(fleck))]
+            band = (x // 4 + y // 4 + (x + y) % 3) % 4
+            shade_n = (x + y * 2) % 3
+            col = stone[(band + shade_n) % len(stone)]
+            if shade_n == 0 and x % 5 == y % 4:
+                col = stone[max(0, band - 1)]
             px[x, y] = col + (255,)
-    for _ in range(14):
-        x, y = rnd.randrange(16), rnd.randrange(16)
-        px[x, y] = fleck[rnd.randrange(3)] + (255,)
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            nx, ny = x + dx, y + dy
-            if 0 <= nx < 16 and 0 <= ny < 16 and rnd.random() < 0.35:
-                px[nx, ny] = parse_hex("#87CEEB") + (255,)
+
+    clusters = [(rnd.randrange(2, 14), rnd.randrange(2, 14)) for _ in range(4)]
+    for cx, cy in clusters:
+        core = gold[rnd.randrange(len(gold))]
+        for dx in range(-1, 2):
+            for dy in range(-1, 2):
+                nx, ny = cx + dx, cy + dy
+                if 0 <= nx < 16 and 0 <= ny < 16:
+                    if dx == 0 and dy == 0:
+                        px[nx, ny] = core + (255,)
+                    elif rnd.random() < 0.7:
+                        px[nx, ny] = gold[rnd.randrange(len(gold))] + (255,)
+                    elif rnd.random() < 0.55:
+                        px[nx, ny] = crystal[rnd.randrange(len(crystal))] + (255,)
+    return out
+
+
+def _count_opaque_colors(im: Image.Image) -> int:
+    return len({px[:3] for px in im.getdata() if px[3] > 0})
+
+
+def _rgb_hsv(r: int, g: int, b: int) -> tuple[float, float, float]:
+    rn, gn, bn = r / 255.0, g / 255.0, b / 255.0
+    mx, mn = max(rn, gn, bn), min(rn, gn, bn)
+    diff = mx - mn
+    v = mx
+    s = 0.0 if mx == 0 else diff / mx
+    if diff == 0:
+        h = 0.0
+    elif mx == rn:
+        h = (60 * ((gn - bn) / diff) + 360) % 360
+    elif mx == gn:
+        h = (60 * ((bn - rn) / diff) + 120) % 360
+    else:
+        h = (60 * ((rn - gn) / diff) + 240) % 360
+    return h, s, v
+
+
+def _face_mean_hsv(layer: Image.Image, face_rect: tuple[int, int, int, int]) -> tuple[float, float, float, int]:
+    u, v, w, h = face_rect
+    hs: list[float] = []
+    ss: list[float] = []
+    vs: list[float] = []
+    px = layer.load()
+    brown = parse_hex("#412D1C")
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[u + x, v + y]
+            if a < 16:
+                continue
+            if (r, g, b) == brown:
+                continue
+            h_deg, s, val = _rgb_hsv(r, g, b)
+            hs.append(h_deg)
+            ss.append(s)
+            vs.append(val)
+    n = len(hs)
+    if not hs:
+        return 0.0, 0.0, 0.0, 0
+    return sum(hs) / n, sum(ss) / n, sum(vs) / n, n
+
+
+def _dawn_gold_selfcheck(root: Path, dawn_id: str, layer: Image.Image) -> None:
+    """Fail if worn faces read brown instead of gold (hue/value gates)."""
+    samples = [rects(HEAD)["up"], rects(BODY)["north"], rects(ARM)["up"]]
+    for rect in samples:
+        h_deg, _s, val, n = _face_mean_hsv(layer, rect)
+        if n < 8:
+            continue
+        if not (35.0 <= h_deg <= 65.0) or val < 0.55:
+            raise SystemExit(
+                f"{dawn_id} worn self-check failed on face {rect}: hue={h_deg:.1f}° value={val:.2%} "
+                f"(want hue 40–50° approx and value > 55%)"
+            )
+
+
+def _worn_reference_contact_sheet(root: Path, pairs: list[tuple[str, Image.Image]]) -> Path:
+    """Render dawn worn layers at 5× beside main voidsteel/voidheart references."""
+    scale = 5
+    pad, gap, label_h = 8, 10, 16
+    refs = [
+        ("voidsteel ref", load_git_texture(root, "src/main/resources/assets/voidarsenal/textures/entity/equipment/humanoid/voidsteel.png")),
+        ("voidheart ref", load_git_texture(root, "src/main/resources/assets/voidarsenal/textures/entity/equipment/humanoid/voidheart.png")),
+    ]
+    rows: list[Image.Image] = []
+    tw, th = 64 * scale, 32 * scale
+    for label, im in refs + pairs:
+        up = im.resize((tw, th), Image.NEAREST)
+        cw = tw + pad * 2
+        ch = th + pad * 2 + label_h
+        cell = Image.new("RGBA", (cw, ch), (28, 22, 18, 255))
+        ImageDraw.Draw(cell).text((pad, 2), label, fill=(240, 232, 210, 255))
+        cell.paste(up, (pad, pad + label_h), up)
+        rows.append(cell)
+    sheet_w = max(c.size[0] for c in rows) + 16
+    sheet_h = sum(c.size[1] for c in rows) + 24
+    sheet = Image.new("RGBA", (sheet_w, sheet_h), (18, 14, 12, 255))
+    y = 8
+    ImageDraw.Draw(sheet).text((10, y), "Dawn worn @5× vs main void refs", fill=(250, 240, 220, 255))
+    y += 22
+    for c in rows:
+        sheet.paste(c, ((sheet_w - c.size[0]) // 2, y), c)
+        y += c.size[1] + 6
+    out = root / "art/dawn_worn_gold_selfcheck.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out)
     return out
 
 
@@ -833,10 +1069,7 @@ def publish_dawnforged_p1(root: Path) -> Path:
 
     vanilla_icon_remap.prefetch_dawnforged_vanilla_bases(str(root))
 
-    emissive_cfg = {
-        "dawnsteel": [(0xB8, 0xE4, 0xF0), (0x87, 0xCE, 0xEB), (0xD4, 0xAF, 0x37)],
-        "sunheart": [(0x87, 0xCE, 0xEB), (0xB8, 0xE4, 0xF0), (0xFF, 0xF0, 0xF0), (0xD4, 0xAF, 0x37)],
-    }
+    emissive_cfg = _dawn_emissive_cfg()
     item_base = "src/main/resources/assets/voidarsenal/textures/item"
     recipes = [
         ("pipeline/recipes/icons/dawnsteel_helmet.yaml", "dawnsteel", "helmet", False, f"{item_base}/voidsteel_helmet.png"),
@@ -870,6 +1103,14 @@ def publish_dawnforged_p1(root: Path) -> Path:
     else:
         raise SystemExit("missing AI concepts under art/*/gen/concept_*.png")
 
+    ore = paint_ore_block("dawnstone_ore_v3")
+    if _count_opaque_colors(ore) < 8:
+        raise SystemExit("dawnstone_ore has fewer than 8 opaque colors")
+    ore_dest = root / "src/main/resources/assets/voidarsenal/textures/block/dawnstone_ore.png"
+    ore_dest.parent.mkdir(parents=True, exist_ok=True)
+    ore.save(ore_dest)
+    print(f"wrote {ore_dest.relative_to(root)}")
+
     armor_specs = [
         ("dawnsteel", root / "content/specs/armor/dawnsteel.yaml", False),
         ("sunheart", root / "content/specs/armor/sunheart.yaml", True),
@@ -880,7 +1121,7 @@ def publish_dawnforged_p1(root: Path) -> Path:
         st = spec.setdefault("style", {})
         st["depth_ramp"] = True
         st["void_cracks"] = void_cracks
-        st["seed"] = f"{set_id}_worn_v4"
+        st["seed"] = f"{set_id}_worn_v5"
         hum, leg = paint(spec)
         for kind, im in (("humanoid", hum), ("humanoid_leggings", leg)):
             rel = f"{eq_base}/{kind}/{set_id}.png"
@@ -892,6 +1133,51 @@ def publish_dawnforged_p1(root: Path) -> Path:
             print(f"wrote {rel}")
 
     return root / "art/dawnforged_p1_contact_sheet.png"
+
+
+def _dawn_emissive_cfg() -> dict[str, list[tuple[int, int, int]]]:
+    return {
+        "dawnsteel": [(0xB8, 0xE4, 0xF0), (0x87, 0xCE, 0xEB)],
+        "sunheart": [(0x87, 0xCE, 0xEB)],
+    }
+
+
+def publish_dawn_worn_and_ore(root: Path) -> Path:
+    """Repaint dawnsteel/sunheart worn layers + emissive, and dawnstone_ore only (no item icons)."""
+    emissive_cfg = _dawn_emissive_cfg()
+    eq_base = "src/main/resources/assets/voidarsenal/textures/entity/equipment"
+    sheet_pairs: list[tuple[str, Image.Image]] = []
+    for set_id, spec_path, void_cracks in (
+        ("dawnsteel", root / "content/specs/armor/dawnsteel.yaml", False),
+        ("sunheart", root / "content/specs/armor/sunheart.yaml", True),
+    ):
+        spec = load_yaml(str(spec_path))
+        st = spec.setdefault("style", {})
+        st["depth_ramp"] = True
+        st["void_cracks"] = void_cracks
+        st["seed"] = f"{set_id}_worn_v5"
+        hum, leg = paint(spec)
+        _dawn_gold_selfcheck(root, set_id, hum)
+        for kind, im in (("humanoid", hum), ("humanoid_leggings", leg)):
+            rel = f"{eq_base}/{kind}/{set_id}.png"
+            dest = root / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            im.save(dest)
+            em = emissive_mask_from_layer(im, emissive_cfg[set_id])
+            em.save(root / f"{eq_base}/{kind}/{set_id}_emissive.png")
+            print(f"wrote {rel}")
+            if kind == "humanoid":
+                sheet_pairs.append((f"{set_id} new", im))
+
+    ore = paint_ore_block("dawnstone_ore_v3")
+    if _count_opaque_colors(ore) < 8:
+        raise SystemExit("dawnstone_ore has fewer than 8 opaque colors")
+    ore_path = root / "src/main/resources/assets/voidarsenal/textures/block/dawnstone_ore.png"
+    ore_path.parent.mkdir(parents=True, exist_ok=True)
+    ore.save(ore_path)
+    print(f"wrote {ore_path.relative_to(root)}")
+
+    return _worn_reference_contact_sheet(root, sheet_pairs)
 
 
 def publish_void_arsenal_depth(root: Path) -> Path:
@@ -1000,11 +1286,20 @@ def main(argv=None):
         action="store_true",
         help="Repaint Dawnforged P1 icons, ore, worn layers, and emissive masks (art-only).",
     )
+    ap.add_argument(
+        "--publish-dawn-worn-only",
+        action="store_true",
+        help="Repaint dawnsteel/sunheart worn + emissive and dawnstone_ore only; leaves item icons untouched.",
+    )
     ap.add_argument("--root", default=".", help="Repo root for publish passes")
     a = ap.parse_args(argv)
     if a.publish_void_arsenal_depth:
         root = Path(a.root).resolve()
         publish_void_arsenal_depth(root)
+        return 0
+    if a.publish_dawn_worn_only:
+        root = Path(a.root).resolve()
+        publish_dawn_worn_and_ore(root)
         return 0
     if a.publish_dawnforged_p1:
         root = Path(a.root).resolve()

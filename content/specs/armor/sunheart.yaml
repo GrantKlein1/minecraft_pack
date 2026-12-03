@@ -55,7 +55,7 @@ style:
     arm_rows: 10
     belt_rows: 5
     leggings_rows: 10
-  seed: sunheart_worn_v1
+  seed: sunheart_worn_v5
 
 assets:
   item_textures:

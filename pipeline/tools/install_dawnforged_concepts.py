@@ -27,11 +27,6 @@ INSTALLS = [
         "src/main/resources/assets/voidarsenal/textures/item/sunheart_core.png",
         ["--size", "16"],
     ),
-    (
-        "art/dawnstone_ore/gen/concept_a.png",
-        "src/main/resources/assets/voidarsenal/textures/block/dawnstone_ore.png",
-        ["--size", "16", "--no-crop"],
-    ),
 ]
 
 COMMON = ["--palette", PAL, "--bg", "#FF00FF", "--bg-tol", "80", "--margin", "0"]
