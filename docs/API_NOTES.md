@@ -18,7 +18,7 @@ Add a row only after checking Fabric docs, Fabric API source, or `.\gradlew.bat 
 | Mod dependency id | `"fabric"` | `"fabric-api"` | Fabric 26.1 blog |
 | Networking | Custom raw byte packets / old register APIs | `CustomPacketPayload` + `StreamCodec` + `PayloadTypeRegistry` | https://docs.fabricmc.net/develop/networking |
 | Sounds | — | `SoundEvent.createVariableRangeEvent` + `BuiltInRegistries.SOUND_EVENT`; `assets/<modid>/sounds.json` + `sounds/**/*.ogg` | PR A `ModSounds` |
-| Particles | — | `FabricParticleTypes.simple(true)` + `BuiltInRegistries.PARTICLE_TYPE`; client `ParticleFactoryRegistry` | PR A `ModParticles` |
+| Particles | `ParticleFactoryRegistry` (removed) | `FabricParticleTypes.simple(true)` + `BuiltInRegistries.PARTICLE_TYPE`; client `ParticleProviderRegistry.getInstance().register` | PR A `ModParticles` |
 | Key maps (client) | GLFW `KeyBindingHelper` | `KeyMapping` + `KeyMapping.Category.register(Identifier)` + `KeyMappingHelper.registerKeyMapping`; `InputConstants.KEY_*` | Fabric key-mapping example |
 | Payload registry | `playC2S`/`playS2C` names (older samples) | `PayloadTypeRegistry.serverboundPlay()` / `clientboundPlay()` + `CustomPacketPayload` records | https://docs.fabricmc.net/develop/networking |
 | GeckoLib (5.5.7 Fabric 26.3) | `software.bernie.geckolib` Maven coords, `AnimationController.ControllerRegistrar` | `com.geckolib:geckolib-fabric-26.3:5.5.7` (Cloudsmith), `AnimatableManager.ControllerRegistrar` | CI resolve + geckolib sources |
