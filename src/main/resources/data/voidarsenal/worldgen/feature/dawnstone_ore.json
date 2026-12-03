@@ -9,7 +9,7 @@
         "tag": "minecraft:stone_ore_replaceables"
       },
       "state": {
-        "Name": "voidarsenal:dawnstone_ore"
+        "id": "voidarsenal:dawnstone_ore"
       }
     }
   ]
