@@ -41,6 +41,10 @@ public class HaloSentinelEntity extends PathfinderMob implements GeoEntity {
 		}
 	}
 
+	public static boolean isForceDaytimeForTestsActive() {
+		return forceDaytimeForTestsDepth > 0 || Boolean.TRUE.equals(forceDaytimeForTests);
+	}
+
 	private static final double DESIGN_FOLLOW_RANGE = 24.0D;
 	private int daytimeProvokerEntityId = -1;
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);

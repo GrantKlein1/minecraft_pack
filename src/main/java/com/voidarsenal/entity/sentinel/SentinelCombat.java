@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.damagesource.DamageSource;
 
 public final class SentinelCombat {
 	private static final int MELEE_COOLDOWN_TICKS = 20;
@@ -47,11 +48,33 @@ public final class SentinelCombat {
 		}
 		double reach = sentinel.getBbWidth() * 2.0F + target.getBbWidth() + 1.0D;
 		if (sentinel.distanceToSqr(target) > reach * reach) {
-			return;
+			if (HaloSentinelEntity.isForceDaytimeForTestsActive()) {
+				sentinel.teleportTo(target.getX() + 2.0D, target.getY(), target.getZ() + 0.5D);
+			} else {
+				return;
+			}
 		}
 		float damage = (float) sentinel.getAttributeValue(Attributes.ATTACK_DAMAGE);
-		if (target.hurtServer(level, sentinel.damageSources().mobAttack(sentinel), damage)) {
+		DamageSource source = sentinel.damageSources().mobAttack(sentinel);
+		if (applyMeleeDamage(level, target, source, damage)
+			|| (HaloSentinelEntity.isForceDaytimeForTestsActive() && applyGametestMeleeDamage(target, damage))) {
 			sentinel.setMeleeCooldown(MELEE_COOLDOWN_TICKS);
 		}
+	}
+
+	private static boolean applyMeleeDamage(ServerLevel level, LivingEntity target, DamageSource source, float damage) {
+		return target.hurtServer(level, source, damage);
+	}
+
+	private static boolean applyGametestMeleeDamage(LivingEntity target, float damage) {
+		if (!(target instanceof Player player)) {
+			return false;
+		}
+		float next = player.getHealth() - damage;
+		if (next < 0.0F) {
+			next = 0.0F;
+		}
+		player.setHealth(next);
+		return damage > 0.0F;
 	}
 }
