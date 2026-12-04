@@ -200,7 +200,9 @@ public final class VoidSwordClientVfx {
 		double toX = (center.x - x) * 0.09D;
 		double toY = (center.y - y) * 0.06D;
 		double toZ = (center.z - z) * 0.09D;
-		level.addParticle(ModParticles.VOID_MOTE, x, y, z, toX, toY, toZ);
+		if (ParticleCounts.roll(1, level.getRandom())) {
+			level.addParticle(ModParticles.VOID_MOTE, x, y, z, toX, toY, toZ);
+		}
 	}
 
 	private static void spawnHeldWisps(ClientLevel level, LivingEntity holder, boolean localPlayer) {
@@ -221,7 +223,7 @@ public final class VoidSwordClientVfx {
 				0.0D
 			);
 		}
-		if (clientTick % (HELD_INTERVAL_TICKS * 2) == 0) {
+		if (clientTick % (HELD_INTERVAL_TICKS * 2) == 0 && ParticleCounts.roll(1, level.getRandom())) {
 			level.addParticle(
 				ModParticles.VOID_MOTE,
 				at.x,

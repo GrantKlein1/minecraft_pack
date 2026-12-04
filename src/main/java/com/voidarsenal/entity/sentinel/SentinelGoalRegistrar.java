@@ -8,6 +8,7 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
 
 public final class SentinelGoalRegistrar {
@@ -24,6 +25,9 @@ public final class SentinelGoalRegistrar {
 			new LookAtPlayerGoal(sentinel, Player.class, 10.0F),
 			new RandomLookAroundGoal(sentinel)
 		);
-		sentinel.addSentinelTargets(new HurtByTargetGoal(sentinel));
+		sentinel.addSentinelTargets(
+			new HurtByTargetGoal(sentinel),
+			new NearestAttackableTargetGoal<>(sentinel, Player.class, false)
+		);
 	}
 }

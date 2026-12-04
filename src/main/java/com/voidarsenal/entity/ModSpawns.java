@@ -58,7 +58,7 @@ public final class ModSpawns {
 		net.minecraft.core.BlockPos pos,
 		net.minecraft.util.RandomSource random
 	) {
-		long dayTime = level.getLevel().getGameTime() % 24000L;
+		long dayTime = level.getLevel().getOverworldClockTime();
 		if (dayTime >= 13000L) {
 			return false;
 		}
