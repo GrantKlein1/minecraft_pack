@@ -4,13 +4,13 @@
   {
    "description": {
     "identifier": "geometry.hollow_stalker",
-    "texture_width": 64,
-    "texture_height": 64,
-    "visible_bounds_width": 2,
-    "visible_bounds_height": 4,
+    "texture_width": 256,
+    "texture_height": 256,
+    "visible_bounds_width": 4,
+    "visible_bounds_height": 2,
     "visible_bounds_offset": [
      0,
-     1.6,
+     0.8,
      0
     ]
    },
@@ -19,166 +19,2033 @@
      "name": "body",
      "pivot": [
       0,
-      14,
+      10,
       0
      ],
      "rotation": [
-      12,
+      0,
       0,
       0
      ],
      "cubes": [
       {
        "origin": [
-        -4,
-        14,
-        -2
+        -10.0,
+        3.0,
+        -10.0
        ],
        "size": [
-        8,
+        20,
+        3,
+        20
+       ],
+       "uv": [
+        0,
+        35
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -14.0,
+        6.0,
+        -14.0
+       ],
+       "size": [
+        28,
+        6,
+        28
+       ],
+       "uv": [
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -12.0,
+        12.0,
+        -12.0
+       ],
+       "size": [
+        24,
+        5,
+        24
+       ],
+       "uv": [
+        113,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -9.0,
+        17.0,
+        -9.0
+       ],
+       "size": [
+        18,
+        4,
+        18
+       ],
+       "uv": [
+        81,
+        35
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -6.0,
+        21.0,
+        -6.0
+       ],
+       "size": [
         12,
+        2,
+        12
+       ],
+       "uv": [
+        154,
+        35
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -7.0,
+        8.0,
+        -17.0
+       ],
+       "size": [
+        14,
+        6,
+        4
+       ],
+       "uv": [
+        203,
+        35
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -7.0,
+        8.0,
+        13.0
+       ],
+       "size": [
+        14,
+        6,
         4
        ],
        "uv": [
         0,
-        22
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        13.0,
+        8.0,
+        -7.0
+       ],
+       "size": [
+        4,
+        6,
+        14
+       ],
+       "uv": [
+        37,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -17.0,
+        8.0,
+        -7.0
+       ],
+       "size": [
+        4,
+        6,
+        14
+       ],
+       "uv": [
+        74,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
        ]
       }
      ]
     },
     {
-     "name": "head",
-     "parent": "body",
+     "name": "eye_crown",
      "pivot": [
       0,
-      26,
-      -1
+      22,
+      0
      ],
      "rotation": [
-      -12,
+      0,
       0,
       0
      ],
+     "parent": "body",
      "cubes": [
       {
        "origin": [
-        -4,
-        26,
-        -5
+        -2.0,
+        22.0,
+        -8.0
        ],
        "size": [
-        8,
-        8,
-        8
-       ],
-       "uv": [
-        24,
-        22
-       ]
-      }
-     ]
-    },
-    {
-     "name": "right_arm",
-     "parent": "body",
-     "pivot": [
-      -5,
-      25,
-      0
-     ],
-     "cubes": [
-      {
-       "origin": [
-        -7,
-        7,
-        -1
-       ],
-       "size": [
-        3,
-        19,
-        3
-       ],
-       "uv": [
-        0,
-        0
-       ]
-      }
-     ]
-    },
-    {
-     "name": "left_arm",
-     "parent": "body",
-     "pivot": [
-      5,
-      25,
-      0
-     ],
-     "cubes": [
-      {
-       "origin": [
         4,
-        7,
-        -1
-       ],
-       "size": [
-        3,
-        19,
+        4,
         3
        ],
        "uv": [
-        12,
+        111,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -2.0,
+        22.0,
+        5.0
+       ],
+       "size": [
+        4,
+        4,
+        3
+       ],
+       "uv": [
+        111,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        3.0,
+        22.0,
+        -7.0
+       ],
+       "size": [
+        3,
+        4,
+        3
+       ],
+       "uv": [
+        126,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -6.0,
+        22.0,
+        -7.0
+       ],
+       "size": [
+        3,
+        4,
+        3
+       ],
+       "uv": [
+        126,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        5.0,
+        22.0,
+        -2.0
+       ],
+       "size": [
+        3,
+        4,
+        4
+       ],
+       "uv": [
+        139,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -8.0,
+        22.0,
+        -2.0
+       ],
+       "size": [
+        3,
+        4,
+        4
+       ],
+       "uv": [
+        139,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -1.0,
+        18.0,
+        -10.0
+       ],
+       "size": [
+        2,
+        2,
+        1
+       ],
+       "uv": [
+        154,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        4.0,
+        18.0,
+        -10.0
+       ],
+       "size": [
+        2,
+        2,
+        1
+       ],
+       "uv": [
+        154,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -6.0,
+        18.0,
+        -10.0
+       ],
+       "size": [
+        2,
+        2,
+        1
+       ],
+       "uv": [
+        154,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -1.0,
+        19.0,
+        9.0
+       ],
+       "size": [
+        2,
+        2,
+        1
+       ],
+       "uv": [
+        154,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        9.0,
+        18.0,
+        -1.0
+       ],
+       "size": [
+        1,
+        2,
+        2
+       ],
+       "uv": [
+        161,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -10.0,
+        18.0,
+        -1.0
+       ],
+       "size": [
+        1,
+        2,
+        2
+       ],
+       "uv": [
+        161,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        7.0,
+        13.0,
+        -13.0
+       ],
+       "size": [
+        2,
+        2,
+        1
+       ],
+       "uv": [
+        168,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -9.0,
+        13.0,
+        -13.0
+       ],
+       "size": [
+        2,
+        2,
+        1
+       ],
+       "uv": [
+        168,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        12.0,
+        13.0,
+        4.0
+       ],
+       "size": [
+        1,
+        2,
+        2
+       ],
+       "uv": [
+        175,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -13.0,
+        13.0,
+        4.0
+       ],
+       "size": [
+        1,
+        2,
+        2
+       ],
+       "uv": [
+        175,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
         0
        ]
       }
      ]
     },
     {
-     "name": "right_leg",
+     "name": "tentacle_f_seg1",
      "pivot": [
-      -2,
-      14,
+      0,
+      8,
+      -13
+     ],
+     "rotation": [
+      0,
+      0,
       0
      ],
+     "parent": "body",
      "cubes": [
       {
        "origin": [
-        -3.5,
-        0,
-        -1.5
+        -3.0,
+        5.0,
+        -18.0
        ],
        "size": [
-        3,
-        14,
-        3
+        6,
+        6,
+        6
        ],
        "uv": [
-        24,
+        182,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
         0
        ]
       }
      ]
     },
     {
-     "name": "left_leg",
+     "name": "tentacle_f_seg2",
      "pivot": [
-      2,
-      14,
+      0,
+      6.5,
+      -17
+     ],
+     "rotation": [
+      0,
+      0,
       0
      ],
+     "parent": "tentacle_f_seg1",
      "cubes": [
       {
        "origin": [
-        0.5,
+        -2.5,
+        3.0,
+        -22.0
+       ],
+       "size": [
+        5,
+        5,
+        5
+       ],
+       "uv": [
+        207,
+        59
+       ],
+       "rotation": [
         0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_f_seg3",
+     "pivot": [
+      0,
+      4.5,
+      -21
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_f_seg2",
+     "cubes": [
+      {
+       "origin": [
+        -2.0,
+        1.0,
+        -25.0
+       ],
+       "size": [
+        4,
+        4,
+        4
+       ],
+       "uv": [
+        228,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_f_seg4",
+     "pivot": [
+      0,
+      2.5,
+      -24
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_f_seg3",
+     "cubes": [
+      {
+       "origin": [
+        -1.5,
+        0.0,
+        -27.0
+       ],
+       "size": [
+        3,
+        3,
+        3
+       ],
+       "uv": [
+        0,
+        80
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_f_seg5",
+     "pivot": [
+      0,
+      1.5,
+      -26
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_f_seg4",
+     "cubes": [
+      {
+       "origin": [
+        -1.0,
+        0.0,
+        -28.0
+       ],
+       "size": [
+        2,
+        2,
+        2
+       ],
+       "uv": [
+        13,
+        80
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_fr_seg1",
+     "pivot": [
+      9,
+      8,
+      -9
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        7.5,
+        5.0,
+        -13.5
+       ],
+       "size": [
+        6,
+        6,
+        6
+       ],
+       "uv": [
+        182,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_fr_seg2",
+     "pivot": [
+      12,
+      6.5,
+      -12
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_fr_seg1",
+     "cubes": [
+      {
+       "origin": [
+        11.5,
+        3.0,
+        -16.5
+       ],
+       "size": [
+        5,
+        5,
+        5
+       ],
+       "uv": [
+        207,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_fr_seg3",
+     "pivot": [
+      15,
+      4.5,
+      -15
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_fr_seg2",
+     "cubes": [
+      {
+       "origin": [
+        14.5,
+        1.0,
+        -18.5
+       ],
+       "size": [
+        4,
+        4,
+        4
+       ],
+       "uv": [
+        228,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_fr_seg4",
+     "pivot": [
+      17,
+      2.5,
+      -17
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_fr_seg3",
+     "cubes": [
+      {
+       "origin": [
+        16.5,
+        0.0,
+        -19.5
+       ],
+       "size": [
+        3,
+        3,
+        3
+       ],
+       "uv": [
+        0,
+        80
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_fr_seg5",
+     "pivot": [
+      18.5,
+      1.5,
+      -18.5
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_fr_seg4",
+     "cubes": [
+      {
+       "origin": [
+        18.0,
+        0.0,
+        -20.0
+       ],
+       "size": [
+        2,
+        2,
+        2
+       ],
+       "uv": [
+        13,
+        80
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_r_seg1",
+     "pivot": [
+      13,
+      8,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        12.0,
+        5.0,
+        -3.0
+       ],
+       "size": [
+        6,
+        6,
+        6
+       ],
+       "uv": [
+        182,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_r_seg2",
+     "pivot": [
+      17,
+      6.5,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_r_seg1",
+     "cubes": [
+      {
+       "origin": [
+        17.0,
+        3.0,
+        -2.5
+       ],
+       "size": [
+        5,
+        5,
+        5
+       ],
+       "uv": [
+        207,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_r_seg3",
+     "pivot": [
+      21,
+      4.5,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_r_seg2",
+     "cubes": [
+      {
+       "origin": [
+        21.0,
+        1.0,
+        -2.0
+       ],
+       "size": [
+        4,
+        4,
+        4
+       ],
+       "uv": [
+        228,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_r_seg4",
+     "pivot": [
+      24,
+      2.5,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_r_seg3",
+     "cubes": [
+      {
+       "origin": [
+        24.0,
+        0.0,
         -1.5
        ],
        "size": [
         3,
-        14,
+        3,
         3
        ],
        "uv": [
-        36,
+        0,
+        80
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_r_seg5",
+     "pivot": [
+      26,
+      1.5,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_r_seg4",
+     "cubes": [
+      {
+       "origin": [
+        26.0,
+        0.0,
+        -1.0
+       ],
+       "size": [
+        2,
+        2,
+        2
+       ],
+       "uv": [
+        13,
+        80
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_br_seg1",
+     "pivot": [
+      9,
+      8,
+      9
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        7.5,
+        5.0,
+        7.5
+       ],
+       "size": [
+        6,
+        6,
+        6
+       ],
+       "uv": [
+        182,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_br_seg2",
+     "pivot": [
+      12,
+      6.5,
+      12
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_br_seg1",
+     "cubes": [
+      {
+       "origin": [
+        11.5,
+        3.0,
+        11.5
+       ],
+       "size": [
+        5,
+        5,
+        5
+       ],
+       "uv": [
+        207,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_br_seg3",
+     "pivot": [
+      15,
+      4.5,
+      15
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_br_seg2",
+     "cubes": [
+      {
+       "origin": [
+        14.5,
+        1.0,
+        14.5
+       ],
+       "size": [
+        4,
+        4,
+        4
+       ],
+       "uv": [
+        228,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_br_seg4",
+     "pivot": [
+      17,
+      2.5,
+      17
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_br_seg3",
+     "cubes": [
+      {
+       "origin": [
+        16.5,
+        0.0,
+        16.5
+       ],
+       "size": [
+        3,
+        3,
+        3
+       ],
+       "uv": [
+        0,
+        80
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_br_seg5",
+     "pivot": [
+      18.5,
+      1.5,
+      18.5
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_br_seg4",
+     "cubes": [
+      {
+       "origin": [
+        18.0,
+        0.0,
+        18.0
+       ],
+       "size": [
+        2,
+        2,
+        2
+       ],
+       "uv": [
+        13,
+        80
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_b_seg1",
+     "pivot": [
+      0,
+      8,
+      13
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        -3.0,
+        5.0,
+        12.0
+       ],
+       "size": [
+        6,
+        6,
+        6
+       ],
+       "uv": [
+        182,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_b_seg2",
+     "pivot": [
+      0,
+      6.5,
+      17
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_b_seg1",
+     "cubes": [
+      {
+       "origin": [
+        -2.5,
+        3.0,
+        17.0
+       ],
+       "size": [
+        5,
+        5,
+        5
+       ],
+       "uv": [
+        207,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_b_seg3",
+     "pivot": [
+      0,
+      4.5,
+      21
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_b_seg2",
+     "cubes": [
+      {
+       "origin": [
+        -2.0,
+        1.0,
+        21.0
+       ],
+       "size": [
+        4,
+        4,
+        4
+       ],
+       "uv": [
+        228,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_b_seg4",
+     "pivot": [
+      0,
+      2.5,
+      24
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_b_seg3",
+     "cubes": [
+      {
+       "origin": [
+        -1.5,
+        0.0,
+        24.0
+       ],
+       "size": [
+        3,
+        3,
+        3
+       ],
+       "uv": [
+        0,
+        80
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_b_seg5",
+     "pivot": [
+      0,
+      1.5,
+      26
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_b_seg4",
+     "cubes": [
+      {
+       "origin": [
+        -1.0,
+        0.0,
+        26.0
+       ],
+       "size": [
+        2,
+        2,
+        2
+       ],
+       "uv": [
+        13,
+        80
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_bl_seg1",
+     "pivot": [
+      -9,
+      8,
+      9
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        -13.5,
+        5.0,
+        7.5
+       ],
+       "size": [
+        6,
+        6,
+        6
+       ],
+       "uv": [
+        182,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_bl_seg2",
+     "pivot": [
+      -12,
+      6.5,
+      12
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_bl_seg1",
+     "cubes": [
+      {
+       "origin": [
+        -16.5,
+        3.0,
+        11.5
+       ],
+       "size": [
+        5,
+        5,
+        5
+       ],
+       "uv": [
+        207,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_bl_seg3",
+     "pivot": [
+      -15,
+      4.5,
+      15
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_bl_seg2",
+     "cubes": [
+      {
+       "origin": [
+        -18.5,
+        1.0,
+        14.5
+       ],
+       "size": [
+        4,
+        4,
+        4
+       ],
+       "uv": [
+        228,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_bl_seg4",
+     "pivot": [
+      -17,
+      2.5,
+      17
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_bl_seg3",
+     "cubes": [
+      {
+       "origin": [
+        -19.5,
+        0.0,
+        16.5
+       ],
+       "size": [
+        3,
+        3,
+        3
+       ],
+       "uv": [
+        0,
+        80
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_bl_seg5",
+     "pivot": [
+      -18.5,
+      1.5,
+      18.5
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_bl_seg4",
+     "cubes": [
+      {
+       "origin": [
+        -20.0,
+        0.0,
+        18.0
+       ],
+       "size": [
+        2,
+        2,
+        2
+       ],
+       "uv": [
+        13,
+        80
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_l_seg1",
+     "pivot": [
+      -13,
+      8,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        -18.0,
+        5.0,
+        -3.0
+       ],
+       "size": [
+        6,
+        6,
+        6
+       ],
+       "uv": [
+        182,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_l_seg2",
+     "pivot": [
+      -17,
+      6.5,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_l_seg1",
+     "cubes": [
+      {
+       "origin": [
+        -22.0,
+        3.0,
+        -2.5
+       ],
+       "size": [
+        5,
+        5,
+        5
+       ],
+       "uv": [
+        207,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_l_seg3",
+     "pivot": [
+      -21,
+      4.5,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_l_seg2",
+     "cubes": [
+      {
+       "origin": [
+        -25.0,
+        1.0,
+        -2.0
+       ],
+       "size": [
+        4,
+        4,
+        4
+       ],
+       "uv": [
+        228,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_l_seg4",
+     "pivot": [
+      -24,
+      2.5,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_l_seg3",
+     "cubes": [
+      {
+       "origin": [
+        -27.0,
+        0.0,
+        -1.5
+       ],
+       "size": [
+        3,
+        3,
+        3
+       ],
+       "uv": [
+        0,
+        80
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_l_seg5",
+     "pivot": [
+      -26,
+      1.5,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_l_seg4",
+     "cubes": [
+      {
+       "origin": [
+        -28.0,
+        0.0,
+        -1.0
+       ],
+       "size": [
+        2,
+        2,
+        2
+       ],
+       "uv": [
+        13,
+        80
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_fl_seg1",
+     "pivot": [
+      -9,
+      8,
+      -9
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "body",
+     "cubes": [
+      {
+       "origin": [
+        -13.5,
+        5.0,
+        -13.5
+       ],
+       "size": [
+        6,
+        6,
+        6
+       ],
+       "uv": [
+        182,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_fl_seg2",
+     "pivot": [
+      -12,
+      6.5,
+      -12
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_fl_seg1",
+     "cubes": [
+      {
+       "origin": [
+        -16.5,
+        3.0,
+        -16.5
+       ],
+       "size": [
+        5,
+        5,
+        5
+       ],
+       "uv": [
+        207,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_fl_seg3",
+     "pivot": [
+      -15,
+      4.5,
+      -15
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_fl_seg2",
+     "cubes": [
+      {
+       "origin": [
+        -18.5,
+        1.0,
+        -18.5
+       ],
+       "size": [
+        4,
+        4,
+        4
+       ],
+       "uv": [
+        228,
+        59
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_fl_seg4",
+     "pivot": [
+      -17,
+      2.5,
+      -17
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_fl_seg3",
+     "cubes": [
+      {
+       "origin": [
+        -19.5,
+        0.0,
+        -19.5
+       ],
+       "size": [
+        3,
+        3,
+        3
+       ],
+       "uv": [
+        0,
+        80
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tentacle_fl_seg5",
+     "pivot": [
+      -18.5,
+      1.5,
+      -18.5
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "parent": "tentacle_fl_seg4",
+     "cubes": [
+      {
+       "origin": [
+        -20.0,
+        0.0,
+        -20.0
+       ],
+       "size": [
+        2,
+        2,
+        2
+       ],
+       "uv": [
+        13,
+        80
+       ],
+       "rotation": [
+        0,
+        0,
         0
        ]
       }
