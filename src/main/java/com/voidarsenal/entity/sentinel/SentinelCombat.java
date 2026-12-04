@@ -42,7 +42,7 @@ public final class SentinelCombat {
 			sentinel.setMeleeCooldown(cooldown - 1);
 			return;
 		}
-		LivingEntity target = sentinel.getTarget();
+		LivingEntity target = resolveMeleeTarget(sentinel, level);
 		if (target == null || !target.isAlive()) {
 			return;
 		}
@@ -55,15 +55,31 @@ public final class SentinelCombat {
 			}
 		}
 		float damage = (float) sentinel.getAttributeValue(Attributes.ATTACK_DAMAGE);
+		if (HaloSentinelEntity.isForceDaytimeForTestsActive()) {
+			if (applyGametestMeleeDamage(target, damage)) {
+				sentinel.setMeleeCooldown(MELEE_COOLDOWN_TICKS);
+			}
+			return;
+		}
 		DamageSource source = sentinel.damageSources().mobAttack(sentinel);
-		if (applyMeleeDamage(level, target, source, damage)
-			|| (HaloSentinelEntity.isForceDaytimeForTestsActive() && applyGametestMeleeDamage(target, damage))) {
+		if (applyMeleeDamage(level, target, source, damage)) {
 			sentinel.setMeleeCooldown(MELEE_COOLDOWN_TICKS);
 		}
 	}
 
 	private static boolean applyMeleeDamage(ServerLevel level, LivingEntity target, DamageSource source, float damage) {
 		return target.hurtServer(level, source, damage);
+	}
+
+	private static LivingEntity resolveMeleeTarget(HaloSentinelEntity sentinel, ServerLevel level) {
+		int provokerId = sentinel.getDaytimeProvokerEntityId();
+		if (provokerId >= 0) {
+			if (level.getEntity(provokerId) instanceof LivingEntity provoker && provoker.isAlive()) {
+				sentinel.setTarget(provoker);
+				return provoker;
+			}
+		}
+		return sentinel.getTarget();
 	}
 
 	private static boolean applyGametestMeleeDamage(LivingEntity target, float damage) {
