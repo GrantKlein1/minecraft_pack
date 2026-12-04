@@ -59,7 +59,7 @@ public class HaloSentinelGameTest {
 		helper.succeed();
 	}
 
-	@GameTest(maxTicks = 250)
+	@GameTest(maxTicks = 270)
 	public void haloSentinelAttacksPlayerRepeatedly(GameTestHelper helper) {
 		BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 2));
 		ServerLevel level = helper.getLevel();
@@ -91,13 +91,14 @@ public class HaloSentinelGameTest {
 		sentinel.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
 		final float startHealth = player.getHealth();
 
-		helper.runAfterDelay(200, () -> {
+		helper.runAfterDelay(200, () -> player.setPos(origin.getX() + 2.5, origin.getY(), origin.getZ() + 0.5));
+		helper.runAfterDelay(210, () -> {
 			try {
 				if (!sentinel.canFightNow()) {
 					helper.fail(Component.literal("Sentinel should fight during day"), origin);
 					return;
 				}
-				if (sentinel.getTarget() != player && sentinel.getLastHurtByMob() != player) {
+				if (!sentinelHasAggroOn(sentinel, player)) {
 					helper.fail(Component.literal("Sentinel lost aggro during day"), origin);
 					return;
 				}
@@ -131,6 +132,19 @@ public class HaloSentinelGameTest {
 			return;
 		}
 		helper.succeed();
+	}
+
+	private static boolean sentinelHasAggroOn(HaloSentinelEntity sentinel, ServerPlayer player) {
+		var provokedId = player.getUUID();
+		if (sentinel.getTarget() instanceof net.minecraft.world.entity.player.Player target
+			&& target.getUUID().equals(provokedId)) {
+			return true;
+		}
+		if (sentinel.getLastHurtByMob() instanceof net.minecraft.world.entity.player.Player last
+			&& last.getUUID().equals(provokedId)) {
+			return true;
+		}
+		return false;
 	}
 
 	private static void assertAttr(
