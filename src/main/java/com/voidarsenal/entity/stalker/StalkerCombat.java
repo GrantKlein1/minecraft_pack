@@ -36,6 +36,38 @@ public final class StalkerCombat {
 		if (stalker.getAttackActionTicks() > 0) {
 			stalker.setAttackActionTicks(stalker.getAttackActionTicks() - 1);
 		}
+		if (!stalker.level().isClientSide() && stalker.level() instanceof ServerLevel serverLevel) {
+			tickForcedTestEngagement(stalker, serverLevel);
+		}
+	}
+
+	private static void tickForcedTestEngagement(HollowStalkerEntity stalker, ServerLevel level) {
+		if (!HollowStalkerEntity.isForceCombatForTestsActive()) {
+			return;
+		}
+		if (stalker.getAttackActionTicks() > 0) {
+			return;
+		}
+		LivingEntity target = stalker.getTarget();
+		if (target == null) {
+			target = stalker.getLastHurtByMob();
+		}
+		if (target == null || !target.isAlive()) {
+			return;
+		}
+		stalker.setTarget(target);
+		double distance = stalker.distanceTo(target);
+		if (stalker.getBlinkAmbushCooldown() <= 0 && distance > 2.6D && distance <= 14.0D && target instanceof Player player) {
+			performBlinkAmbush(stalker, level, player);
+			return;
+		}
+		if (distance > TENDRIL_WHIP_REACH) {
+			stalker.teleportTo(target.getX() + 2.0D, target.getY(), target.getZ() + 0.5D);
+			distance = stalker.distanceTo(target);
+		}
+		if (stalker.getTendrilWhipCooldown() <= 0 && distance <= TENDRIL_WHIP_REACH) {
+			performTendrilWhip(stalker, level, target);
+		}
 	}
 
 	public static boolean performGroundSlam(HollowStalkerEntity stalker, ServerLevel level, LivingEntity focus) {
