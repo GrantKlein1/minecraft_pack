@@ -2,6 +2,9 @@ package com.voidarsenal;
 
 import com.voidarsenal.dawnblade.DawnbladeServerBootstrap;
 import com.voidarsenal.effect.ModMobEffects;
+import com.voidarsenal.entity.HaloSentinelEntity;
+import com.voidarsenal.entity.HollowStalkerEntity;
+import com.voidarsenal.entity.MobAttributeFixes;
 import com.voidarsenal.entity.ModEntityTypes;
 import com.voidarsenal.entity.ModSpawns;
 import com.voidarsenal.block.ModBlocks;
@@ -15,6 +18,7 @@ import com.voidarsenal.particle.ModParticles;
 import com.voidarsenal.sound.ModSounds;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,6 +40,13 @@ public class VoidArsenalMod implements ModInitializer {
 		ModBlocks.register();
 		ModWorldGen.register();
 		ModEntityTypes.register();
+		ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
+			if (entity instanceof HaloSentinelEntity sentinel) {
+				MobAttributeFixes.pinFollowRange(sentinel, 24.0D);
+			} else if (entity instanceof HollowStalkerEntity stalker) {
+				MobAttributeFixes.pinFollowRange(stalker, 24.0D);
+			}
+		});
 		ModSpawns.register();
 		ModItems.register(); // also registers creative tab
 		LOGGER.info("Void Arsenal initialized");

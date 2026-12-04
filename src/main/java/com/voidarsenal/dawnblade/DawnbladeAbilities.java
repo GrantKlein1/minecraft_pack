@@ -18,6 +18,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -29,13 +30,14 @@ public final class DawnbladeAbilities {
 	public static final int SUNBURST_MIN_CHARGE_TICKS = 20;
 	public static final int SUNBURST_COOLDOWN_TICKS = 8 * 20;
 	public static final int AEGIS_DURATION_TICKS = 3 * 20;
+	public static final double AEGIS_RADIUS_BLOCKS = 4.5D;
 	public static final int AEGIS_COOLDOWN_TICKS = 15 * 20;
 	public static final int RADIANT_HEAL_COOLDOWN_TICKS = 40;
 
 	private DawnbladeAbilities() {
 	}
 
-	public static boolean holdingDawnblade(ServerPlayer player) {
+	public static boolean holdingDawnblade(Player player) {
 		return player.getMainHandItem().is(ModItems.DAWNBLADE) || player.getOffhandItem().is(ModItems.DAWNBLADE);
 	}
 
@@ -100,7 +102,7 @@ public final class DawnbladeAbilities {
 		}
 		ServerLevel level = (ServerLevel) player.level();
 		Vec3 center = player.position();
-		double radius = 3.0D;
+		double radius = AEGIS_RADIUS_BLOCKS;
 		AABB box = AABB.ofSize(center, radius * 2, radius * 2, radius * 2);
 		for (Projectile projectile : level.getEntitiesOfClass(Projectile.class, box, p -> p.isAlive())) {
 			if (projectile.position().distanceTo(center) <= radius + 0.5D) {
@@ -144,9 +146,9 @@ public final class DawnbladeAbilities {
 	}
 
 	private static void spawnSunburstPillar(ServerLevel level, Vec3 base) {
-		int pillarSteps = ParticleCounts.scaledLoopIterations(17);
+		int pillarSteps = 8;
 		for (int y = 0; y < pillarSteps; y++) {
-			double yy = base.y + (y * 16.0D / Math.max(1, pillarSteps - 1));
+			double yy = base.y + y;
 			level.sendParticles(ParticleTypes.END_ROD, base.x, yy, base.z, ParticleCounts.scaled(2), 0.05D, 0.05D, 0.05D, 0.0D);
 			if (y % 4 == 0) {
 				level.sendParticles(ParticleTypes.ELECTRIC_SPARK, base.x, yy, base.z, ParticleCounts.scaled(2), 0.02D, 0.15D, 0.02D, 0.01D);
@@ -157,6 +159,19 @@ public final class DawnbladeAbilities {
 
 	private static void affectSunburstArea(ServerLevel level, ServerPlayer source, Vec3 center) {
 		double knockRadius = 4.0D;
+		double damageRadius = 5.0D;
+		var fireDamage = level.damageSources().onFire();
+		AABB damageBox = AABB.ofSize(center, damageRadius * 2, damageRadius * 2, damageRadius * 2);
+		for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, damageBox, Entity::isAlive)) {
+			if (living == source) {
+				continue;
+			}
+			if (living.position().distanceTo(center) > damageRadius) {
+				continue;
+			}
+			living.hurtServer(level, fireDamage, 8.0F);
+			living.setRemainingFireTicks(160);
+		}
 		AABB box = AABB.ofSize(center, knockRadius * 2, knockRadius * 2, knockRadius * 2);
 		for (VoidRiftEntity rift : level.getEntitiesOfClass(VoidRiftEntity.class, box, Entity::isAlive)) {
 			if (rift.position().distanceTo(center) <= knockRadius) {
@@ -184,9 +199,6 @@ public final class DawnbladeAbilities {
 			}
 			Vec3 away = living.position().subtract(center).normalize().scale(1.1D);
 			living.push(away.x, 0.45D, away.z);
-			if (isUndead(living)) {
-				living.setRemainingFireTicks(100);
-			}
 		}
 		double revealRadius = 8.0D;
 		AABB reveal = AABB.ofSize(center, revealRadius * 2, revealRadius * 2, revealRadius * 2);

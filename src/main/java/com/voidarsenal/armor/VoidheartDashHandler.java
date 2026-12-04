@@ -29,6 +29,7 @@ public final class VoidheartDashHandler {
 
 		Vec3 look = player.getLookAngle().normalize();
 		player.push(look.x * DASH_IMPULSE, Math.max(look.y * DASH_IMPULSE, 0.15), look.z * DASH_IMPULSE);
+		player.syncVelocity = true;
 		player.resetFallDistance();
 
 		ServerLevel level = (ServerLevel) player.level();

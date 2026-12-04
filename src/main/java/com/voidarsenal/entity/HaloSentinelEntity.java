@@ -27,11 +27,33 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 public class HaloSentinelEntity extends PathfinderMob implements GeoEntity {
+	/** When non-null, overrides the overworld clock day/night branch in {@link #canFightNow()}. */
+	public static Boolean forceDaytimeForTests;
+	private static int forceDaytimeForTestsDepth;
+
+	public static void beginForceDaytimeForTests() {
+		forceDaytimeForTestsDepth++;
+	}
+
+	public static void endForceDaytimeForTests() {
+		if (forceDaytimeForTestsDepth > 0) {
+			forceDaytimeForTestsDepth--;
+		}
+	}
+
+	public static boolean isForceDaytimeForTestsActive() {
+		return forceDaytimeForTestsDepth > 0 || Boolean.TRUE.equals(forceDaytimeForTests);
+	}
+
+	private static final double DESIGN_FOLLOW_RANGE = 24.0D;
+	private int daytimeProvokerEntityId = -1;
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 	private int beamCooldown;
+	private int meleeCooldown;
 
 	public HaloSentinelEntity(EntityType<? extends HaloSentinelEntity> type, Level level) {
 		super(type, level);
+		MobAttributeFixes.pinFollowRange(this, DESIGN_FOLLOW_RANGE);
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
@@ -90,16 +112,39 @@ public class HaloSentinelEntity extends PathfinderMob implements GeoEntity {
 			amount *= 2.0F;
 		}
 		boolean hurt = super.hurtServer(level, source, amount);
+		if (canFightNow() && source.getEntity() instanceof Player player) {
+			this.daytimeProvokerEntityId = player.getId();
+			this.setTarget(player);
+		}
 		return hurt;
 	}
 
+	public int getDaytimeProvokerEntityId() {
+		return this.daytimeProvokerEntityId;
+	}
+
+	public void clearDaytimeProvoker() {
+		this.daytimeProvokerEntityId = -1;
+	}
+
 	public boolean canFightNow() {
+		if (forceDaytimeForTestsDepth > 0) {
+			return true;
+		}
+		if (forceDaytimeForTests != null) {
+			return forceDaytimeForTests;
+		}
 		Level level = this.level();
 		if (!level.dimensionType().hasSkyLight()) {
 			return false;
 		}
-		long dayTime = level.getGameTime() % 24000L;
-		return dayTime < 13000L;
+		return level.getOverworldClockTime() < 13000L;
+	}
+
+	@Override
+	public void refreshDimensions() {
+		super.refreshDimensions();
+		MobAttributeFixes.pinFollowRange(this, DESIGN_FOLLOW_RANGE);
 	}
 
 	public int getBeamCooldown() {
@@ -108,6 +153,14 @@ public class HaloSentinelEntity extends PathfinderMob implements GeoEntity {
 
 	public void setBeamCooldown(int beamCooldown) {
 		this.beamCooldown = beamCooldown;
+	}
+
+	public int getMeleeCooldown() {
+		return this.meleeCooldown;
+	}
+
+	public void setMeleeCooldown(int meleeCooldown) {
+		this.meleeCooldown = meleeCooldown;
 	}
 
 	public boolean isBeamCasting() {

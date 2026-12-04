@@ -6,6 +6,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.SpawnEggItem;
 
 public final class ModItems {
 	public static Item VOID_SWORD;
@@ -77,20 +78,12 @@ public final class ModItems {
 
 		HOLLOW_STALKER_SPAWN_EGG = register(
 			ModItemIds.HOLLOW_STALKER_SPAWN_EGG,
-			new Item(
-				new Item.Properties()
-					.spawnEgg(ModEntityTypes.HOLLOW_STALKER)
-					.setId(ModItemIds.HOLLOW_STALKER_SPAWN_EGG)
-			)
+			new SpawnEggItem(new Item.Properties().spawnEgg(ModEntityTypes.HOLLOW_STALKER).setId(ModItemIds.HOLLOW_STALKER_SPAWN_EGG))
 		);
 
 		HALO_SENTINEL_SPAWN_EGG = register(
 			ModItemIds.HALO_SENTINEL_SPAWN_EGG,
-			new Item(
-				new Item.Properties()
-					.spawnEgg(ModEntityTypes.HALO_SENTINEL)
-					.setId(ModItemIds.HALO_SENTINEL_SPAWN_EGG)
-			)
+			new SpawnEggItem(new Item.Properties().spawnEgg(ModEntityTypes.HALO_SENTINEL).setId(ModItemIds.HALO_SENTINEL_SPAWN_EGG))
 		);
 
 		SUN_SHARD = register(

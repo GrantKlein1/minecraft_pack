@@ -25,6 +25,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 
 public class HollowStalkerEntity extends Monster implements GeoEntity {
+	private static final double DESIGN_FOLLOW_RANGE = 24.0D;
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 	private boolean dying;
 	private int deathAnimTicks;
@@ -34,6 +35,7 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 
 	public HollowStalkerEntity(EntityType<? extends Monster> type, Level level) {
 		super(type, level);
+		MobAttributeFixes.pinFollowRange(this, DESIGN_FOLLOW_RANGE);
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
@@ -44,6 +46,12 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 			.add(Attributes.MOVEMENT_SPEED, 0.27D)
 			.add(Attributes.FOLLOW_RANGE, 24.0D)
 			.add(Attributes.KNOCKBACK_RESISTANCE, 0.1D);
+	}
+
+	@Override
+	public void refreshDimensions() {
+		super.refreshDimensions();
+		MobAttributeFixes.pinFollowRange(this, DESIGN_FOLLOW_RANGE);
 	}
 
 	@Override

@@ -25,8 +25,15 @@ public final class DawnbladeClientVfx {
 	public static final String HELD_EFFECT_GAMETEST_MARKER = "voidarsenal: client gametest dawnblade held effect step";
 
 	private static final int HELD_INTERVAL_TICKS = 4;
-	private static final int CHARGE_INTERVAL_TICKS = 2;
+	private static final int CHARGE_INTERVAL_TICKS = 5;
+	private static final int AEGIS_SHELL_INTERVAL_TICKS = 5;
+	private static final int AEGIS_SHELL_POINTS = 24;
+	private static final double GOLDEN_RATIO = 1.618033988749895D;
 	private static int clientTick;
+
+	private static final java.util.Map<Integer, Integer> AEGIS_END_BY_ENTITY = new java.util.HashMap<>();
+	private static int aegisStartTick;
+	private static Vec3 aegisDomeCenter;
 
 	private DawnbladeClientVfx() {
 	}
@@ -35,12 +42,30 @@ public final class DawnbladeClientVfx {
 		ClientTickEvents.END_CLIENT_TICK.register(DawnbladeClientVfx::onClientTick);
 	}
 
+	public static boolean isAegisActiveForEntity(int entityId) {
+		Integer until = AEGIS_END_BY_ENTITY.get(entityId);
+		return until != null && clientTick < until;
+	}
+
+	public static boolean isAegisDomeActive() {
+		return AEGIS_END_BY_ENTITY.values().stream().anyMatch(end -> clientTick < end);
+	}
+
+	public static Vec3 aegisDomeCenter() {
+		return aegisDomeCenter;
+	}
+
+	public static float aegisDomeAgeTicks() {
+		return clientTick - aegisStartTick;
+	}
+
 	private static void onClientTick(Minecraft minecraft) {
 		ClientLevel level = minecraft.level;
 		if (level == null) {
 			return;
 		}
 		clientTick++;
+		updateAegisDomeFollow(level);
 		if (minecraft.player != null) {
 			tickLocalHeldAndCharge(minecraft, minecraft.player);
 		}
@@ -49,6 +74,25 @@ public final class DawnbladeClientVfx {
 				if (entity instanceof Player player && player != minecraft.player && holdsDawnblade(player)) {
 					spawnHeldSparks(level, player, false);
 				}
+			}
+		}
+		if (isAegisDomeActive() && clientTick % AEGIS_SHELL_INTERVAL_TICKS == 0) {
+			spawnAegisFibonacciShell(level);
+		}
+	}
+
+	private static void updateAegisDomeFollow(ClientLevel level) {
+		AEGIS_END_BY_ENTITY.entrySet().removeIf(entry -> clientTick >= entry.getValue());
+		if (!isAegisDomeActive()) {
+			aegisDomeCenter = null;
+			return;
+		}
+		aegisDomeCenter = null;
+		for (int entityId : AEGIS_END_BY_ENTITY.keySet()) {
+			Entity entity = level.getEntity(entityId);
+			if (entity != null) {
+				aegisDomeCenter = entity.position();
+				break;
 			}
 		}
 	}
@@ -87,10 +131,12 @@ public final class DawnbladeClientVfx {
 			return;
 		}
 		Vec3 at = new Vec3(payload.x(), payload.y(), payload.z());
-		int steps = ParticleCounts.scaledLoopIterations(17);
+		int steps = 8;
 		for (int y = 0; y < steps; y++) {
-			double yy = y * 16.0D / Math.max(1, steps - 1);
-			level.addParticle(ParticleTypes.END_ROD, at.x, at.y + yy, at.z, 0.0D, 0.02D, 0.0D);
+			double yy = at.y + y;
+			if (ParticleCounts.roll(1, level.getRandom())) {
+				level.addParticle(ParticleTypes.END_ROD, at.x, yy, at.z, 0.0D, 0.02D, 0.0D);
+			}
 		}
 		level.playLocalSound(at.x, at.y, at.z, ModSounds.DAWNBLADE_SUNBURST, SoundSource.PLAYERS, 0.85F, 1.0F, false);
 	}
@@ -100,9 +146,16 @@ public final class DawnbladeClientVfx {
 		if (level == null) {
 			return;
 		}
+		AEGIS_END_BY_ENTITY.put(payload.playerId(), clientTick + DawnbladeAbilities.AEGIS_DURATION_TICKS);
+		aegisDomeCenter = new Vec3(payload.x(), payload.y(), payload.z());
+		aegisStartTick = clientTick;
+
 		Vec3 at = new Vec3(payload.x(), payload.y() + 1.0D, payload.z());
-		level.addParticle(ParticleTypes.FLAME, at.x, at.y, at.z, 0.0D, 0.06D, 0.0D);
+		if (ParticleCounts.roll(1, level.getRandom())) {
+			level.addParticle(ParticleTypes.FLAME, at.x, at.y, at.z, 0.0D, 0.06D, 0.0D);
+		}
 		level.playLocalSound(at.x, at.y, at.z, ModSounds.DAWNBLADE_AEGIS, SoundSource.PLAYERS, 0.9F, 1.05F, false);
+		spawnAegisFibonacciShell(level);
 	}
 
 	public static void radianceProc(RadianceProcS2CPayload payload) {
@@ -126,9 +179,14 @@ public final class DawnbladeClientVfx {
 
 	private static void spawnHeldSparks(ClientLevel level, LivingEntity entity, boolean firstPerson) {
 		Vec3 hand = entity.position().add(0.0D, entity.getBbHeight() * 0.55D, 0.0D);
-		level.addParticle(ParticleTypes.FLAME, hand.x, hand.y, hand.z, 0.0D, 0.03D, 0.0D);
+		var random = entity.getRandom();
+		if (ParticleCounts.roll(1, random)) {
+			level.addParticle(ParticleTypes.FLAME, hand.x, hand.y, hand.z, 0.0D, 0.03D, 0.0D);
+		}
 		if (firstPerson || clientTick % 8 == 0) {
-			level.addParticle(ParticleTypes.END_ROD, hand.x, hand.y + 0.2D, hand.z, 0.0D, 0.05D, 0.0D);
+			if (ParticleCounts.roll(1, random)) {
+				level.addParticle(ParticleTypes.END_ROD, hand.x, hand.y + 0.2D, hand.z, 0.0D, 0.05D, 0.0D);
+			}
 		}
 	}
 
@@ -138,21 +196,42 @@ public final class DawnbladeClientVfx {
 		int useDuration = stack.getUseDuration(entity);
 		int ticksUsing = useDuration - remaining;
 		float charge = Mth.clamp(ticksUsing / (float) DawnbladeAbilities.SUNBURST_MIN_CHARGE_TICKS, 0.0F, 1.2F);
-		Vec3 eye = entity.getEyePosition();
-		Vec3 look = entity.getLookAngle().scale(0.8D);
-		Vec3 at = eye.add(look);
-		int count = ParticleCounts.scaled((int) (4 + charge * 8));
 		var random = entity.getRandom();
+		double radius = 1.2D + random.nextDouble() * 0.6D;
+		double yOffset = 0.1D + random.nextDouble() * 0.5D;
+		int count = Mth.clamp(2 + (int) (charge * 1.0F), 2, 3);
+		float yaw = entity.getYRot() * Mth.DEG_TO_RAD;
+		Vec3 feet = entity.position().add(0.0D, yOffset, 0.0D);
 		for (int i = 0; i < count; i++) {
+			double angle = (Mth.TWO_PI * i / count) + yaw;
+			double x = feet.x + Math.cos(angle) * radius;
+			double z = feet.z + Math.sin(angle) * radius;
 			level.addParticle(
 				ParticleTypes.FLAME,
-				at.x + (random.nextDouble() - 0.5D) * 0.4D,
-				at.y + (random.nextDouble() - 0.5D) * 0.4D,
-				at.z + (random.nextDouble() - 0.5D) * 0.4D,
-				-look.x * 0.02D,
-				-look.y * 0.02D,
-				-look.z * 0.02D
+				x,
+				feet.y,
+				z,
+				0.0D,
+				0.04D,
+				0.0D
 			);
+		}
+	}
+
+	private static void spawnAegisFibonacciShell(ClientLevel level) {
+		if (aegisDomeCenter == null) {
+			return;
+		}
+		double radius = DawnbladeAbilities.AEGIS_RADIUS_BLOCKS;
+		Vec3 center = aegisDomeCenter.add(0.0D, 1.0D, 0.0D);
+		for (int i = 0; i < AEGIS_SHELL_POINTS; i++) {
+			double t = i / (double) AEGIS_SHELL_POINTS;
+			double phi = Math.acos(1.0D - 2.0D * t);
+			double theta = Mth.TWO_PI * (i / GOLDEN_RATIO);
+			double x = center.x + radius * Math.sin(phi) * Math.cos(theta);
+			double y = center.y + radius * Math.cos(phi);
+			double z = center.z + radius * Math.sin(phi) * Math.sin(theta);
+			level.addParticle(ParticleTypes.END_ROD, x, y, z, 0.0D, 0.01D, 0.0D);
 		}
 	}
 
