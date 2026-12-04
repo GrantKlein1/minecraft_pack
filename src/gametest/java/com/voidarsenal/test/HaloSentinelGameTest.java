@@ -85,6 +85,9 @@ public class HaloSentinelGameTest {
 
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		player.setGameMode(GameType.SURVIVAL);
+		player.setInvulnerable(false);
+		player.getAbilities().invulnerable = false;
+		player.onUpdateAbilities();
 		final double playerX = origin.getX() + 1.5;
 		final double playerZ = origin.getZ() + 0.5;
 		player.setPos(playerX, origin.getY(), playerZ);
