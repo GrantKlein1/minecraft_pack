@@ -11,6 +11,12 @@ public final class StalkerAnimationControllers {
 	}
 
 	public static void register(HollowStalkerEntity stalker, AnimatableManager.ControllerRegistrar controllers) {
+		controllers.add(new AnimationController<>(StalkerAnimations.COMBAT_CONTROLLER, state -> PlayState.STOP)
+			.receiveTriggeredAnimations()
+			.triggerableAnim(StalkerAnimations.TRIGGER_GROUND_SLAM, StalkerAnimations.GROUND_SLAM)
+			.triggerableAnim(StalkerAnimations.TRIGGER_TENDRIL_WHIP, StalkerAnimations.TENDRIL_WHIP)
+			.triggerableAnim(StalkerAnimations.TRIGGER_BLINK_AMBUSH, StalkerAnimations.BLINK_AMBUSH));
+
 		controllers.add(new AnimationController<>("Death", state -> {
 			if (stalker.isDying()) {
 				return state.setAndContinue(StalkerAnimations.DEATH);
@@ -38,12 +44,6 @@ public final class StalkerAnimationControllers {
 			}
 			if (!stalker.isDying()) {
 				return state.setAndContinue(StalkerAnimations.IDLE);
-			}
-			return PlayState.STOP;
-		}));
-		controllers.add(new AnimationController<>("Attack", state -> {
-			if (state.getDataOrDefault(com.geckolib.constant.DataTickets.SWINGING_ARM, false)) {
-				return state.setAndContinue(StalkerAnimations.LUNGE);
 			}
 			return PlayState.STOP;
 		}));

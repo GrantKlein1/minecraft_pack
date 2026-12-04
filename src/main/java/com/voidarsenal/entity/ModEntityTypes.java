@@ -19,7 +19,7 @@ public final class ModEntityTypes {
 			BuiltInRegistries.ENTITY_TYPE,
 			ModEntityTypeIds.HOLLOW_STALKER,
 			EntityType.Builder.of(HollowStalkerEntity::new, MobCategory.MONSTER)
-				.sized(0.7F, 2.2F)
+				.sized(3.0F, 1.6F)
 				.clientTrackingRange(8)
 				.build(ModEntityTypeIds.HOLLOW_STALKER)
 		);

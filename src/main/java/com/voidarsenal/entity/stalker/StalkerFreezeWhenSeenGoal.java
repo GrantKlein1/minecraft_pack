@@ -18,6 +18,9 @@ public class StalkerFreezeWhenSeenGoal extends Goal {
 
 	@Override
 	public boolean canUse() {
+		if (HollowStalkerEntity.isForceCombatForTestsActive()) {
+			return false;
+		}
 		LivingEntity target = this.stalker.getTarget();
 		if (!(target instanceof Player player)) {
 			return false;
