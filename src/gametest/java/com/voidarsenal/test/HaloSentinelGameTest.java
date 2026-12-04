@@ -16,7 +16,6 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -60,7 +59,7 @@ public class HaloSentinelGameTest {
 		helper.succeed();
 	}
 
-	@GameTest(maxTicks = 300)
+	@GameTest(maxTicks = 250)
 	public void haloSentinelAttacksPlayerRepeatedly(GameTestHelper helper) {
 		BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 2));
 		ServerLevel level = helper.getLevel();
@@ -85,32 +84,24 @@ public class HaloSentinelGameTest {
 
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		player.setGameMode(GameType.SURVIVAL);
-		player.setInvulnerable(false);
 		player.getAbilities().invulnerable = false;
-		player.onUpdateAbilities();
-		final double playerX = origin.getX() + 1.5;
-		final double playerZ = origin.getZ() + 0.5;
-		player.setPos(playerX, origin.getY(), playerZ);
+		player.setPos(origin.getX() + 2.5, origin.getY(), origin.getZ() + 0.5);
 		player.setHealth(player.getMaxHealth());
 		player.getInventory().setItem(39, new ItemStack(Items.DIAMOND_HELMET));
 
-		sentinel.hurtServer(level, level.damageSources().playerAttack(player), 2.0F);
-		final float startHealth = player.getHealth();
+		sentinel.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
+		final float startHealth = player.getMaxHealth();
 
-		for (int tick : new int[] { 60, 120, 180 }) {
-			helper.runAfterDelay(tick, () -> {
-				player.setPos(playerX, origin.getY(), playerZ);
-				sentinel.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
-			});
-		}
-
-		helper.runAfterDelay(240, () -> {
+		helper.runAfterDelay(200, () -> {
 			try {
 				if (!sentinel.canFightNow()) {
 					helper.fail(Component.literal("Sentinel should fight during day"), origin);
 					return;
 				}
-				if (!sentinelHasAggroOn(sentinel, player)) {
+				int playerId = player.getId();
+				boolean hasAggro = (sentinel.getTarget() != null && sentinel.getTarget().getId() == playerId)
+					|| (sentinel.getLastHurtByMob() != null && sentinel.getLastHurtByMob().getId() == playerId);
+				if (!hasAggro) {
 					helper.fail(Component.literal("Sentinel lost aggro during day"), origin);
 					return;
 				}
@@ -144,18 +135,6 @@ public class HaloSentinelGameTest {
 			return;
 		}
 		helper.succeed();
-	}
-
-	private static boolean sentinelHasAggroOn(HaloSentinelEntity sentinel, ServerPlayer player) {
-		var provokedId = player.getUUID();
-		if (sentinel.getTarget() instanceof Player target && target.getUUID().equals(provokedId)) {
-			return true;
-		}
-		if (sentinel.getLastHurtByMob() instanceof Player last
-			&& last.getUUID().equals(provokedId)) {
-			return true;
-		}
-		return false;
 	}
 
 	private static void assertAttr(
