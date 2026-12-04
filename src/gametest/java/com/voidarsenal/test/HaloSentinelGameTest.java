@@ -64,7 +64,7 @@ public class HaloSentinelGameTest {
 		BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 2));
 		ServerLevel level = helper.getLevel();
 		level.getServer().setDifficulty(Difficulty.NORMAL, false);
-		HaloSentinelEntity.forceDaytimeForTests = Boolean.TRUE;
+		HaloSentinelEntity.beginForceDaytimeForTests();
 
 		HaloSentinelEntity sentinel = ModEntityTypes.HALO_SENTINEL.create(
 			level,
@@ -75,7 +75,7 @@ public class HaloSentinelGameTest {
 			false
 		);
 		if (sentinel == null) {
-			HaloSentinelEntity.forceDaytimeForTests = null;
+			HaloSentinelEntity.endForceDaytimeForTests();
 			helper.fail(Component.literal("Failed to create Halo Sentinel"), origin);
 			return;
 		}
@@ -99,7 +99,8 @@ public class HaloSentinelGameTest {
 					return;
 				}
 				int playerId = player.getId();
-				boolean hasAggro = (sentinel.getTarget() != null && sentinel.getTarget().getId() == playerId)
+				boolean hasAggro = sentinel.getDaytimeProvokerEntityId() == playerId
+					|| (sentinel.getTarget() != null && sentinel.getTarget().getId() == playerId)
 					|| (sentinel.getLastHurtByMob() != null && sentinel.getLastHurtByMob().getId() == playerId);
 				if (!hasAggro) {
 					helper.fail(Component.literal("Sentinel lost aggro during day"), origin);
@@ -115,7 +116,7 @@ public class HaloSentinelGameTest {
 				}
 				helper.succeed();
 			} finally {
-				HaloSentinelEntity.forceDaytimeForTests = null;
+				HaloSentinelEntity.endForceDaytimeForTests();
 			}
 		});
 	}
