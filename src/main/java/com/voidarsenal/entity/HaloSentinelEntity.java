@@ -34,6 +34,7 @@ public class HaloSentinelEntity extends PathfinderMob implements GeoEntity {
 	private int daytimeProvokerEntityId = -1;
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 	private int beamCooldown;
+	private int meleeCooldown;
 
 	public HaloSentinelEntity(EntityType<? extends HaloSentinelEntity> type, Level level) {
 		super(type, level);
@@ -134,6 +135,14 @@ public class HaloSentinelEntity extends PathfinderMob implements GeoEntity {
 
 	public void setBeamCooldown(int beamCooldown) {
 		this.beamCooldown = beamCooldown;
+	}
+
+	public int getMeleeCooldown() {
+		return this.meleeCooldown;
+	}
+
+	public void setMeleeCooldown(int meleeCooldown) {
+		this.meleeCooldown = meleeCooldown;
 	}
 
 	public boolean isBeamCasting() {
