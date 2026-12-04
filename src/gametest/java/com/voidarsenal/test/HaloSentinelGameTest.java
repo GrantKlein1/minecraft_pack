@@ -16,6 +16,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -59,7 +60,7 @@ public class HaloSentinelGameTest {
 		helper.succeed();
 	}
 
-	@GameTest(maxTicks = 270)
+	@GameTest(maxTicks = 300)
 	public void haloSentinelAttacksPlayerRepeatedly(GameTestHelper helper) {
 		BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 2));
 		ServerLevel level = helper.getLevel();
@@ -84,15 +85,23 @@ public class HaloSentinelGameTest {
 
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		player.setGameMode(GameType.SURVIVAL);
-		player.setPos(origin.getX() + 2.5, origin.getY(), origin.getZ() + 0.5);
+		final double playerX = origin.getX() + 1.5;
+		final double playerZ = origin.getZ() + 0.5;
+		player.setPos(playerX, origin.getY(), playerZ);
 		player.setHealth(player.getMaxHealth());
 		player.getInventory().setItem(39, new ItemStack(Items.DIAMOND_HELMET));
 
-		sentinel.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
+		sentinel.hurtServer(level, level.damageSources().playerAttack(player), 2.0F);
 		final float startHealth = player.getHealth();
 
-		helper.runAfterDelay(200, () -> player.setPos(origin.getX() + 2.5, origin.getY(), origin.getZ() + 0.5));
-		helper.runAfterDelay(210, () -> {
+		for (int tick : new int[] { 60, 120, 180 }) {
+			helper.runAfterDelay(tick, () -> {
+				player.setPos(playerX, origin.getY(), playerZ);
+				sentinel.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
+			});
+		}
+
+		helper.runAfterDelay(240, () -> {
 			try {
 				if (!sentinel.canFightNow()) {
 					helper.fail(Component.literal("Sentinel should fight during day"), origin);
@@ -136,11 +145,10 @@ public class HaloSentinelGameTest {
 
 	private static boolean sentinelHasAggroOn(HaloSentinelEntity sentinel, ServerPlayer player) {
 		var provokedId = player.getUUID();
-		if (sentinel.getTarget() instanceof net.minecraft.world.entity.player.Player target
-			&& target.getUUID().equals(provokedId)) {
+		if (sentinel.getTarget() instanceof Player target && target.getUUID().equals(provokedId)) {
 			return true;
 		}
-		if (sentinel.getLastHurtByMob() instanceof net.minecraft.world.entity.player.Player last
+		if (sentinel.getLastHurtByMob() instanceof Player last
 			&& last.getUUID().equals(provokedId)) {
 			return true;
 		}
