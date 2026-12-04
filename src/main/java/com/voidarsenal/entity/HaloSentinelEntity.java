@@ -26,14 +26,12 @@ import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
-import java.util.UUID;
-
 public class HaloSentinelEntity extends PathfinderMob implements GeoEntity {
 	/** When non-null, overrides the overworld clock day/night branch in {@link #canFightNow()}. */
 	public static Boolean forceDaytimeForTests;
 
 	private static final double DESIGN_FOLLOW_RANGE = 24.0D;
-	private UUID daytimeProvoker;
+	private int daytimeProvokerEntityId = -1;
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 	private int beamCooldown;
 
@@ -99,18 +97,18 @@ public class HaloSentinelEntity extends PathfinderMob implements GeoEntity {
 		}
 		boolean hurt = super.hurtServer(level, source, amount);
 		if (hurt && canFightNow() && source.getEntity() instanceof Player player) {
-			this.daytimeProvoker = player.getUUID();
+			this.daytimeProvokerEntityId = player.getId();
 			this.setTarget(player);
 		}
 		return hurt;
 	}
 
-	public UUID getDaytimeProvoker() {
-		return this.daytimeProvoker;
+	public int getDaytimeProvokerEntityId() {
+		return this.daytimeProvokerEntityId;
 	}
 
 	public void clearDaytimeProvoker() {
-		this.daytimeProvoker = null;
+		this.daytimeProvokerEntityId = -1;
 	}
 
 	public boolean canFightNow() {
