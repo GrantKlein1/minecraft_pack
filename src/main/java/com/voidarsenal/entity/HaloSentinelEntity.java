@@ -96,7 +96,7 @@ public class HaloSentinelEntity extends PathfinderMob implements GeoEntity {
 			amount *= 2.0F;
 		}
 		boolean hurt = super.hurtServer(level, source, amount);
-		if (hurt && canFightNow() && source.getEntity() instanceof Player player) {
+		if (canFightNow() && source.getEntity() instanceof Player player) {
 			this.daytimeProvokerEntityId = player.getId();
 			this.setTarget(player);
 		}

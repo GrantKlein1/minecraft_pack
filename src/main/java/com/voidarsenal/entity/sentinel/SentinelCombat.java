@@ -19,7 +19,7 @@ public final class SentinelCombat {
 			sentinel.setBeamCasting(false);
 			return;
 		}
-		if (sentinel.getTarget() == null && sentinel.level() instanceof ServerLevel level) {
+		if (sentinel.level() instanceof ServerLevel level) {
 			int provokerId = sentinel.getDaytimeProvokerEntityId();
 			if (provokerId >= 0 && level.getEntity(provokerId) instanceof Player provoker && provoker.isAlive()) {
 				sentinel.setTarget(provoker);
