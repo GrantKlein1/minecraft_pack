@@ -22,20 +22,42 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.Level;
 
 public class HollowStalkerEntity extends Monster implements GeoEntity {
 	private static final double DESIGN_FOLLOW_RANGE = 24.0D;
+	private static int forceCombatForTestsDepth;
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 	private boolean dying;
 	private int deathAnimTicks;
 	private int lungeVisualTicks;
 	private int lungeVfxSequence;
+	private int attackActionTicks;
+	private int groundSlamCooldown;
+	private int tendrilWhipCooldown;
+	private int blinkAmbushCooldown;
+	private Vec3 lastBlinkFrom;
 	private DamageSource pendingDeathSource;
+
+	public static void beginForceCombatForTests() {
+		forceCombatForTestsDepth++;
+	}
+
+	public static void endForceCombatForTests() {
+		if (forceCombatForTestsDepth > 0) {
+			forceCombatForTestsDepth--;
+		}
+	}
+
+	public static boolean isForceCombatForTestsActive() {
+		return forceCombatForTestsDepth > 0;
+	}
 
 	public HollowStalkerEntity(EntityType<? extends Monster> type, Level level) {
 		super(type, level);
 		MobAttributeFixes.pinFollowRange(this, DESIGN_FOLLOW_RANGE);
+		this.blinkAmbushCooldown = this.random.nextInt(StalkerCombat.BLINK_AMBUSH_COOLDOWN / 3);
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
@@ -88,8 +110,48 @@ public class HollowStalkerEntity extends Monster implements GeoEntity {
 	public void tick() {
 		super.tick();
 		StalkerDeathHandler.tickDeath(this);
-		StalkerCombat.tickLungeVisuals(this);
+		StalkerCombat.tick(this);
 		StalkerLowLightAmbience.tick(this);
+	}
+
+	public int getAttackActionTicks() {
+		return this.attackActionTicks;
+	}
+
+	public void setAttackActionTicks(int attackActionTicks) {
+		this.attackActionTicks = attackActionTicks;
+	}
+
+	public int getGroundSlamCooldown() {
+		return this.groundSlamCooldown;
+	}
+
+	public void setGroundSlamCooldown(int groundSlamCooldown) {
+		this.groundSlamCooldown = groundSlamCooldown;
+	}
+
+	public int getTendrilWhipCooldown() {
+		return this.tendrilWhipCooldown;
+	}
+
+	public void setTendrilWhipCooldown(int tendrilWhipCooldown) {
+		this.tendrilWhipCooldown = tendrilWhipCooldown;
+	}
+
+	public int getBlinkAmbushCooldown() {
+		return this.blinkAmbushCooldown;
+	}
+
+	public void setBlinkAmbushCooldown(int blinkAmbushCooldown) {
+		this.blinkAmbushCooldown = blinkAmbushCooldown;
+	}
+
+	public Vec3 getLastBlinkFrom() {
+		return this.lastBlinkFrom;
+	}
+
+	public void setLastBlinkFrom(Vec3 lastBlinkFrom) {
+		this.lastBlinkFrom = lastBlinkFrom;
 	}
 
 	public void beginLungeVisuals(int ticks) {

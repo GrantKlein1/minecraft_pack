@@ -18,8 +18,7 @@ public final class StalkerGoalRegistrar {
 		stalker.addStalkerGoals(
 			new FloatGoal(stalker),
 			new StalkerFreezeWhenSeenGoal(stalker),
-			new StalkerBlinkGoal(stalker),
-			new StalkerLungeAttackGoal(stalker),
+			new StalkerAttackGoal(stalker),
 			new StalkerStalkMovementGoal(stalker),
 			new WaterAvoidingRandomStrollGoal(stalker, 0.8D),
 			new LookAtPlayerGoal(stalker, Player.class, 8.0F),
